@@ -1,10 +1,5 @@
 /**
- * Unified Data & Auth Service v2.0 (Firebase Auth + Firestore + Local Preview Fallback)
- * Supports:
- *  - Google Sign-In
- *  - Email & Password Sign-Up / Login + Password Reset
- *  - Cloud Firestore live question bank (questions/{id})
- *  - Student attempt records, MCQ accuracy & personal notes (users/{uid}/attempts/{id})
+ * Unified Data & Auth Service v3.2 (Non-blocking Auth + Firestore + Local Fallback)
  */
 
 import {
@@ -67,16 +62,19 @@ export async function loadStaticJsonQuestions() {
 }
 
 /**
- * Auth Subscriptions & Sign-In / Sign-Up Methods
+ * Auth Subscriptions (NON-BLOCKING: immediately invokes callback(user) and syncs profile in background)
  */
 export async function subscribeAuth(callback) {
   if (USE_FIREBASE) {
     await ensureFirebase();
-    return fbAuthMod.onAuthStateChanged(auth, async (user) => {
+    return fbAuthMod.onAuthStateChanged(auth, (user) => {
+      // Immediately notify UI so spinner never hangs waiting on Firestore
+      callback(user);
+
       if (user) {
-        try {
-          const userRef = fbFsMod.doc(db, "users", user.uid);
-          await fbFsMod.setDoc(
+        const userRef = fbFsMod.doc(db, "users", user.uid);
+        fbFsMod
+          .setDoc(
             userRef,
             {
               uid: user.uid,
@@ -86,12 +84,9 @@ export async function subscribeAuth(callback) {
               lastActiveAt: fbFsMod.serverTimestamp()
             },
             { merge: true }
-          );
-        } catch (err) {
-          console.warn("Profile sync skipped:", err.message);
-        }
+          )
+          .catch((err) => console.warn("Background profile sync skipped:", err.message));
       }
-      callback(user);
     });
   } else {
     const saved = localStorage.getItem(LOCAL_USER_KEY);
@@ -127,18 +122,20 @@ export async function signUpWithEmail({ name, batch = "", email, password }) {
       await fbAuthMod.updateProfile(cred.user, { displayName: name });
     }
     const userRef = fbFsMod.doc(db, "users", cred.user.uid);
-    await fbFsMod.setDoc(
-      userRef,
-      {
-        uid: cred.user.uid,
-        displayName: name || email.split("@")[0],
-        email,
-        batch: batch || "",
-        createdAt: fbFsMod.serverTimestamp(),
-        lastActiveAt: fbFsMod.serverTimestamp()
-      },
-      { merge: true }
-    );
+    fbFsMod
+      .setDoc(
+        userRef,
+        {
+          uid: cred.user.uid,
+          displayName: name || email.split("@")[0],
+          email,
+          batch: batch || "",
+          createdAt: fbFsMod.serverTimestamp(),
+          lastActiveAt: fbFsMod.serverTimestamp()
+        },
+        { merge: true }
+      )
+      .catch(() => {});
     return cred.user;
   } else {
     const demoUser = {
@@ -293,12 +290,17 @@ export async function fetchUserRecords(uid) {
   if (!uid) return {};
   if (USE_FIREBASE) {
     await ensureFirebase();
-    const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "users", uid, "attempts"));
-    const map = {};
-    snap.forEach((docSnap) => {
-      map[docSnap.id] = docSnap.data();
-    });
-    return map;
+    try {
+      const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "users", uid, "attempts"));
+      const map = {};
+      snap.forEach((docSnap) => {
+        map[docSnap.id] = docSnap.data();
+      });
+      return map;
+    } catch (err) {
+      console.warn("Could not read attempts:", err.message);
+      return {};
+    }
   } else {
     const raw = localStorage.getItem(LOCAL_RECORDS_KEY);
     return raw ? JSON.parse(raw) : {};

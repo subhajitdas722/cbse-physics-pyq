@@ -1,21 +1,19 @@
-import {
+import * as fbService from "./firebase-service.js?v=3.2";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js";
+
+const {
   USE_FIREBASE,
   subscribeAuth,
   signInWithGoogle,
-  signUpWithEmail,
-  signInWithEmail,
-  sendPasswordReset,
   signOutUser,
   isAdminUser,
   fetchAllQuestions,
   fetchUserRecords,
   saveUserRecord
-} from "./firebase-service.js";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js";
+} = fbService;
 
 const PAGE_SIZE = 20;
 
-// Verified 4-year (8 papers, 560 marks) primary chapter weightage from 2023–2026 CBSE PYQs
 const CHAPTER_MARKS_8PAPERS = {
   1: 33, 2: 47, 3: 53, 4: 61, 5: 7, 6: 30, 7: 37,
   8: 27, 9: 83, 10: 34, 11: 46, 12: 28, 13: 22, 14: 52
@@ -27,6 +25,7 @@ const CBSE_AR_OPTIONS = [
   { letter: "C", text: "Assertion (A) is true, but Reason (R) is false." },
   { letter: "D", text: "Assertion (A) is false and Reason (R) is true (or both are false)." }
 ];
+
 const state = {
   user: null,
   questions: [],
@@ -114,6 +113,7 @@ const els = {
   mbChaptersBtn: document.getElementById("mbChaptersBtn"),
   mbThemeBtn: document.getElementById("mbThemeBtn"),
   mbThemeLabel: document.getElementById("mbThemeLabel"),
+
   lightbox: document.getElementById("lightbox"),
   lightboxImg: document.getElementById("lightboxImg"),
   toast: document.getElementById("toast")
@@ -123,6 +123,7 @@ let allMsVisible = false;
 let animFrameId = null;
 
 function showToast(msg) {
+  if (!els.toast) return;
   els.toast.textContent = msg;
   els.toast.classList.add("show");
   clearTimeout(showToast._t);
@@ -152,11 +153,6 @@ function formatRichText(raw) {
   return safe;
 }
 
-/**
- * Strictly parses ONLY 1-mark questions (never touches 4-mark Case Studies!):
- *  1) 1-Mark Assertion-Reason questions -> renders CBSE's 4 standard A-R choices
- *  2) 1-Mark Standard MCQs with (A)-(D) -> splits stem + 4 interactive cards
- */
 function parseMcq(q) {
   if (Number(q.marks) !== 1) return null;
   const text = q.question_text || "";
@@ -164,32 +160,29 @@ function parseMcq(q) {
   const correctLetter = msMatch ? msMatch[1] : null;
 
   if (text.includes("Assertion (A)") && correctLetter) {
-    return {
-      stem: text.trim(),
-      options: CBSE_AR_OPTIONS,
-      correctLetter,
-      isAR: true
-    };
+    return { stem: text.trim(), options: CBSE_AR_OPTIONS, correctLetter, isAR: true };
   }
 
-  if (!text.includes("(A)") || !text.includes("(B)") || !text.includes("(C)") || !text.includes("(D)")) return null;
-  const idxA = text.indexOf("(A)");
-  const idxB = text.indexOf("(B)", idxA + 3);
-  const idxC = text.indexOf("(C)", idxB + 3);
-  const idxD = text.indexOf("(D)", idxC + 3);
-  if (idxA < 0 || idxB <= idxA || idxC <= idxB || idxD <= idxC) return null;
-
-  return {
-    stem: text.slice(0, idxA).trim(),
-    options: [
-      { letter: "A", text: text.slice(idxA + 3, idxB).trim() },
-      { letter: "B", text: text.slice(idxB + 3, idxC).trim() },
-      { letter: "C", text: text.slice(idxC + 3, idxD).trim() },
-      { letter: "D", text: text.slice(idxD + 3).trim() }
-    ],
-    correctLetter,
-    isAR: false
-  };
+  if (text.includes("(A)") && text.includes("(B)") && text.includes("(C)") && text.includes("(D)")) {
+    const idxA = text.indexOf("(A)");
+    const idxB = text.indexOf("(B)", idxA + 3);
+    const idxC = text.indexOf("(C)", idxB + 3);
+    const idxD = text.indexOf("(D)", idxC + 3);
+    if (idxA >= 0 && idxB > idxA && idxC > idxB && idxD > idxC) {
+      return {
+        stem: text.slice(0, idxA).trim(),
+        options: [
+          { letter: "A", text: text.slice(idxA + 3, idxB).trim() },
+          { letter: "B", text: text.slice(idxB + 3, idxC).trim() },
+          { letter: "C", text: text.slice(idxC + 3, idxD).trim() },
+          { letter: "D", text: text.slice(idxD + 3).trim() }
+        ],
+        correctLetter,
+        isAR: false
+      };
+    }
+  }
+  return null;
 }
 
 /* ==========================================================================
@@ -293,9 +286,6 @@ function closeMobileDrawer() {
   els.sidebarBackdrop.classList.remove("open");
 }
 
-/* ========================================================================== 
-   VIEW NAVIGATION (DASHBOARD <-> QUESTION BANK)
-   ========================================================================== */
 function switchView(viewName) {
   state.activeView = viewName;
   const isDash = viewName === "dashboard";
@@ -304,232 +294,6 @@ function switchView(viewName) {
 
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === viewName);
-  });
-
-  if (isDash) {
-    renderDashboard();
-  } else {
-    renderChapterSidebar();
-    renderQuestions();
-  }
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function openFilteredQuestions({ chapter = "", year = "", status = "" } = {}) {
-  els.filterChapter.value = chapter;
-  populateTopicFilter();
-  els.filterTopic.value = "";
-  els.filterYear.value = year;
-  els.filterMarks.value = "";
-  els.filterStatus.value = status;
-  els.searchInput.value = "";
-  applyFilters(true);
-  switchView("questions");
-}
-
-/* ==========================================================================
-   ORGANIZED STUDENT DASHBOARD RENDERING
-   ========================================================================== */
-function computeSummaryCounts() {
-  const vals = Object.values(state.records);
-  return {
-    solvedCount: vals.filter((r) => r.status === "solved").length,
-    reviseCount: vals.filter((r) => r.status === "revise").length,
-    bookmarkCount: vals.filter((r) => r.bookmarked).length,
-    notesCount: vals.filter((r) => r.note && r.note.trim().length > 0).length,
-    mcqAttempted: vals.filter((r) => typeof r.mcqChoice === "string").length,
-    mcqCorrect: vals.filter((r) => r.mcqCorrect === true).length
-  };
-}
-
-function renderDashboard() {
-  const total = state.questions.length;
-  const { solvedCount, reviseCount, bookmarkCount, notesCount, mcqAttempted, mcqCorrect } = computeSummaryCounts();
-  const pct = total ? Math.round((solvedCount / total) * 100) : 0;
-
-  const firstName = (state.user?.displayName || state.user?.email?.split("@")[0] || "Student").split(" ")[0];
-  els.dashGreeting.textContent = `Welcome back, ${firstName}!`;
-  els.dashSubtitle.textContent =
-    solvedCount === 0
-      ? "Choose any NCERT chapter below or start with the 123 MCQs and A–R questions to build momentum for your Class XII Physics board exam."
-      : `You've mastered ${solvedCount} of ${total} CBSE Physics PYQs (${pct}%). Keep going—focus on high-weightage chapters like Ray Optics, Magnetism, and Semiconductors.`;
-
-  const circumference = 314.16;
-  const offset = circumference - (pct / 100) * circumference;
-  els.masteryRingFg.style.strokeDashoffset = String(offset);
-  els.ringPct.textContent = `${pct}%`;
-
-  els.dashSolvedVal.textContent = `${solvedCount} / ${total}`;
-  els.dashReviseVal.textContent = String(reviseCount);
-  els.dashBookmarkVal.textContent = String(bookmarkCount);
-  els.dashNotesSub.textContent = `${notesCount} personal notes written`;
-
-  if (mcqAttempted > 0) {
-    els.dashMcqVal.textContent = `${Math.round((mcqCorrect / mcqAttempted) * 100)}%`;
-    els.dashMcqSub.textContent = `${mcqCorrect} correct out of ${mcqAttempted} attempted`;
-  } else {
-    els.dashMcqVal.textContent = "—";
-    els.dashMcqSub.textContent = "123 MCQs & A–R ready";
-  }
-
-  const chMap = new Map();
-  for (const q of state.questions) {
-    if (!chMap.has(q.chapter_no)) {
-      chMap.set(q.chapter_no, { no: q.chapter_no, name: q.chapter_name, topics: new Set(), total: 0, solved: 0 });
-    }
-    const c = chMap.get(q.chapter_no);
-    c.total++;
-    if (q.topic) c.topics.add(q.topic);
-    if (state.records[q.id]?.status === "solved") c.solved++;
-  }
-
-  const chapters = [...chMap.values()].sort((a, b) => a.no - b.no);
-  els.dashChapterGrid.innerHTML = chapters.map((c) => {
-    const chPct = c.total ? Math.round((c.solved / c.total) * 100) : 0;
-    const weight = CHAPTER_MARKS_8PAPERS[c.no] || 0;
-    const isHigh = weight >= 50;
-    return `
-      <button type="button" class="ch-card" data-open-ch="${c.no}">
-        <div>
-          <div class="ch-card-top">
-            <span class="ch-num-tag">CH ${String(c.no).padStart(2, "0")}</span>
-            <span class="ch-weight-tag ${isHigh ? "high" : ""}">${weight} Marks (4-Yr)${isHigh ? " · High" : ""}</span>
-          </div>
-          <div class="ch-card-title" style="margin-top:10px;">${escapeHtml(c.name)}</div>
-          <div class="ch-card-meta">${c.topics.size} topics · ${c.total} PYQs</div>
-        </div>
-        <div>
-          <div class="ch-card-progress-row"><span>${c.solved} / ${c.total} solved</span><span>${chPct}%</span></div>
-          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${chPct}%"></div></div>
-        </div>
-      </button>`;
-  }).join("");
-
-  const paperMap = new Map();
-  for (const q of state.questions) {
-    const key = `${q.year}|${q.exam_type}`;
-    if (!paperMap.has(key)) paperMap.set(key, { year: q.year, exam_type: q.exam_type, set_code: q.set_code, count: 0 });
-    paperMap.get(key).count++;
-  }
-  const papers = [...paperMap.values()].sort((a, b) =>
-    b.year !== a.year ? b.year - a.year : a.exam_type.localeCompare(b.exam_type)
-  );
-  els.dashYearGrid.innerHTML = papers.map((p) => `
-    <button type="button" class="paper-chip-card" data-open-year="${p.year}" data-open-search="${escapeHtml(p.exam_type)}">
-      <strong>${p.year} ${escapeHtml(p.exam_type)}</strong>
-      <span>Set ${escapeHtml(p.set_code)} · ${p.count} entries</span>
-    </button>`).join("");
-}
-
-/* ========================================================================== 
-   AUTH GATE HANDLERS
-   ========================================================================== */
-function setAuthTab(mode) {
-  state.authMode = mode;
-  els.authError.classList.add("hidden");
-  document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.authTab === mode);
-  });
-  const isSignup = mode === "signup";
-  els.authPanelTitle.textContent = isSignup ? "Create your student account" : "Welcome back";
-  els.authPanelSub.textContent = isSignup
-    ? "Start tracking your CBSE Class XII Physics mastery."
-    : "Sign in to continue your CBSE Physics board preparation.";
-  els.signupExtraFields.classList.toggle("hidden", !isSignup);
-  els.authSubmitBtn.textContent = isSignup ? "Create Free Account" : "Log In to Portal";
-  els.forgotWrap.classList.toggle("hidden", isSignup);
-}
-
-function showAuthError(msg) {
-  els.authError.textContent = msg;
-  els.authError.classList.remove("hidden");
-}
-
-function showAuthGate() {
-  els.portalApp.classList.add("hidden");
-  els.authGateScreen.classList.remove("hidden");
-  els.authCheckingBox.classList.add("hidden");
-  els.authFormContainer.classList.remove("hidden");
-  startPhysicsCanvas();
-}
-
-function showPortalWorkspace() {
-  stopPhysicsCanvas();
-  els.authGateScreen.classList.add("hidden");
-  els.portalApp.classList.remove("hidden");
-}
-
-function setupAuthHandlers() {
-  document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
-  });
-
-  els.togglePwdBtn.addEventListener("click", () => {
-    const isPwd = els.authPassword.type === "password";
-    els.authPassword.type = isPwd ? "text" : "password";
-    els.togglePwdBtn.textContent = isPwd ? "Hide" : "Show";
-  });
-
-  els.gateGoogleBtn.addEventListener("click", async () => {
-    els.authError.classList.add("hidden");
-    try {
-      const user = await signInWithGoogle();
-      if (!USE_FIREBASE) await onUserAuthenticated(user);
-      showToast("Signed in with Google!");
-    } catch (err) {
-      showAuthError(err.message);
-    }
-  });
-
-  els.authEmailForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    els.authError.classList.add("hidden");
-    const email = els.authEmail.value.trim();
-    const password = els.authPassword.value;
-    els.authSubmitBtn.disabled = true;
-    try {
-      let user;
-      if (state.authMode === "signup") {
-        user = await signUpWithEmail({ name: els.authName.value.trim(), batch: els.authBatch.value.trim(), email, password });
-        showToast("Account created! Welcome to the Physics Portal.");
-      } else {
-        user = await signInWithEmail(email, password);
-        showToast("Welcome back!");
-      }
-      if (!USE_FIREBASE) await onUserAuthenticated(user);
-    } catch (err) {
-      showAuthError(err.message);
-    } finally {
-      els.authSubmitBtn.disabled = false;
-    }
-  });
-
-  els.forgotPasswordBtn.addEventListener("click", async () => {
-    const email = els.authEmail.value.trim();
-    if (!email) {
-      showAuthError("Enter your email address above first, then click Forgot password.");
-      return;
-    }
-    try {
-      await sendPasswordReset(email);
-      showToast("Password reset link sent to " + email);
-    } catch (err) {
-      showAuthError(err.message);
-    }
-  });
-}
-
-/* ========================================================================== 
-   QUESTION BANK RENDERING & INTERACTIONS
-   ========================================================================== */
-function initTheme() {
-  const saved = localStorage.getItem("cbse_phy_theme") || "light";
-  applyTheme(saved);
-  els.themeToggleBtn.addEventListener("click", () => {
-    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    localStorage.setItem("cbse_phy_theme", next);
-    applyTheme(next);
-
   });
   document.querySelectorAll("[data-mb-nav]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.mbNav === viewName);
@@ -730,7 +494,10 @@ function setupAuthHandlers() {
     try {
       let user;
       if (state.authMode === "signup") {
-        user = await signUpWithEmail({
+        if (typeof fbService.signUpWithEmail !== "function") {
+          throw new Error("Please upload the latest js/firebase-service.js to enable Email Sign-Up.");
+        }
+        user = await fbService.signUpWithEmail({
           name: els.authName.value.trim(),
           batch: els.authBatch.value.trim(),
           email,
@@ -738,7 +505,10 @@ function setupAuthHandlers() {
         });
         showToast("Account created! Welcome to the Physics Portal.");
       } else {
-        user = await signInWithEmail(email, password);
+        if (typeof fbService.signInWithEmail !== "function") {
+          throw new Error("Please upload the latest js/firebase-service.js to enable Email Login.");
+        }
+        user = await fbService.signInWithEmail(email, password);
         showToast("Welcome back!");
       }
       if (!USE_FIREBASE) await onUserAuthenticated(user);
@@ -756,7 +526,10 @@ function setupAuthHandlers() {
       return;
     }
     try {
-      await sendPasswordReset(email);
+      if (typeof fbService.sendPasswordReset !== "function") {
+        throw new Error("Please upload the latest js/firebase-service.js to use password reset.");
+      }
+      await fbService.sendPasswordReset(email);
       showToast("Password reset link sent to " + email);
     } catch (err) {
       showAuthError(err.message);
@@ -831,7 +604,7 @@ function renderTopbarAuth() {
       ${avatar}
       <span>${escapeHtml(state.user.displayName || state.user.email)}</span>
     </div>
-    <button class="btn btn-outline-light btn-sm" id="signOutBtn" type="button">Sign Out</button>
+    <button class="btn btn-outline-light btn-sm" id="signOutBtn" type="button">Out</button>
   `;
   document.getElementById("signOutBtn").addEventListener("click", async () => {
     await signOutUser();
@@ -857,7 +630,7 @@ function renderChapterSidebar() {
   const activeCh = els.filterChapter.value;
   const totalSolved = chapters.reduce((s, c) => s + c.solved, 0);
 
-  els.sidebarSolvedBadge.textContent = `${totalSolved} / ${state.questions.length}`;
+  els.sidebarSolvedBadge.textContent = `${totalSolved}/${state.questions.length}`;
   els.chapterSidebarList.innerHTML =
     `
       <button class="chapter-nav-item ${activeCh === "" ? "active" : ""}" data-select-ch="">
@@ -967,7 +740,7 @@ function renderQuestions() {
 
   const start = (state.page - 1) * PAGE_SIZE;
   const slice = state.filtered.slice(start, start + PAGE_SIZE);
-  els.resultsCount.textContent = `Showing ${slice.length} of ${total} matching questions`;
+  els.resultsCount.textContent = `${slice.length} of ${total} questions`;
 
   if (!slice.length) {
     els.questionList.innerHTML = `
@@ -1060,8 +833,7 @@ function renderQuestions() {
               </div>
 
               <div class="q-header-tools">
-                <span class="badge badge-gray">${escapeHtml(q.ms_source_type || "Official CBSE MS")}</span>
-                <button type="button" class="icon-pill-btn" data-action="copy-q" data-qid="${escapeHtml(q.id)}" title="Copy question text">Copy</button>
+                <button type="button" class="icon-pill-btn" data-action="copy-q" data-qid="${escapeHtml(q.id)}">Copy</button>
                 <button type="button" class="icon-pill-btn ${rec.bookmarked ? "active" : ""}" data-action="toggle-bookmark" data-qid="${escapeHtml(q.id)}">
                   ${rec.bookmarked ? "&#9733; Saved" : "&#9734; Save"}
                 </button>
@@ -1079,7 +851,7 @@ function renderQuestions() {
 
             <div class="ms-box ${msHiddenClass}" id="ms-${escapeHtml(q.id)}">
               <div class="ms-title">
-                <span>CBSE Marking Scheme &amp; Step-Wise Solution</span>
+                <span>${escapeHtml(q.ms_source_type || "Official CBSE MS")}</span>
                 <span>${escapeHtml(q.marks_label || q.marks + "M")}</span>
               </div>
               <div class="ms-content">${formatRichText(q.marking_scheme)}</div>
@@ -1092,7 +864,7 @@ function renderQuestions() {
                 ${allMsVisible ? "Hide Solution" : "View Marking Scheme"}
               </button>
               <button class="btn btn-secondary btn-sm" data-action="toggle-note" data-qid="${escapeHtml(q.id)}">
-                ${noteVal ? "Edit Note" : "Add Study Note"}
+                ${noteVal ? "Edit Note" : "Add Note"}
               </button>
               ${driveResourceHtml}
             </div>
@@ -1235,7 +1007,6 @@ async function onUserAuthenticated(user) {
     await ensureQuestionsLoaded();
     state.records = await fetchUserRecords(user.uid);
     applyFilters(true);
-    // Land directly on the organized Student Dashboard after signing in!
     switchView("dashboard");
   } catch (err) {
     showToast("Failed to load questions: " + err.message);
@@ -1248,6 +1019,13 @@ async function init() {
   initTimer();
   setupAuthHandlers();
   startPhysicsCanvas();
+
+  // Safety timeout: NEVER leave the user stuck on "Connecting..." for more than 2.5 seconds
+  const authFallbackTimer = setTimeout(() => {
+    if (!state.user && !els.authCheckingBox.classList.contains("hidden")) {
+      showAuthGate();
+    }
+  }, 2500);
 
   // Desktop & Mobile view navigation
   document.querySelectorAll("[data-view]").forEach((btn) => {
@@ -1263,7 +1041,6 @@ async function init() {
   els.brandHomeBtn.addEventListener("click", () => switchView("dashboard"));
   els.backToDashBtn.addEventListener("click", () => switchView("dashboard"));
 
-  // Mobile slide-over drawer & filter toggle
   els.mbChaptersBtn.addEventListener("click", openMobileDrawer);
   els.closeDrawerBtn.addEventListener("click", closeMobileDrawer);
   els.sidebarBackdrop.addEventListener("click", closeMobileDrawer);
@@ -1275,7 +1052,7 @@ async function init() {
     els.searchInput.value = els.mobileSearchInput.value;
     applyFilters(true);
   });
-  // Dashboard quick-launch actions
+
   els.dashContinueBtn.addEventListener("click", () => openFilteredQuestions({ status: "unattempted" }));
   els.dashMcqDrillBtn.addEventListener("click", () => openFilteredQuestions({ status: "mcq_only" }));
   els.dashReviseBtn.addEventListener("click", () => openFilteredQuestions({ status: "revise" }));
@@ -1305,7 +1082,6 @@ async function init() {
     switchView("questions");
   });
 
-  // Question Bank listeners
   els.questionList.addEventListener("click", handleCardClick);
   els.lightbox.addEventListener("click", () => els.lightbox.classList.add("hidden"));
   els.printSheetBtn.addEventListener("click", () => {
@@ -1353,15 +1129,22 @@ async function init() {
     renderQuestions();
   });
 
-  await subscribeAuth(async (user) => {
-    if (user) {
-      await onUserAuthenticated(user);
-    } else {
-      state.user = null;
-      state.records = {};
-      showAuthGate();
-    }
-  });
+  try {
+    await subscribeAuth(async (user) => {
+      clearTimeout(authFallbackTimer);
+      if (user) {
+        await onUserAuthenticated(user);
+      } else {
+        state.user = null;
+        state.records = {};
+        showAuthGate();
+      }
+    });
+  } catch (err) {
+    clearTimeout(authFallbackTimer);
+    showAuthGate();
+    showAuthError("Firebase connection issue: " + err.message);
+  }
 }
 
 init();

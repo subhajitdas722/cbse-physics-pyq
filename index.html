@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=3.2" />
 </head>
 <body>
   <!-- ====================================================================
@@ -55,7 +55,7 @@
           </div>
           <div class="auth-feature-item">
             <strong>Cloud Sync</strong>
-            <span>Track Progress Across Devices</span>
+            <span>Mobile &amp; Desktop Ready</span>
           </div>
         </div>
       </div>
@@ -130,7 +130,7 @@
   </section>
 
   <!-- ====================================================================
-       AUTHENTICATED PORTAL (DASHBOARD + QUESTION BANK)
+       AUTHENTICATED PORTAL
        ==================================================================== -->
   <div id="portalApp" class="hidden">
     <div id="modeBanner" class="mode-banner hidden">
@@ -160,7 +160,7 @@
           </div>
           <button id="themeToggleBtn" class="btn btn-outline-light btn-sm" type="button">Dark Mode</button>
           <button id="printSheetBtn" class="btn btn-outline-light btn-sm" type="button">Print</button>
-          <a id="adminLink" href="./admin.html" class="btn btn-outline-light btn-sm" style="display:none;">Teacher Admin</a>
+          <a id="adminLink" href="./admin.html" class="btn btn-outline-light btn-sm" style="display:none;">Admin</a>
           <div id="authArea" class="nav-actions"></div>
         </div>
       </div>
@@ -192,7 +192,6 @@
         </div>
       </div>
 
-      <!-- Clickable KPI Cards -->
       <div class="dash-kpi-grid">
         <div class="dash-kpi-card" data-quick-filter="solved">
           <div class="dash-kpi-top">
@@ -237,7 +236,6 @@
       </div>
       <div id="dashChapterGrid" class="chapter-cards-grid"></div>
 
-      <!-- Quick Paper Launchers -->
       <div class="section-head">
         <h3>Browse by Board &amp; Compartment Paper (2023–2026)</h3>
         <span>8 complete verified papers · 560 total marks</span>
@@ -351,6 +349,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=3.2"></script>
 </body>
 </html>

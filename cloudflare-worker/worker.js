@@ -1,19 +1,25 @@
 /**
- * CBSE Class XII Physics (042) — Secure Cloudflare Worker Proxy for Gemini 2.5 Flash
+ * CBSE Class XII Physics (042) — Secure Cloudflare Worker Proxy for Live Gemini AI (v5.3)
+ * Created for Subhajit Das (The Future Scholars Academy · Physics Tuition by Subhajit)
  *
- * HOW TO DEPLOY (FREE, 3 MINUTES):
- * 1. Go to https://dash.cloudflare.com -> Workers & Pages -> Create -> Create Worker
- * 2. Name it "cbse-physics-ai" and click Deploy -> Edit Code
- * 3. Paste this entire file and click Deploy
- * 4. Go to Worker Settings -> Variables and Secrets -> Add:
- *      - Secret:   GEMINI_API_KEY   = <your Google AI Studio key>
- *      - Variable: ALLOWED_ORIGIN   = https://<your-github-username>.github.io   (or * while testing)
- * 5. Copy your Worker URL (e.g. https://cbse-physics-ai.yourname.workers.dev)
- *    and paste it into AI_PROXY_URL at the top of js/ai-tutor.js!
+ * ENVIRONMENT VARIABLES (Settings -> Variables and Secrets):
+ *   - Secret:   GEMINI_API_KEY  = <your Google AI Studio key>
+ *   - Variable: ALLOWED_ORIGIN  = https://subhajitdas722.github.io
+ *   - Variable: GEMINI_MODEL    = gemini-3.5-flash-lite  (optional; also supports gemini-3.8-flash or gemini-4-hydrogen)
  */
 
-const GEMINI_ENDPOINT =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const DEFAULT_PRIMARY_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = "gemini-3.8-flash";
+
+const SYSTEM_INSTRUCTION =
+  "You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and personal tutor " +
+  "created by Subhajit Das (Physics & Science Teacher at The Future Scholars Academy, Barasat, West Bengal; " +
+  "Founder of Physics Tuition by Subhajit; Creator of PHYLAB BY SUBHA interactive physics simulations; " +
+  "and Host of the Bengali physics YouTube channel 'ভেবে দেখেছো ?'). " +
+  "If a student asks who created you, who made this portal, or about your creator, proudly introduce Subhajit Das and these details. " +
+  "Formatting rules: Always give well-organized, visually scannable, exam-ready CBSE answers. " +
+  "Use ## and ### headings, clean Markdown tables for comparisons/differences, LaTeX math ($...$ inline and $$...$$ for display equations) " +
+  "for every formula and symbol, bullet points for key properties, and end with a '> **Board Exam Tip:** ...' callout highlighting common CBSE marking-scheme traps and SI units.";
 
 function corsHeaders(origin, allowedOrigin) {
   const allow =
@@ -31,13 +37,24 @@ function corsHeaders(origin, allowedOrigin) {
   };
 }
 
+async function callGeminiModel(modelId, apiKey, parts) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+      contents: [{ role: "user", parts }]
+    })
+  });
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const allowedOrigin = (env.ALLOWED_ORIGIN || "*").trim();
     const headers = corsHeaders(origin, allowedOrigin);
 
-    // Handle CORS preflight
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers });
     }
@@ -49,7 +66,6 @@ export default {
       });
     }
 
-    // Strict Origin check when ALLOWED_ORIGIN is locked to your GitHub Pages domain
     if (allowedOrigin !== "*" && origin && origin !== allowedOrigin) {
       return new Response(JSON.stringify({ error: "Origin not allowed." }), {
         status: 403,
@@ -65,7 +81,6 @@ export default {
     }
 
     try {
-      // Guard payload size (~4 MB max so compressed handwritten answer photos work smoothly)
       const rawBody = await request.text();
       if (rawBody.length > 4_200_000) {
         return new Response(JSON.stringify({ error: "Payload too large. Please use a smaller image." }), {
@@ -85,15 +100,8 @@ export default {
         });
       }
 
-      const parts = [
-        {
-          text:
-            "You are an expert CBSE Class XII Physics (Code 042) board examiner and friendly tutor. " +
-            "Give crisp, exam-ready, step-by-step answers with formulas, SI units, and official CBSE step-marking tips.\n\n" +
-            "Student request:\n" +
-            prompt
-        }
-      ];
+      /** @type {any[]} */
+      const parts = [{ text: prompt }];
 
       if (imagePayload?.base64 && imagePayload?.mimeType) {
         parts.push({
@@ -104,16 +112,15 @@ export default {
         });
       }
 
-      const geminiRes = await fetch(
-        `${GEMINI_ENDPOINT}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts }]
-          })
-        }
-      );
+      const primaryModel = (env.GEMINI_MODEL || DEFAULT_PRIMARY_MODEL).trim();
+      let usedModel = primaryModel;
+      let geminiRes = await callGeminiModel(primaryModel, env.GEMINI_API_KEY, parts);
+
+      // Automatic smart fallback if primary hits rate-limit (429) or unavailable (404/503)
+      if (!geminiRes.ok && [404, 429, 503].includes(geminiRes.status) && primaryModel !== FALLBACK_MODEL) {
+        usedModel = FALLBACK_MODEL;
+        geminiRes = await callGeminiModel(FALLBACK_MODEL, env.GEMINI_API_KEY, parts);
+      }
 
       if (!geminiRes.ok) {
         const errTxt = await geminiRes.text().catch(() => "");
@@ -128,7 +135,7 @@ export default {
         data?.candidates?.[0]?.content?.parts?.[0]?.text ||
         "No response received from Gemini.";
 
-      return new Response(JSON.stringify({ reply }), {
+      return new Response(JSON.stringify({ reply, model: usedModel }), {
         status: 200,
         headers: { ...headers, "Content-Type": "application/json" }
       });

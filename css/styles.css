@@ -3243,3 +3243,208 @@ tr:last-child td { border-bottom: none; }
   color: var(--text);
   font-size: 0.88rem;
 }
+
+/* ==========================================================================
+   v5.3 TEXTBOOK-GRADE AI OUTPUT, KATEX MATH, TABLES & ANIMATED THINKING CARD
+   ========================================================================== */
+.ai-msg-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ai-model-chip {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--primary);
+}
+.ai-md-h2 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 14px 0 8px;
+  padding: 6px 12px;
+  border-left: 4px solid var(--primary);
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.09), transparent);
+  border-radius: 0 10px 10px 0;
+}
+.ai-md-h3 {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin: 12px 0 6px;
+}
+.ai-p {
+  margin: 0 0 9px;
+  line-height: 1.65;
+}
+.ai-hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 14px 0;
+}
+.ai-list {
+  margin: 6px 0 12px;
+  padding-left: 20px;
+  line-height: 1.65;
+}
+.ai-list li { margin-bottom: 5px; }
+
+/* Textbook-Grade Comparison Tables */
+.ai-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 12px 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.ai-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  background: var(--surface);
+}
+.ai-table thead tr {
+  background: linear-gradient(135deg, #0f2547, #1d4ed8);
+  color: #ffffff;
+}
+.ai-table th {
+  padding: 10px 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+}
+.ai-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.ai-table tbody tr:nth-child(even) {
+  background: var(--surface-alt);
+}
+.ai-table tbody tr:hover {
+  background: rgba(37, 99, 235, 0.06);
+}
+.ai-table tbody tr:last-child td { border-bottom: none; }
+
+/* Display Math Equation Box */
+.ai-math-block {
+  margin: 10px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid #8b5cf6;
+  overflow-x: auto;
+  text-align: center;
+}
+.ai-math-fallback {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.ai-math-inline-fallback {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Board Exam Tip Callout */
+.ai-callout {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.11);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  border-left: 4px solid #f59e0b;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+/* Per-Reply Action Bar */
+.ai-msg-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.ai-mini-act {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ai-mini-act:hover { color: var(--primary); border-color: var(--primary); }
+
+/* Animated "While You Wait" Orbiting Atom & Fact Card */
+.ai-thinking-card {
+  border: 1.5px solid rgba(37, 99, 235, 0.3) !important;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(139, 92, 246, 0.06)) !important;
+}
+.ai-think-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.ai-atom-spinner {
+  flex-shrink: 0;
+  animation: aiAtomSpin 4s linear infinite;
+}
+@keyframes aiAtomSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.ai-think-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+.ai-think-stage {
+  font-size: 0.82rem;
+  color: var(--primary);
+  font-weight: 600;
+  margin-top: 2px;
+}
+.ai-fact-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+.ai-fact-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ai-fact-next-btn {
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ai-fact-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text);
+}

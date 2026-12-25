@@ -1,20 +1,20 @@
-const CACHE_NAME = "cbse-phy-pyq-v5-2-3";
+const CACHE_NAME = "cbse-phy-pyq-v5-3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
   "./manifest.json",
   "./icon.svg",
-  "./css/styles.css?v=5.2",
-  "./js/app.js?v=5.2",
-  "./js/admin.js?v=5.2",
-  "./js/firebase-service.js?v=5.2",
+  "./css/styles.css?v=5.3",
+  "./js/app.js?v=5.3",
+  "./js/admin.js?v=5.3",
+  "./js/firebase-service.js?v=5.3",
   "./js/firebase-config.js",
-  "./js/drive-utils.js?v=5.2",
-  "./js/physics-vault.js?v=5.2",
-  "./js/mock-test.js?v=5.2",
-  "./js/ai-tutor.js?v=5.2",
-  "./js/student-tools.js?v=5.2",
+  "./js/drive-utils.js?v=5.3",
+  "./js/physics-vault.js?v=5.3",
+  "./js/mock-test.js?v=5.3",
+  "./js/ai-tutor.js?v=5.3",
+  "./js/student-tools.js?v=5.3",
   "./data/cbse_physics_2023_2026_website_data.json"
 ];
 
@@ -45,7 +45,6 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("/");
 
   if (isCodeOrDoc) {
-    // Network-First: always fetch latest GitHub Pages updates immediately; fall back to cache offline
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -60,7 +59,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-First for static diagrams/icons
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

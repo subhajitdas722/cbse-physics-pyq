@@ -1,24 +1,63 @@
 /**
- * CBSE Class XII Physics (042) — AI Physics Tutor, Adaptive Mock Analyzer & Handwritten Answer Evaluator (v5.2)
- * Dual-Mode Architecture:
- *  1. Built-in Smart Physics AI Engine (100% Free & Offline): analyzes student mastery,
- *     weak chapters, linked formulas, marking schemes, CBSE board traps, and interactive
- *     CBSE step-marking rubric self-evaluation.
- *  2. Optional Live Gemini AI Mode: paste a free Google AI Studio API key to unlock
- *     live generative tutoring & Gemini Vision handwritten answer sheet evaluation via gemini-2.5-flash.
+ * CBSE Class XII Physics (042) — AI Physics Tutor, Adaptive Mock Analyzer & Handwritten Answer Evaluator (v5.3)
+ * Created by Subhajit Das (The Future Scholars Academy · Physics Tuition by Subhajit · PHYLAB BY SUBHA)
+ *
+ * Features:
+ *  - Shared Cloudflare Worker Proxy (gemini-3.5-flash-lite + automatic gemini-3.8-flash fallback)
+ *  - Textbook-grade KaTeX LaTeX Math Rendering + Styled Markdown Tables, Headings, Lists & Callouts
+ *  - Animated Orbiting-Atom Thinking Card with Rotating CBSE Physics Facts & Board Traps
+ *  - Dual-Mode Handwritten Answer Step-Marking Evaluator (Gemini Vision + Offline CBSE Rubric)
+ *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.2";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.3";
 
-/**
- * OPTIONAL SHARED AI PROXY URL (Cloudflare Worker — see cloudflare-worker/worker.js):
- * Paste your deployed Worker URL below so ALL students get Live Gemini 2.5 Flash AI
- * + Handwritten Photo Step-Marking automatically without entering any API key!
- * Example: export const AI_PROXY_URL = "https://cbse-physics-ai.yourname.workers.dev";
- */
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
-
+const DIRECT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_KEY_STORAGE = "cbse_phy_gemini_api_key_v5";
+
+export const CREATOR_INFO = {
+  name: "Subhajit Das",
+  role: "Physics & Science Teacher",
+  school: "The Future Scholars Academy (Barasat, West Bengal)",
+  coaching: "Physics Tuition by Subhajit",
+  simulations: "PHYLAB BY SUBHA",
+  youtube: "ভেবে দেখেছো ? (Bengali Physics YouTube Channel)"
+};
+
+const SYSTEM_INSTRUCTION =
+  `You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and friendly tutor ` +
+  `created by ${CREATOR_INFO.name} (${CREATOR_INFO.role} at ${CREATOR_INFO.school}; Founder of ${CREATOR_INFO.coaching}; ` +
+  `Creator of ${CREATOR_INFO.simulations} interactive physics simulations; and Host of '${CREATOR_INFO.youtube}'). ` +
+  `Whenever a student asks who created you, who made this portal, or about your creator, proudly introduce ${CREATOR_INFO.name} with these details. ` +
+  `Always organize responses cleanly using ## and ### headings, Markdown tables for comparisons, LaTeX equations ($...$ inline and $$...$$ display), ` +
+  `clear bullet points, and end with a '> **Board Exam Tip:** ...' callout highlighting CBSE marking-scheme steps and SI units.`;
+
+const WAITING_PHYSICS_FACTS = [
+  { tag: "BOARD TRAP", text: "Drift velocity of electrons in a copper wire is only ~1 mm/s, yet a bulb glows instantly because the electric field propagates near the speed of light c!" },
+  { tag: "SCORING SECRET", text: "In CBSE Physics numericals, writing the correct symbolic formula alone earns ½ to 1 step-mark—even if your final arithmetic slips!" },
+  { tag: "GAUSS LAW TIP", text: "Gauss's law (∮ E·dA = q/ε₀) holds for ANY closed surface, but only gives E easily when symmetry makes E constant on the Gaussian surface." },
+  { tag: "OPTICS TRAP", text: "When a glass lens (μ = 1.5) is dipped in a liquid of higher refractive index (μ = 1.65), a convex lens behaves as a diverging (concave) lens!" },
+  { tag: "SEMICONDUCTORS", text: "For an intrinsic semiconductor, nₑ = nₕ = nᵢ. Increasing temperature breaks more covalent bonds, so its resistivity DECREASES (unlike metals)." },
+  { tag: "AC CIRCUITS", text: "At series LCR resonance (ω₀ = 1/√LC), impedance Z = R is minimum, current is maximum, and power factor cos φ = 1." },
+  { tag: "DUAL NATURE", text: "Stopping potential V₀ depends ONLY on the frequency of incident light and work function—NEVER on intensity!" },
+  { tag: "MAGNETISM", text: "A static magnetic field does ZERO work on a moving charge because magnetic force F = q(v × B) is always perpendicular to velocity v." },
+  { tag: "KIRCHHOFF LAW", text: "Kirchhoff's Junction Rule is conservation of electric charge, while the Loop Rule is conservation of energy." },
+  { tag: "WAVE OPTICS", text: "In Young's Double Slit Experiment, if the entire apparatus is immersed in water (μ), fringe width shrinks to β' = β / μ." },
+  { tag: "NUCLEI FACT", text: "Nuclear density is independent of mass number A (~2.3 × 10¹⁷ kg/m³)—a tiny carbon nucleus is just as dense as uranium!" },
+  { tag: "TRANSFORMER", text: "A transformer works ONLY on AC, never DC, because steady DC produces zero change in magnetic flux (dΦ/dt = 0)." },
+  { tag: "CAPACITOR TIP", text: "Inserting a dielectric with battery CONNECTED keeps V constant (C↑, Q↑, U↑). With battery DISCONNECTED, Q stays constant (V↓, U↓)." },
+  { tag: "ATOMS FACT", text: "In Bohr's hydrogen atom, total energy E = −K = U/2. As orbit number n increases, kinetic energy decreases while potential energy increases!" },
+  { tag: "EM WAVES", text: "In electromagnetic waves, E and B oscillate in the SAME phase perpendicular to each other, with direction of propagation along E × B." },
+  { tag: "DIAGRAM MARK", text: "CBSE examiners deduct ½ mark if ray diagrams or circuit loops are missing arrowheads showing direction of light or current!" }
+];
+
+const THINKING_STAGES = [
+  "Scanning CBSE 042 Marking Scheme & NCERT concepts…",
+  "Selecting exact Physics formulas & SI units…",
+  "Typesetting LaTeX equations & comparison tables…",
+  "Polishing Board Exam Tips for full marks…"
+];
 
 export function getSavedGeminiKey() {
   return localStorage.getItem(GEMINI_KEY_STORAGE) || "";
@@ -72,10 +111,9 @@ export function analyzeStudentWeakSpots(questions, records) {
 }
 
 /**
- * Call Gemini REST API (supports optional imageBase64 + mimeType for Gemini Vision)
+ * Call Shared Cloudflare Worker Proxy (preferred) or Direct Gemini API (v5.3)
  */
 async function askGeminiLive(prompt, apiKey, imagePayload = null) {
-  // Prefer secure Cloudflare Worker proxy if configured (zero API key needed by students)
   if (AI_PROXY_URL && !apiKey) {
     const proxyRes = await fetch(AI_PROXY_URL, {
       method: "POST",
@@ -86,15 +124,14 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
     if (!proxyRes.ok) {
       throw new Error(proxyData.error || `AI Proxy error (${proxyRes.status})`);
     }
-    return proxyData.reply || "No response received from AI Proxy.";
+    return {
+      reply: proxyData.reply || "No response received from AI Proxy.",
+      model: proxyData.model || DIRECT_GEMINI_MODEL
+    };
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const parts = [
-    {
-      text: `You are an expert CBSE Class XII Physics (Code 042) board examiner and friendly tutor. Give crisp, exam-ready, step-by-step answers with formulas, SI units, and official CBSE step-marking tips.\n\nStudent request:\n${prompt}`
-    }
-  ];
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${DIRECT_GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const parts = [{ text: prompt }];
   if (imagePayload?.base64 && imagePayload?.mimeType) {
     parts.push({
       inline_data: {
@@ -108,6 +145,7 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
       contents: [{ role: "user", parts }]
     })
   });
@@ -116,12 +154,12 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
     throw new Error(`Gemini API error (${res.status}). Check your API key. ${errText.slice(0, 120)}`);
   }
   const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received from Gemini.";
+  return {
+    reply: data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received from Gemini.",
+    model: DIRECT_GEMINI_MODEL
+  };
 }
 
-/**
- * Resize/compress uploaded handwritten answer image in browser for fast Gemini Vision upload
- */
 function compressImageToBase64(file, maxDim = 1400) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -151,55 +189,74 @@ function compressImageToBase64(file, maxDim = 1400) {
 function buildSmartLocalReply(userPrompt, questions, records, activeQuestion = null) {
   const lower = userPrompt.toLowerCase();
 
-  // 1. If explaining a specific PYQ
+  // 0. Creator / Author question
+  if (/(who created|who made|creator|author|developer|subhajit|about you|your teacher)/.test(lower)) {
+    return [
+      `## About This Portal & Creator`,
+      `This **CBSE Class XII Physics (Code 042) AI Portal** was created by **${CREATOR_INFO.name}**.`,
+      ``,
+      `| Detail | Information |`,
+      `| :--- | :--- |`,
+      `| **Creator** | **${CREATOR_INFO.name}** |`,
+      `| **Role & School** | ${CREATOR_INFO.role}, ${CREATOR_INFO.school} |`,
+      `| **Private Coaching** | ${CREATOR_INFO.coaching} |`,
+      `| **Interactive Simulations** | ${CREATOR_INFO.simulations} |`,
+      `| **YouTube Channel** | ${CREATOR_INFO.youtube} |`,
+      ``,
+      `> **Board Exam Tip:** Combine the 2023–2026 Verified PYQs with the 73-Formula Vault and AI Step-Marking Evaluator to target 65+/70 in CBSE Physics!`
+    ].join("\n");
+  }
+
+  // 1. Specific PYQ explanation
   if (activeQuestion && (lower.includes("explain") || lower.includes("hint") || lower.includes("solve") || lower.includes("help") || lower.includes("step"))) {
     const matchedFormulas = getMatchingFormulasForQuestion(activeQuestion).slice(0, 3);
     const fBlock = matchedFormulas.length
-      ? matchedFormulas.map((f) => `• **${f.label}**: ${f.eq.replace(/<[^>]+>/g, "")} — *${f.whenToUse}*`).join("\n")
-      : "• Review the core NCERT relation for Chapter " + activeQuestion.chapter_no;
+      ? matchedFormulas.map((f) => `- **${f.label}**: \`${f.eq.replace(/<[^>]+>/g, "")}\` — *${f.whenToUse}*`).join("\n")
+      : "- Review the core NCERT relation for Chapter " + activeQuestion.chapter_no;
 
     return [
-      `### AI Step-by-Step Breakdown — ${activeQuestion.year} ${activeQuestion.exam_type} Q${activeQuestion.q_no} (${activeQuestion.marks}M)`,
+      `## AI Step-by-Step Breakdown — ${activeQuestion.year} ${activeQuestion.exam_type} Q${activeQuestion.q_no} (${activeQuestion.marks}M)`,
       `**Chapter ${activeQuestion.chapter_no}:** ${activeQuestion.chapter_name} → *${activeQuestion.topic}*`,
       ``,
-      `**1. Key Formula(s) to Apply:**`,
+      `### 1. Key Formula(s) to Apply`,
       fBlock,
       ``,
-      `**2. Board Exam Approach:**`,
-      `• Identify given physical quantities and convert all values to **SI units** (m, kg, s, A, C, V, T).`,
-      `• Write the symbolic formula first — CBSE awards **½ to 1 mark** just for the correct formula even if arithmetic slips.`,
+      `### 2. Board Exam Approach`,
+      `- Convert all given quantities into standard **SI units** ($\\text{m, kg, s, A, C, V, T}$).`,
+      `- Write the symbolic formula first — CBSE awards **½ to 1 mark** for the formula alone.`,
       activeQuestion.marks >= 3
-        ? `• Draw a neat labelled diagram/ray/circuit sketch with arrows to secure full ${activeQuestion.marks} marks.`
-        : `• Check sign conventions (+/−) and vector directions carefully before locking your final answer.`,
+        ? `- Draw a neat labelled diagram/ray/circuit sketch with arrows to secure full **${activeQuestion.marks} marks**.`
+        : `- Double-check sign conventions ($+ / -$) and vector directions before locking your answer.`,
       ``,
-      `**3. Official Marking Scheme Key:**`,
-      `${(activeQuestion.marking_scheme || "Refer to the Marking Scheme toggle on the card.").slice(0, 520)}`
+      `### 3. Official Marking Scheme Key`,
+      `${(activeQuestion.marking_scheme || "Refer to the Marking Scheme toggle on the card.").slice(0, 520)}`,
+      ``,
+      `> **Board Exam Tip:** Always box your final answer along with its proper SI unit.`
     ].join("\n");
   }
 
-  // 2. Study Plan / Weak Chapter Analysis
+  // 2. Weak Chapter Strategy
   if (lower.includes("weak") || lower.includes("plan") || lower.includes("strategy") || lower.includes("score") || lower.includes("mock")) {
     const { weakest, strongest } = analyzeStudentWeakSpots(questions, records);
     return [
-      `### AI Personalized CBSE Board Study Strategy`,
-      `Based on your current portal attempt history:`,
+      `## AI Personalized CBSE Board Study Plan`,
+      `| Priority | Chapter | Solved | Mastery |`,
+      `| :--- | :--- | :---: | :---: |`,
+      ...weakest.map((w, idx) => `| #${idx + 1} | **Ch ${w.ch}: ${w.name}** | ${w.solved}/${w.total} | ${w.masteryPct}% |`),
       ``,
-      `**Top Priority Chapters to Boost Your Score Fastest:**`,
-      ...weakest.map(
-        (w, idx) => `${idx + 1}. **Ch ${w.ch}: ${w.name}** — ${w.solved}/${w.total} solved (${w.masteryPct}%)${w.wrongMcq ? ` · ${w.wrongMcq} wrong MCQs` : ""}`
-      ),
+      `### Strongest Chapters So Far`,
+      ...strongest.map((s) => `- **Ch ${s.ch}: ${s.name}** (${s.masteryPct}% mastered)`),
       ``,
-      `**Your Strongest Chapters So Far:**`,
-      ...strongest.map((s) => `• **Ch ${s.ch}: ${s.name}** (${s.masteryPct}% mastered)`),
+      `### Recommended Next 45-Minute Routine`,
+      `1. Open **Formula Vault** for **Ch ${weakest[0]?.ch || 9}** and run **60s Formula Blitz**.`,
+      `2. Take an **AI Weak-Spot Adaptive Mock** in the Mock Test tab.`,
+      `3. Upload 1 handwritten derivation to the **Handwritten Answer Evaluator** for CBSE step-marking.`,
       ``,
-      `**Recommended Next 45-Minute Action Plan:**`,
-      `1. Open **Formula Vault** for **Ch ${weakest[0]?.ch || 9}** and run **60s Formula Blitz** or **Flip Flashcards**.`,
-      `2. Click **AI Adaptive Mock Test** in the Mock Test tab to drill your exact weak spots under a timer.`,
-      `3. Use **Check Handwritten Answer** above on 1 long-answer derivation to verify CBSE step-marking.`
+      `> **Board Exam Tip:** Mastering your top 3 weakest high-weightage chapters is the fastest way to jump +12 marks.`
     ].join("\n");
   }
 
-  // 3. Formula / Concept search across the 14-chapter Formula Vault & 284 PYQs
+  // 3. Formula & PYQ Knowledge Match
   const tokens = lower.split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["what", "how", "the", "for", "and", "explain", "formula", "physics", "cbse", "give", "tell", "about"].includes(w));
   const matchedFormulas = [];
   for (const [chNo, ch] of Object.entries(CHAPTER_FORMULAS)) {
@@ -222,41 +279,311 @@ function buildSmartLocalReply(userPrompt, questions, records, activeQuestion = n
     .slice(0, 3);
 
   if (matchedFormulas.length || matchedPyqs.length) {
-    const lines = [`### AI Physics Knowledge Match`];
+    const lines = [`## AI Physics Knowledge Match`];
     if (matchedFormulas.length) {
-      lines.push(`**Relevant NCERT Formulas:**`);
+      lines.push(`### Relevant NCERT Formulas`);
       for (const m of matchedFormulas.slice(0, 3)) {
-        lines.push(`• **${m.f.label}** (Ch ${m.chNo}): \`${m.f.eq.replace(/<[^>]+>/g, "")}\` — ${m.f.whenToUse}`);
+        lines.push(`- **${m.f.label}** (Ch ${m.chNo}): \`${m.f.eq.replace(/<[^>]+>/g, "")}\` — ${m.f.whenToUse}`);
       }
     }
     if (matchedPyqs.length) {
-      lines.push(``, `**Related CBSE Board PYQs (2023–2026):**`);
+      lines.push(``, `### Related CBSE Board PYQs (2023–2026)`);
       for (const m of matchedPyqs) {
-        lines.push(`• **${m.q.year} ${m.q.exam_type} Q${m.q.q_no} (${m.q.marks}M, Ch ${m.q.chapter_no})**: ${(m.q.question_text || "").replace(/<[^>]+>/g, "").slice(0, 120)}…`);
+        lines.push(`- **${m.q.year} ${m.q.exam_type} Q${m.q.q_no} (${m.q.marks}M, Ch ${m.q.chapter_no})**: ${(m.q.question_text || "").replace(/<[^>]+>/g, "").slice(0, 120)}…`);
       }
     }
-    lines.push(``, `*Tip: Add a free Gemini API key above anytime for full conversational derivations and photo answer grading.*`);
     return lines.join("\n");
   }
 
   return [
-    `### CBSE Physics AI Tutor Ready`,
-    `Ask me about any Class XII Physics topic (e.g., *"Gauss's law"*, *"Lens Maker's formula"*, *"Series LCR resonance"*, *"Photoelectric stopping potential"*, or *"Make my weak-chapter study plan"*).`,
-    ``,
-    `You can also switch to **Handwritten Answer Evaluator** above to grade photos of your 2M/3M/5M derivations!`
+    `## Physics AI by ${CREATOR_INFO.name}`,
+    `Ask me about any Class XII Physics topic—for example: *"Energy Bands in Solids"*, *"Lens Maker's formula derivation"*, *"Series LCR resonance table"*, or *"Make my weak-chapter study plan"*.`
   ].join("\n");
 }
 
-function renderMarkdownLite(md, escapeHtml) {
-  let html = escapeHtml(md);
-  html = html.replace(/^### (.+)$/gm, '<h4 class="ai-md-h">$1</h4>');
-  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
-  html = html.replace(/`([^`]+)`/g, '<code class="ai-code">$1</code>');
-  html = html.replace(/\n/g, "<br>");
-  return html;
+/* ============================================================================
+   TEXTBOOK-GRADE MARKDOWN + KATEX EQUATIONS + TABLES RENDERER (v5.3)
+   ============================================================================ */
+function renderMathTex(tex, displayMode, escapeHtml) {
+  const clean = String(tex || "").trim();
+  if (!clean) return "";
+  if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+    try {
+      return window.katex.renderToString(clean, {
+        displayMode,
+        throwOnError: false,
+        strict: false
+      });
+    } catch {
+      // fall through to readable fallback
+    }
+  }
+  const readable = escapeHtml(
+    clean
+      .replace(/\\text\{([^}]*)\}/g, "$1")
+      .replace(/\\sim/g, "~")
+      .replace(/\\approx/g, "≈")
+      .replace(/\\times/g, "×")
+      .replace(/\\sigma/g, "σ")
+      .replace(/\\mu/g, "μ")
+      .replace(/\\lambda/g, "λ")
+      .replace(/\\omega/g, "ω")
+      .replace(/\\theta/g, "θ")
+      .replace(/\\phi/g, "φ")
+      .replace(/\\varepsilon|\\epsilon/g, "ε")
+      .replace(/\\pi/g, "π")
+      .replace(/\\Delta/g, "Δ")
+  );
+  return displayMode
+    ? `<div class="ai-math-fallback">${readable}</div>`
+    : `<span class="ai-math-inline-fallback">${readable}</span>`;
 }
 
+function renderInlineFormatted(text, escapeHtml, mathTokens) {
+  let out = escapeHtml(text);
+  // Inline code
+  out = out.replace(/`([^`]+)`/g, '<code class="ai-code">$1</code>');
+  // Bold + italic
+  out = out.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+  // Bold
+  out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  // Italic (single *)
+  out = out.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s.,;:!?)]|$)/g, "$1<em>$2</em>");
+  // Restore math placeholders
+  out = out.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)] || "");
+  return out;
+}
+
+function isTableSeparatorLine(line) {
+  const t = line.trim();
+  if (!t.includes("|")) return false;
+  const stripped = t.replace(/^\|/, "").replace(/\|$/, "");
+  const cells = stripped.split("|").map((c) => c.trim());
+  return cells.length >= 2 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+}
+
+function splitTableRow(line) {
+  let t = line.trim();
+  if (t.startsWith("|")) t = t.slice(1);
+  if (t.endsWith("|")) t = t.slice(0, -1);
+  return t.split("|").map((c) => c.trim());
+}
+
+export function renderRichAiOutput(md, escapeHtml) {
+  const mathTokens = [];
+  let src = String(md || "").replace(/\r\n/g, "\n");
+
+  // 1. Extract & render Display Math $$...$$ and \[...\]
+  src = src.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+    const id = mathTokens.length;
+    mathTokens.push(`<div class="ai-math-block">${renderMathTex(tex, true, escapeHtml)}</div>`);
+    return `@@MATH_${id}@@`;
+  });
+  src = src.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex) => {
+    const id = mathTokens.length;
+    mathTokens.push(`<div class="ai-math-block">${renderMathTex(tex, true, escapeHtml)}</div>`);
+    return `@@MATH_${id}@@`;
+  });
+
+  // 2. Extract & render Inline Math $...$ and \(...\)
+  src = src.replace(/(?<!\\)\$([^\n$]+?)(?<!\\)\$/g, (_, tex) => {
+    const id = mathTokens.length;
+    mathTokens.push(renderMathTex(tex, false, escapeHtml));
+    return `@@MATH_${id}@@`;
+  });
+  src = src.replace(/\\\(([^\n]+?)\\\)/g, (_, tex) => {
+    const id = mathTokens.length;
+    mathTokens.push(renderMathTex(tex, false, escapeHtml));
+    return `@@MATH_${id}@@`;
+  });
+
+  const lines = src.split("\n");
+  const blocks = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Horizontal rule --- or ***
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      blocks.push(`<hr class="ai-hr" />`);
+      i++;
+      continue;
+    }
+
+    // Headings #, ##, ###, ####
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      const level = hMatch[1].length;
+      const cls = level <= 2 ? "ai-md-h2" : "ai-md-h3";
+      blocks.push(`<div class="${cls}">${renderInlineFormatted(hMatch[2], escapeHtml, mathTokens)}</div>`);
+      i++;
+      continue;
+    }
+
+    // Markdown Table
+    if (trimmed.includes("|") && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1])) {
+      const headers = splitTableRow(trimmed);
+      const sepCells = splitTableRow(lines[i + 1]);
+      const aligns = sepCells.map((c) => {
+        if (c.startsWith(":") && c.endsWith(":")) return "center";
+        if (c.endsWith(":")) return "right";
+        return "left";
+      });
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim().includes("|") && !/^(-{3,})$/.test(lines[i].trim())) {
+        bodyRows.push(splitTableRow(lines[i]));
+        i++;
+      }
+      const theadHtml = headers
+        .map((h, ci) => `<th style="text-align:${aligns[ci] || "left"}">${renderInlineFormatted(h, escapeHtml, mathTokens)}</th>`)
+        .join("");
+      const tbodyHtml = bodyRows
+        .map(
+          (row) =>
+            `<tr>${headers
+              .map((_, ci) => `<td style="text-align:${aligns[ci] || "left"}">${renderInlineFormatted(row[ci] || "", escapeHtml, mathTokens)}</td>`)
+              .join("")}</tr>`
+        )
+        .join("");
+      blocks.push(
+        `<div class="ai-table-wrap"><table class="ai-table"><thead><tr>${theadHtml}</tr></thead><tbody>${tbodyHtml}</tbody></table></div>`
+      );
+      continue;
+    }
+
+    // Blockquote / Board Exam Tip callout
+    if (trimmed.startsWith(">")) {
+      const qLines = [];
+      while (i < lines.length && lines[i].trim().startsWith(">")) {
+        qLines.push(lines[i].trim().replace(/^>\s?/, ""));
+        i++;
+      }
+      blocks.push(
+        `<div class="ai-callout">${qLines.map((l) => renderInlineFormatted(l, escapeHtml, mathTokens)).join("<br>")}</div>`
+      );
+      continue;
+    }
+
+    // Unordered list (-, *, •)
+    if (/^([-*•])\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^([-*•])\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^([-*•])\s+/, ""));
+        i++;
+      }
+      blocks.push(
+        `<ul class="ai-list">${items.map((it) => `<li>${renderInlineFormatted(it, escapeHtml, mathTokens)}</li>`).join("")}</ul>`
+      );
+      continue;
+    }
+
+    // Ordered list (1. 2. ...)
+    if (/^\d+[.)]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+[.)]\s+/, ""));
+        i++;
+      }
+      blocks.push(
+        `<ol class="ai-list ai-ol">${items.map((it) => `<li>${renderInlineFormatted(it, escapeHtml, mathTokens)}</li>`).join("")}</ol>`
+      );
+      continue;
+    }
+
+    // Normal paragraph (merge consecutive plain lines)
+    const pLines = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^(#{1,4}\s+|[-*•]\s+|\d+[.)]\s+|>\s?|-{3,}$|\*{3,}$)/.test(lines[i].trim()) &&
+      !(lines[i].trim().includes("|") && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1]))
+    ) {
+      pLines.push(lines[i].trim());
+      i++;
+    }
+    blocks.push(`<p class="ai-p">${pLines.map((l) => renderInlineFormatted(l, escapeHtml, mathTokens)).join("<br>")}</p>`);
+  }
+
+  return blocks.join("");
+}
+
+/* ============================================================================
+   ANIMATED "WHILE YOU WAIT" PHYSICS THINKING CARD (ORBITING ATOM + FACTS)
+   ============================================================================ */
+function createThinkingCard(escapeHtml) {
+  const wrap = document.createElement("div");
+  wrap.className = "ai-msg ai-msg-bot ai-thinking-card";
+
+  let factIdx = Math.floor(Math.random() * WAITING_PHYSICS_FACTS.length);
+  let stageIdx = 0;
+
+  function renderInner() {
+    const f = WAITING_PHYSICS_FACTS[factIdx];
+    wrap.innerHTML = `
+      <div class="ai-think-top">
+        <div class="ai-atom-spinner" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <circle cx="32" cy="32" r="5" fill="#2563eb" />
+            <ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="#3b82f6" stroke-width="2" opacity="0.7" transform="rotate(0 32 32)" />
+            <ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="#8b5cf6" stroke-width="2" opacity="0.7" transform="rotate(60 32 32)" />
+            <ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="#0d9488" stroke-width="2" opacity="0.7" transform="rotate(120 32 32)" />
+          </svg>
+        </div>
+        <div class="ai-think-meta">
+          <div class="ai-think-title">Physics AI is crafting your CBSE answer…</div>
+          <div class="ai-think-stage" id="aiThinkStage">${escapeHtml(THINKING_STAGES[stageIdx])}</div>
+        </div>
+      </div>
+
+      <div class="ai-fact-box">
+        <div class="ai-fact-head">
+          <span class="badge badge-amber">&#9889; WHILE YOU WAIT · ${escapeHtml(f.tag)}</span>
+          <button type="button" class="ai-fact-next-btn" id="aiNextFactBtn">Next Fact &rarr;</button>
+        </div>
+        <p class="ai-fact-text">${escapeHtml(f.text)}</p>
+      </div>
+    `;
+
+    wrap.querySelector("#aiNextFactBtn")?.addEventListener("click", () => {
+      factIdx = (factIdx + 1) % WAITING_PHYSICS_FACTS.length;
+      renderInner();
+    });
+  }
+
+  renderInner();
+
+  const stageTimer = setInterval(() => {
+    stageIdx = (stageIdx + 1) % THINKING_STAGES.length;
+    const el = wrap.querySelector("#aiThinkStage");
+    if (el) el.textContent = THINKING_STAGES[stageIdx];
+  }, 1900);
+
+  const factTimer = setInterval(() => {
+    factIdx = (factIdx + 1) % WAITING_PHYSICS_FACTS.length;
+    renderInner();
+  }, 4200);
+
+  return {
+    el: wrap,
+    stop() {
+      clearInterval(stageTimer);
+      clearInterval(factTimer);
+      wrap.remove();
+    }
+  };
+}
+
+/* ============================================================================
+   MAIN MOUNT FUNCTION
+   ============================================================================ */
 export function mountAiTutorPanel({
   containerEl,
   getQuestions,
@@ -264,7 +591,7 @@ export function mountAiTutorPanel({
   escapeHtml,
   showToast,
   initialQuestion = null,
-  initialMode = "chat", // "chat" | "evaluator"
+  initialMode = "chat",
   compact = false
 }) {
   if (!containerEl) return;
@@ -283,20 +610,20 @@ export function mountAiTutorPanel({
     <div class="ai-shell ${compact ? "ai-compact" : ""}">
       <div class="ai-header-card">
         <div>
-          <span class="badge badge-purple">AI PHYSICS TUTOR &amp; EXAMINER · CBSE 042</span>
+          <span class="badge badge-purple">PHYSICS AI · CREATED BY ${escapeHtml(CREATOR_INFO.name.toUpperCase())}</span>
           <h3>${compact ? "AI Mock Coach & Instant Doubt Solver" : "Smart CBSE Physics AI Tutor & Handwritten Answer Evaluator"}</h3>
-          <p>Works instantly offline with your 284-PYQ &amp; 73-Formula knowledge base—or connect a free Gemini API key for live solving and Gemini Vision handwritten step-marking.</p>
+          <p>Curated by <strong>${escapeHtml(CREATOR_INFO.name)}</strong> (${escapeHtml(CREATOR_INFO.coaching)} · ${escapeHtml(CREATOR_INFO.school)}) with textbook-grade LaTeX equations, structured tables, and CBSE step-marking.</p>
         </div>
         <div class="ai-key-box">
           <span class="badge ${(savedKey || AI_PROXY_URL) ? "badge-teal" : "badge-blue"}" id="aiModeBadge">${savedKey ? "Live Gemini AI Connected" : AI_PROXY_URL ? "Shared Live Gemini AI Active" : "Built-in Smart AI Active"}</span>
-          <button type="button" class="btn btn-secondary btn-sm" id="aiToggleKeyBtn">${savedKey ? "Update API Key" : "Connect Gemini API Key"}</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="aiToggleKeyBtn">${savedKey ? "Update API Key" : "API Key Settings"}</button>
         </div>
       </div>
 
       <div id="aiKeyDrawer" class="ai-key-drawer hidden">
-        <input type="password" id="aiKeyInput" placeholder="Paste your Google AI Studio Gemini API Key (stored only in your browser)" value="${escapeHtml(savedKey)}" />
+        <input type="password" id="aiKeyInput" placeholder="Optional personal Gemini API Key (leave empty to use Shared Live AI)" value="${escapeHtml(savedKey)}" />
         <button type="button" class="btn btn-primary btn-sm" id="aiSaveKeyBtn">Save Key</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="aiClearKeyBtn">Use Offline AI</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="aiClearKeyBtn">Use Shared / Offline AI</button>
       </div>
 
       ${
@@ -314,16 +641,16 @@ export function mountAiTutorPanel({
       <div id="aiPanelChat" class="${activeSubTab === "chat" ? "" : "hidden"}">
         <div class="ai-quick-chips">
           <button type="button" class="ai-chip-btn" data-ai-prompt="Analyze my weak chapters and build a 7-day CBSE board study plan">Analyze My Weak Chapters</button>
-          <button type="button" class="ai-chip-btn" data-ai-prompt="Explain Gauss's Law applications and board exam tips">Gauss's Law Tips</button>
-          <button type="button" class="ai-chip-btn" data-ai-prompt="Explain Series LCR resonance and phasor diagram">Series LCR Resonance</button>
-          <button type="button" class="ai-chip-btn" data-ai-prompt="Explain Lens Maker's formula and sign conventions">Lens Maker's Formula</button>
-          <button type="button" class="ai-chip-btn" data-ai-prompt="Explain Photoelectric effect and stopping potential graph">Photoelectric Effect</button>
+          <button type="button" class="ai-chip-btn" data-ai-prompt="Explain Energy Bands in Solids with a clean comparison table and LaTeX equations">Energy Bands Table</button>
+          <button type="button" class="ai-chip-btn" data-ai-prompt="Explain Series LCR resonance with formulas, phasor rules, and board tips">Series LCR Resonance</button>
+          <button type="button" class="ai-chip-btn" data-ai-prompt="Derive Lens Maker's formula step-by-step with CBSE sign conventions">Lens Maker's Derivation</button>
+          <button type="button" class="ai-chip-btn" data-ai-prompt="Who created this Physics AI portal?">About Creator</button>
         </div>
 
         <div id="aiMessages" class="ai-messages"></div>
 
         <form id="aiChatForm" class="ai-input-row">
-          <input type="text" id="aiChatInput" placeholder="Ask any CBSE Class XII Physics doubt, formula, derivation, or strategy question..." required />
+          <input type="text" id="aiChatInput" placeholder="Ask any CBSE Class XII Physics doubt, derivation, table, or numerical..." required />
           <button type="submit" class="btn btn-primary" id="aiSendBtn">Ask AI &rarr;</button>
         </form>
       </div>
@@ -369,7 +696,7 @@ export function mountAiTutorPanel({
                 <h4 style="margin:8px 0 6px;">Ready to Evaluate Your Solution</h4>
                 <p style="margin:0;color:var(--muted);font-size:0.88rem;">
                   Upload a clear photo of your handwritten derivation/numerical and click <strong>Grade With CBSE Step-Marking</strong>.
-                  With a free Gemini API key connected, Gemini Vision inspects your handwriting line-by-line against the official CBSE Marking Scheme. Without an API key, you get an interactive CBSE Step-Marking Rubric side-by-side with the official key!
+                  Live Gemini Vision inspects your handwriting line-by-line against the official CBSE Marking Scheme!
                 </p>
               </div>
             </div>
@@ -389,7 +716,6 @@ export function mountAiTutorPanel({
   const keyInput = containerEl.querySelector("#aiKeyInput");
   const modeBadge = containerEl.querySelector("#aiModeBadge");
 
-  // Sub-tab switching
   containerEl.querySelectorAll("[data-aisub]").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeSubTab = btn.getAttribute("data-aisub");
@@ -399,14 +725,45 @@ export function mountAiTutorPanel({
     });
   });
 
-  function appendMsg(role, content) {
+  function appendMsg(role, content, modelBadge = "") {
     history.push({ role, content });
     const div = document.createElement("div");
     div.className = `ai-msg ai-msg-${role}`;
+    const bodyHtml = role === "user" ? escapeHtml(content).replace(/\n/g, "<br>") : renderRichAiOutput(content, escapeHtml);
+
     div.innerHTML = `
-      <div class="ai-msg-role">${role === "user" ? "You" : "Physics AI"}</div>
-      <div class="ai-msg-body">${renderMarkdownLite(content, escapeHtml)}</div>
+      <div class="ai-msg-head-row">
+        <div class="ai-msg-role">${role === "user" ? "You" : `&#10024; Physics AI · by ${escapeHtml(CREATOR_INFO.name)}`}</div>
+        ${modelBadge ? `<span class="ai-model-chip">${escapeHtml(modelBadge)}</span>` : ""}
+      </div>
+      <div class="ai-msg-body">${bodyHtml}</div>
+      ${
+        role === "bot"
+          ? `
+        <div class="ai-msg-actions">
+          <button type="button" class="ai-mini-act" data-ai-copy>&#128203; Copy</button>
+          <button type="button" class="ai-mini-act" data-ai-speak>&#128266; Listen</button>
+        </div>
+      `
+          : ""
+      }
     `;
+
+    div.querySelector("[data-ai-copy]")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(content);
+      showToast?.("AI answer copied!");
+    });
+    div.querySelector("[data-ai-speak]")?.addEventListener("click", () => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const plain = content.replace(/[#*`$|>_]/g, " ").replace(/\s+/g, " ").slice(0, 1200);
+        const u = new SpeechSynthesisUtterance(plain);
+        u.lang = "en-IN";
+        window.speechSynthesis.speak(u);
+        showToast?.("Reading answer aloud…");
+      }
+    });
+
     msgBox.appendChild(div);
     msgBox.scrollTop = msgBox.scrollHeight;
   }
@@ -414,39 +771,49 @@ export function mountAiTutorPanel({
   async function handleAsk(promptText, contextQuestion = null) {
     appendMsg("user", promptText);
     sendBtn.disabled = true;
-    sendBtn.textContent = "Thinking...";
+    sendBtn.textContent = "Working…";
+
+    const thinking = createThinkingCard(escapeHtml);
+    msgBox.appendChild(thinking.el);
+    msgBox.scrollTop = msgBox.scrollHeight;
+
     try {
       const apiKey = getSavedGeminiKey();
       let reply = "";
+      let usedModel = "";
       if (apiKey || AI_PROXY_URL) {
         const extraCtx = contextQuestion
           ? `\nQuestion Context: [${contextQuestion.year} ${contextQuestion.exam_type} Q${contextQuestion.q_no}, ${contextQuestion.marks}M, Ch ${contextQuestion.chapter_no}: ${contextQuestion.chapter_name}]\n${contextQuestion.question_text}\nOfficial Marking Scheme: ${contextQuestion.marking_scheme}`
           : "";
-        reply = await askGeminiLive(promptText + extraCtx, apiKey);
+        const res = await askGeminiLive(promptText + extraCtx, apiKey);
+        reply = res.reply;
+        usedModel = res.model;
       } else {
         reply = buildSmartLocalReply(promptText, getQuestions(), getRecords(), contextQuestion);
+        usedModel = "Built-in Smart AI";
       }
-      appendMsg("bot", reply);
+      thinking.stop();
+      appendMsg("bot", reply, usedModel);
     } catch (err) {
+      thinking.stop();
       const fallback = buildSmartLocalReply(promptText, getQuestions(), getRecords(), contextQuestion);
-      appendMsg("bot", `*Live API unavailable (${err.message}). Showing Smart Built-in AI answer:*\n\n${fallback}`);
+      appendMsg("bot", `*Live API unavailable (${err.message}). Showing Smart Built-in AI answer:*\n\n${fallback}`, "Offline Fallback");
     } finally {
       sendBtn.disabled = false;
-      sendBtn.textContent = "Ask AI →";
+      sendBtn.innerHTML = "Ask AI &rarr;";
     }
   }
 
-  // Initial welcome or question explanation
   if (initialQuestion && activeSubTab === "chat") {
     handleAsk(
-      `Explain ${initialQuestion.year} ${initialQuestion.exam_type} Q${initialQuestion.q_no} (${initialQuestion.marks}M) step-by-step with key formulas`,
+      `Explain ${initialQuestion.year} ${initialQuestion.exam_type} Q${initialQuestion.q_no} (${initialQuestion.marks}M) step-by-step with key formulas and CBSE marking scheme tips`,
       initialQuestion
     );
   } else {
     const topWeak = analysis.weakest[0];
     appendMsg(
       "bot",
-      `### Ready to boost your CBSE Class XII Physics score!\nYour highest-impact focus right now is **Ch ${topWeak?.ch || 9}: ${topWeak?.name || "Ray Optics"}** (${topWeak?.masteryPct ?? 0}% solved). Tap a quick prompt above, ask any Physics question, or switch to **Handwritten Answer Evaluator** to grade your written work.`
+      `## Welcome to Physics AI — by ${CREATOR_INFO.name}\nYour highest-impact chapter right now is **Ch ${topWeak?.ch || 9}: ${topWeak?.name || "Ray Optics"}** (${topWeak?.masteryPct ?? 0}% solved). Tap a quick prompt above, ask any Physics question with textbook equations & tables, or switch to **Handwritten Answer Evaluator** to grade your written work!`
     );
   }
 
@@ -456,18 +823,18 @@ export function mountAiTutorPanel({
   containerEl.querySelector("#aiSaveKeyBtn").addEventListener("click", () => {
     saveGeminiKey(keyInput.value);
     const hasKey = Boolean(getSavedGeminiKey());
-    modeBadge.textContent = hasKey ? "Live Gemini AI Connected" : "Built-in Smart AI Active";
-    modeBadge.className = `badge ${hasKey ? "badge-teal" : "badge-blue"}`;
+    modeBadge.textContent = hasKey ? "Live Gemini AI Connected" : AI_PROXY_URL ? "Shared Live Gemini AI Active" : "Built-in Smart AI Active";
+    modeBadge.className = `badge ${(hasKey || AI_PROXY_URL) ? "badge-teal" : "badge-blue"}`;
     keyDrawer.classList.add("hidden");
-    showToast(hasKey ? "Gemini API key saved locally!" : "Switched to Built-in Smart AI.");
+    showToast(hasKey ? "Personal Gemini API key saved locally!" : "Using Shared Live Gemini AI.");
   });
   containerEl.querySelector("#aiClearKeyBtn").addEventListener("click", () => {
     saveGeminiKey("");
     keyInput.value = "";
-    modeBadge.textContent = "Built-in Smart AI Active";
-    modeBadge.className = "badge badge-blue";
+    modeBadge.textContent = AI_PROXY_URL ? "Shared Live Gemini AI Active" : "Built-in Smart AI Active";
+    modeBadge.className = `badge ${AI_PROXY_URL ? "badge-teal" : "badge-blue"}`;
     keyDrawer.classList.add("hidden");
-    showToast("Using Built-in Offline Physics AI.");
+    showToast(AI_PROXY_URL ? "Switched to Shared Live Gemini AI!" : "Using Built-in Offline Physics AI.");
   });
 
   containerEl.querySelectorAll("[data-ai-prompt]").forEach((btn) => {
@@ -519,7 +886,7 @@ export function mountAiTutorPanel({
       const file = evalFileInput.files?.[0];
       if (!file) return;
       try {
-        evalFileName.textContent = "Optimizing photo...";
+        evalFileName.textContent = "Optimizing photo…";
         uploadedImage = await compressImageToBase64(file);
         evalImg.src = uploadedImage.dataUrl;
         evalImg.classList.remove("hidden");
@@ -571,9 +938,6 @@ export function mountAiTutorPanel({
           <span>Your Step-Marked Score:</span>
           <strong id="evalRubricScore">0 / ${maxM} Marks</strong>
         </div>
-        <p style="font-size:0.8rem;color:var(--muted);margin:8px 0 0;">
-          Want automatic AI handwriting inspection? Click <strong>Connect Gemini API Key</strong> at the top with a free Google AI Studio key!
-        </p>
       `;
 
       const updateScore = () => {
@@ -598,16 +962,15 @@ export function mountAiTutorPanel({
 
       const apiKey = getSavedGeminiKey();
       if (!apiKey && !AI_PROXY_URL) {
-        renderOfflineRubricEvaluator(
-          selectedEvalQ,
-          "Built-in Offline Mode active — use the interactive CBSE Step-Marking Rubric below (or add a free Gemini API key for automatic Vision photo grading)."
-        );
+        renderOfflineRubricEvaluator(selectedEvalQ, "Offline Mode active — use the CBSE Step-Marking Rubric below.");
         return;
       }
 
       evalRunBtn.disabled = true;
-      evalRunBtn.textContent = "Grading with Gemini Vision...";
-      evalResultBox.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);">Inspecting steps, formulas, SI units, and diagrams against CBSE Marking Scheme...</div>`;
+      evalRunBtn.textContent = "Grading with Gemini Vision…";
+      evalResultBox.innerHTML = "";
+      const thinking = createThinkingCard(escapeHtml);
+      evalResultBox.appendChild(thinking.el);
 
       try {
         const prompt = [
@@ -617,19 +980,25 @@ export function mountAiTutorPanel({
           `Official CBSE Marking Scheme:`,
           selectedEvalQ.marking_scheme,
           typed ? `Student typed steps:\n${typed}` : `Student uploaded a photo of their handwritten solution (attached).`,
-          `Return a concise structured evaluation with:`,
-          `### Estimated Marks: X / ${selectedEvalQ.marks}`,
-          `1. **Step-by-Step Mark Breakdown** (Formula mark, SI conversion, derivation/substitution, final answer & unit, diagram/arrows)`,
-          `2. **Exact Mistakes or Missing Points**`,
-          `3. **How to Secure Full ${selectedEvalQ.marks}/${selectedEvalQ.marks} Marks**`
+          `Return a super clean, structured CBSE Examiner evaluation with:`,
+          `## Estimated Marks: X / ${selectedEvalQ.marks}`,
+          `A Markdown table showing Step | Max Marks | Awarded | Examiner Remark`,
+          `### Exact Mistakes or Missing Points`,
+          `### How to Secure Full ${selectedEvalQ.marks}/${selectedEvalQ.marks} Marks`,
+          `> **Board Exam Tip:** One key tip for this question.`
         ].join("\n\n");
 
-        const reply = await askGeminiLive(prompt, apiKey, uploadedImage);
+        const res = await askGeminiLive(prompt, apiKey, uploadedImage);
+        thinking.stop();
         evalResultBox.innerHTML = `
-          <span class="badge badge-teal">GEMINI VISION CBSE STEP-MARKING REPORT</span>
-          <div class="ai-msg-body" style="margin-top:10px;">${renderMarkdownLite(reply, escapeHtml)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge badge-teal">GEMINI VISION CBSE STEP-MARKING REPORT</span>
+            <span class="ai-model-chip">${escapeHtml(res.model)}</span>
+          </div>
+          <div class="ai-msg-body">${renderRichAiOutput(res.reply, escapeHtml)}</div>
         `;
       } catch (err) {
+        thinking.stop();
         renderOfflineRubricEvaluator(selectedEvalQ, `Live Gemini Vision unavailable (${err.message}). Switched to Offline Rubric:`);
       } finally {
         evalRunBtn.disabled = false;

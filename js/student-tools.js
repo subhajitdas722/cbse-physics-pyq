@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — Advanced Student Power Tools (v5.2)
+ * CBSE Class XII Physics (042) — Advanced Student Power Tools (v5.3)
  * Includes:
  *  1. 3D Flip Flashcards & 60-Second Formula Blitz
  *  2. Collapsible Scientific Calculator, Physical Constants Bar, SI Converter & Scratchpad Drawer
@@ -7,7 +7,7 @@
  *  4. Hands-Free Audio Revision Mode (Web Speech API)
  */
 
-import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=5.2";
+import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=5.3";
 
 const BLITZ_BEST_KEY = "cbse_phy_blitz_best_v52";
 const FLASH_MASTERED_KEY = "cbse_phy_flash_mastered_v52";

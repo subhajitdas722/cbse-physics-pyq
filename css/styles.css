@@ -1415,3 +1415,613 @@ tr:last-child td { border-bottom: none; }
   .app-shell { display: block; padding: 0; }
   .q-card { box-shadow: none; break-inside: avoid; border: 1px solid #cbd5e1; margin-bottom: 14px; }
 }
+
+
+/* ==========================================================================
+   v5.0 ULTIMATE EDITION STYLES (Mock Tests, Mini-Labs, Vault, Hints, PWA)
+   ========================================================================== */
+.page-view-wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 24px 18px 92px;
+}
+
+.view-page-head {
+  margin-bottom: 20px;
+}
+.view-page-head h2 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  margin: 8px 0 4px;
+  letter-spacing: -0.02em;
+}
+.view-page-head p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+/* 6-card Dashboard KPI Grid & Insights Row */
+.dash-kpi-grid.kpi-6 {
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+
+.dash-insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 16px;
+  margin: 22px 0 26px;
+}
+
+.insight-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.insight-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.insight-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.error-summary-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.err-stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.err-stat-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+}
+.progress-bar-fill.err-bar {
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-soft, rgba(148, 163, 184, 0.08));
+  border: 1px solid var(--border);
+}
+.lb-row.lb-me {
+  border-color: var(--teal);
+  background: rgba(13, 148, 136, 0.08);
+}
+.lb-rank {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--accent);
+  min-width: 26px;
+}
+.lb-user {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lb-user strong {
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lb-user span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.lb-metrics {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Interactive 4M Case Study Mini-Options */
+.mini-opt-interactive {
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.mini-opt-interactive:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+.mini-opt-interactive.mini-correct {
+  border-color: #10b981 !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+}
+.mini-opt-interactive.mini-wrong {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+}
+.mini-opt-interactive.mini-selected {
+  border-color: var(--accent) !important;
+  background: rgba(37, 99, 235, 0.1) !important;
+}
+.mini-opt-interactive.mini-dim {
+  opacity: 0.58;
+}
+.mini-case-fb {
+  margin-top: 8px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.mini-case-fb.ok {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+.mini-case-fb.bad {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+[data-theme="dark"] .mini-case-fb.ok { color: #6ee7b7; }
+[data-theme="dark"] .mini-case-fb.bad { color: #fca5a5; }
+
+/* Progressive Hint Box & Video Box */
+.hint-box {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.09);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.hint-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #b45309;
+  margin-bottom: 8px;
+}
+[data-theme="dark"] .hint-title { color: #fbbf24; }
+.hint-formulas {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.92rem;
+}
+.hint-f-item span {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.86rem;
+}
+.hint-tip {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(245, 158, 11, 0.35);
+  font-size: 0.88rem;
+}
+
+.video-box {
+  margin-top: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.video-box iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.lab-pill-btn {
+  border-color: rgba(13, 148, 136, 0.45) !important;
+  color: var(--teal) !important;
+}
+
+/* Error-Type Tag Chips inside Note Box */
+.err-tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.err-tag-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.err-tag-chip {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.err-tag-chip.active {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+[data-theme="dark"] .err-tag-chip.active {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde68a;
+}
+
+/* Worksheet Builder & Assignment Banner */
+.worksheet-bar,
+.assignment-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  background: var(--card);
+  border: 1.5px solid var(--accent);
+  box-shadow: var(--shadow);
+}
+.assignment-banner {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+}
+.assignment-banner h3 {
+  margin: 6px 0 2px;
+  font-size: 1.05rem;
+}
+.assignment-banner p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ws-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-info span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.ws-pick-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.hw-link-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.hw-link-box input {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.82rem;
+}
+
+/* Mock Test Simulator */
+.mock-hero {
+  background: linear-gradient(135deg, #0f2547 0%, #1d4ed8 100%);
+  color: #fff;
+  padding: 26px;
+  border-radius: 18px;
+  margin-bottom: 20px;
+}
+.mock-hero h2 { margin: 4px 0 8px; font-size: 1.6rem; }
+.mock-hero p { margin: 0; opacity: 0.9; max-width: 720px; }
+
+.mock-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.mock-preset-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+.mock-preset-card h3 { margin: 0; font-size: 1.15rem; }
+.mock-preset-card p { margin: 0; color: var(--muted); font-size: 0.9rem; flex: 1; }
+.mock-select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+.mock-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mock-hist-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.mock-hist-row span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.mock-hist-score {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.mock-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+.mock-timer {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #dc2626;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.1);
+}
+.mock-exam-grid {
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 18px;
+  align-items: start;
+}
+.mock-main-card,
+.mock-palette-card,
+.mock-report-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.mock-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  margin-top: 12px;
+}
+.pal-btn {
+  padding: 8px 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.pal-btn.current { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+.pal-btn.answered { background: #10b981; color: #fff; border-color: #10b981; }
+.pal-btn.flagged { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+
+/* Interactive Physics Mini-Labs */
+.lab-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.lab-tab-btn {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: all 0.18s ease;
+}
+.lab-tab-btn strong { font-size: 0.92rem; }
+.lab-tab-btn span { font-size: 0.76rem; color: var(--muted); }
+.lab-tab-btn.active {
+  border-color: var(--teal);
+  background: rgba(13, 148, 136, 0.1);
+}
+.lab-stage-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.lab-canvas-card,
+.lab-controls-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.lab-canvas-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.lab-canvas-head h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.lab-canvas-head p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.mini-lab-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  display: block;
+}
+.lab-control-group {
+  margin-bottom: 14px;
+}
+.lab-control-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+}
+.lab-control-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--teal);
+}
+.lab-readout {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(15, 37, 71, 0.05);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+[data-theme="dark"] .lab-readout {
+  background: rgba(148, 163, 184, 0.08);
+}
+
+/* Formula, Derivation & Practical Viva Vault */
+.vault-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.vault-search {
+  min-width: 240px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+}
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.vault-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.vault-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.vault-card-head h4 {
+  margin: 0;
+  font-size: 1rem;
+  flex: 1;
+}
+.vault-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vault-formula-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border);
+}
+.vf-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.vf-eq {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 4px 0;
+}
+.vf-note {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.viva-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .mock-exam-grid,
+  .lab-stage-grid {
+    grid-template-columns: 1fr;
+  }
+  .view-switcher {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}

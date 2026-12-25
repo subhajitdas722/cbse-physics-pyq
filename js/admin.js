@@ -9,15 +9,16 @@ import {
   deleteQuestion,
   seedQuestionsFromJson,
   fetchAllStudents
-} from "./firebase-service.js";
+} from "./firebase-service.js?v=5.0";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=5.0";
 
 const state = {
   user: null,
   questions: [],
   students: [],
-  editingId: null
+  editingId: null,
+  hwSelected: new Set()
 };
 
 const els = {
@@ -33,6 +34,20 @@ const els = {
   statQCount: document.getElementById("statQCount"),
   statStudentCount: document.getElementById("statStudentCount"),
   statTotalSolved: document.getElementById("statTotalSolved"),
+  anaAvgSolved: document.getElementById("anaAvgSolved"),
+  anaAvgAcc: document.getElementById("anaAvgAcc"),
+  anaAvgScore: document.getElementById("anaAvgScore"),
+  batchAnalyticsBody: document.getElementById("batchAnalyticsBody"),
+  hwTitle: document.getElementById("hwTitle"),
+  hwDue: document.getElementById("hwDue"),
+  hwChapterFilter: document.getElementById("hwChapterFilter"),
+  hwGenerateBtn: document.getElementById("hwGenerateBtn"),
+  hwClearBtn: document.getElementById("hwClearBtn"),
+  hwSelCount: document.getElementById("hwSelCount"),
+  hwResultBox: document.getElementById("hwResultBox"),
+  hwLinkOutput: document.getElementById("hwLinkOutput"),
+  hwTestOpenBtn: document.getElementById("hwTestOpenBtn"),
+  hwQuestionsBody: document.getElementById("hwQuestionsBody"),
   seedBtn: document.getElementById("seedBtn"),
   seedStatus: document.getElementById("seedStatus"),
   addNewBtn: document.getElementById("addNewBtn"),
@@ -136,26 +151,36 @@ async function refreshAllData() {
     ]);
     state.questions = questions;
     state.students = students;
-    populateChapterFilter();
+    populateChapterFilters();
     renderStats();
     renderQuestionsTable();
     renderStudentsTable();
+    renderBatchAnalytics();
+    renderHomeworkTable();
   } catch (err) {
     showToast("Error loading data: " + err.message);
   }
 }
 
-function populateChapterFilter() {
+function populateChapterFilters() {
   const chMap = new Map();
   for (const q of state.questions) {
     if (!chMap.has(q.chapter_no)) chMap.set(q.chapter_no, q.chapter_name);
   }
   const sorted = [...chMap.entries()].sort((a, b) => a[0] - b[0]);
-  const prev = els.adminChapterFilter.value;
-  els.adminChapterFilter.innerHTML =
+  const opts =
     `<option value="">All Chapters</option>` +
     sorted.map(([no, name]) => `<option value="${no}">Ch ${no}: ${escapeHtml(name)}</option>`).join("");
-  if (prev) els.adminChapterFilter.value = prev;
+
+  const prev1 = els.adminChapterFilter.value;
+  els.adminChapterFilter.innerHTML = opts;
+  if (prev1) els.adminChapterFilter.value = prev1;
+
+  if (els.hwChapterFilter) {
+    const prev2 = els.hwChapterFilter.value;
+    els.hwChapterFilter.innerHTML = opts;
+    if (prev2) els.hwChapterFilter.value = prev2;
+  }
 }
 
 function renderStats() {
@@ -185,7 +210,7 @@ function renderQuestionsTable() {
   els.questionsTableBody.innerHTML = filtered
     .slice(0, 150)
     .map((q) => {
-      const rawPreview = (q.question_text || "").slice(0, 190);
+      const rawPreview = (q.question_text || "").slice(0, 180);
       return `
         <tr>
           <td>
@@ -198,9 +223,10 @@ function renderQuestionsTable() {
             <small style="color:var(--muted);">${escapeHtml(q.topic)}</small>
           </td>
           <td style="max-width:420px;">
-            ${formatRichText(rawPreview)}${(q.question_text || "").length > 190 ? "…" : ""}
-            ${q.diagram_path || q.drive_diagram_url ? `<br/><span class="badge badge-teal" style="margin-top:4px;">Diagram attached</span>` : ""}
-            ${q.drive_resource_url ? `<span class="badge badge-amber" style="margin-top:4px;">Drive PDF/Notes</span>` : ""}
+            ${formatRichText(rawPreview)}${(q.question_text || "").length > 180 ? "…" : ""}
+            ${q.diagram_path || q.drive_diagram_url ? `<br/><span class="badge badge-teal" style="margin-top:4px;">Diagram</span>` : ""}
+            ${q.drive_resource_url ? `<span class="badge badge-amber" style="margin-top:4px;">Drive PDF</span>` : ""}
+            ${q.youtube_url ? `<span class="badge badge-purple" style="margin-top:4px;">Video Sol</span>` : ""}
           </td>
           <td>${escapeHtml(q.ms_source_type || "Official CBSE MS")}</td>
           <td style="white-space:nowrap;">
@@ -233,10 +259,82 @@ function renderStudentsTable() {
           <td>${escapeHtml(s.email)}</td>
           <td>${escapeHtml(s.batch || "—")}</td>
           <td><span class="badge badge-teal">${s.solvedCount || 0} (${pct}%)</span></td>
+          <td><strong>${s.predictedScore || 0} / 70</strong></td>
           <td>${escapeHtml(mcqAcc)}</td>
-          <td><span class="badge badge-amber">${s.reviseCount || 0}</span></td>
-          <td><span class="badge badge-blue">${s.bookmarkCount || 0}</span></td>
+          <td><span class="badge badge-amber">${s.streakDays || 1}d</span></td>
           <td>${escapeHtml(s.lastActive)}</td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function renderBatchAnalytics() {
+  if (!els.batchAnalyticsBody) return;
+  const students = state.students;
+  if (!students.length) {
+    els.anaAvgSolved.textContent = "0";
+    els.anaAvgAcc.textContent = "—";
+    els.anaAvgScore.textContent = "0 / 70";
+    els.batchAnalyticsBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No student data available yet.</td></tr>`;
+    return;
+  }
+
+  const avgSolved = Math.round(students.reduce((a, s) => a + (s.solvedCount || 0), 0) / students.length);
+  const avgScore = Math.round(students.reduce((a, s) => a + (s.predictedScore || 0), 0) / students.length);
+  const totalAtt = students.reduce((a, s) => a + (s.mcqAttempted || 0), 0);
+  const totalCor = students.reduce((a, s) => a + (s.mcqCorrect || 0), 0);
+
+  els.anaAvgSolved.textContent = String(avgSolved);
+  els.anaAvgAcc.textContent = totalAtt > 0 ? `${Math.round((totalCor / totalAtt) * 100)}%` : "—";
+  els.anaAvgScore.textContent = `${avgScore} / 70`;
+
+  const byBatch = new Map();
+  for (const s of students) {
+    const b = (s.batch && s.batch !== "—") ? s.batch : "Unassigned Batch";
+    if (!byBatch.has(b)) byBatch.set(b, []);
+    byBatch.get(b).push(s);
+  }
+
+  els.batchAnalyticsBody.innerHTML = [...byBatch.entries()]
+    .map(([batchName, list]) => {
+      const bSolved = Math.round(list.reduce((a, s) => a + (s.solvedCount || 0), 0) / list.length);
+      const bScore = Math.round(list.reduce((a, s) => a + (s.predictedScore || 0), 0) / list.length);
+      const bAtt = list.reduce((a, s) => a + (s.mcqAttempted || 0), 0);
+      const bCor = list.reduce((a, s) => a + (s.mcqCorrect || 0), 0);
+      const bAcc = bAtt > 0 ? `${Math.round((bCor / bAtt) * 100)}%` : "—";
+      return `
+        <tr>
+          <td><strong>${escapeHtml(batchName)}</strong></td>
+          <td>${list.length}</td>
+          <td><span class="badge badge-teal">${bSolved}</span></td>
+          <td>${bAcc}</td>
+          <td><strong>${bScore} / 70</strong></td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function renderHomeworkTable() {
+  if (!els.hwQuestionsBody) return;
+  const ch = els.hwChapterFilter.value;
+  const list = state.questions.filter((q) => !ch || String(q.chapter_no) === ch);
+  els.hwSelCount.textContent = String(state.hwSelected.size);
+
+  els.hwQuestionsBody.innerHTML = list
+    .slice(0, 150)
+    .map((q) => {
+      const checked = state.hwSelected.has(q.id) ? "checked" : "";
+      return `
+        <tr>
+          <td><input type="checkbox" data-hw-pick="${escapeHtml(q.id)}" ${checked} /></td>
+          <td>
+            <strong>${escapeHtml(q.year)} ${escapeHtml(q.exam_type)}</strong><br/>
+            <span class="badge badge-blue">Q${escapeHtml(q.q_no)} · ${escapeHtml(q.marks_label || q.marks + "M")}</span>
+          </td>
+          <td>Ch ${escapeHtml(q.chapter_no)}: ${escapeHtml(q.topic)}</td>
+          <td>${formatRichText((q.question_text || "").slice(0, 130))}…</td>
         </tr>
       `;
     })
@@ -265,6 +363,7 @@ function openEditModal(question = null) {
   f.diagram_caption.value = question ? question.diagram_caption || "" : "";
   f.drive_diagram_url.value = question ? question.drive_diagram_url || "" : "";
   f.drive_resource_url.value = question ? question.drive_resource_url || "" : "";
+  if (f.youtube_url) f.youtube_url.value = question ? question.youtube_url || "" : "";
 
   els.modalBackdrop.classList.remove("hidden");
 }
@@ -296,7 +395,8 @@ async function handleFormSubmit(e) {
     diagram_path: f.diagram_path.value.trim() || null,
     diagram_caption: f.diagram_caption.value.trim() || null,
     drive_diagram_url: f.drive_diagram_url.value.trim(),
-    drive_resource_url: f.drive_resource_url.value.trim()
+    drive_resource_url: f.drive_resource_url.value.trim(),
+    youtube_url: f.youtube_url ? f.youtube_url.value.trim() : ""
   };
 
   try {
@@ -332,6 +432,42 @@ async function init() {
   els.closeModalBtn.addEventListener("click", closeEditModal);
   els.cancelModalBtn.addEventListener("click", closeEditModal);
   els.editForm.addEventListener("submit", handleFormSubmit);
+
+  // Homework builder events
+  if (els.hwChapterFilter) {
+    els.hwChapterFilter.addEventListener("change", renderHomeworkTable);
+    els.hwQuestionsBody.addEventListener("change", (e) => {
+      const id = e.target.getAttribute("data-hw-pick");
+      if (!id) return;
+      if (e.target.checked) state.hwSelected.add(id);
+      else state.hwSelected.delete(id);
+      els.hwSelCount.textContent = String(state.hwSelected.size);
+    });
+    els.hwClearBtn.addEventListener("click", () => {
+      state.hwSelected.clear();
+      els.hwResultBox.classList.add("hidden");
+      renderHomeworkTable();
+    });
+    els.hwGenerateBtn.addEventListener("click", () => {
+      if (!state.hwSelected.size) {
+        showToast("Select at least 1 question first.");
+        return;
+      }
+      const payload = {
+        t: (els.hwTitle.value || "Physics Practice Homework").trim(),
+        d: els.hwDue.value || "",
+        ids: [...state.hwSelected]
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const base = window.location.href.replace(/admin\.html.*$/i, "index.html");
+      const url = `${base}?assignment=${encodeURIComponent(encoded)}`;
+      els.hwLinkOutput.value = url;
+      els.hwTestOpenBtn.href = url;
+      els.hwResultBox.classList.remove("hidden");
+      navigator.clipboard?.writeText(url);
+      showToast(`Homework link (${state.hwSelected.size} Qs) copied to clipboard!`);
+    });
+  }
 
   els.questionsTableBody.addEventListener("click", async (e) => {
     const editId = e.target.getAttribute("data-edit");
@@ -394,8 +530,10 @@ async function init() {
       { key: "email", label: "Email" },
       { key: "batch", label: "Batch / Class" },
       { key: "solvedCount", label: "Solved Questions" },
+      { key: "predictedScore", label: "Predicted Score (/70)" },
       { key: "mcqCorrect", label: "MCQs Correct" },
       { key: "mcqAttempted", label: "MCQs Attempted" },
+      { key: "streakDays", label: "Study Streak (Days)" },
       { key: "reviseCount", label: "Marked for Revision" },
       { key: "bookmarkCount", label: "Bookmarks" },
       { key: "lastActive", label: "Last Active" }

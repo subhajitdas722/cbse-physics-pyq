@@ -1,5 +1,5 @@
 /**
- * Unified Data & Auth Service v3.2 (Non-blocking Auth + Firestore + Local Fallback)
+ * Unified Data & Auth Service v5.0 (Non-blocking Auth + Firestore + Leaderboard + Local Fallback)
  */
 
 import {
@@ -53,7 +53,8 @@ export async function loadStaticJsonQuestions() {
           chapter_name: q.chapter_name ?? ch.chapter_name,
           topic: q.topic ?? topic.topic_name,
           drive_diagram_url: q.drive_diagram_url || "",
-          drive_resource_url: q.drive_resource_url || ""
+          drive_resource_url: q.drive_resource_url || "",
+          youtube_url: q.youtube_url || ""
         });
       }
     }
@@ -68,7 +69,6 @@ export async function subscribeAuth(callback) {
   if (USE_FIREBASE) {
     await ensureFirebase();
     return fbAuthMod.onAuthStateChanged(auth, (user) => {
-      // Immediately notify UI so spinner never hangs waiting on Firestore
       callback(user);
 
       if (user) {
@@ -226,6 +226,7 @@ export async function saveQuestion(questionObj, editorEmail = "") {
     year: Number(questionObj.year) || 2026,
     marks: Number(questionObj.marks) || 1,
     q_no: Number(questionObj.q_no) || 1,
+    youtube_url: (questionObj.youtube_url || "").trim(),
     updatedBy: editorEmail,
     updatedAt: new Date().toISOString()
   };
@@ -327,6 +328,9 @@ export async function saveUserRecord(uid, questionId, patch, summaryCounts = nul
           bookmarkCount: summaryCounts.bookmarkCount,
           mcqCorrect: summaryCounts.mcqCorrect || 0,
           mcqAttempted: summaryCounts.mcqAttempted || 0,
+          streakDays: summaryCounts.streakDays || 1,
+          predictedScore: summaryCounts.predictedScore || 0,
+          errorSummary: summaryCounts.errorSummary || {},
           lastActiveAt: fbFsMod.serverTimestamp()
         },
         { merge: true }
@@ -355,6 +359,8 @@ export async function fetchAllStudents() {
         bookmarkCount: data.bookmarkCount || 0,
         mcqCorrect: data.mcqCorrect || 0,
         mcqAttempted: data.mcqAttempted || 0,
+        streakDays: data.streakDays || 1,
+        predictedScore: data.predictedScore || 0,
         lastActive: data.lastActiveAt?.toDate
           ? data.lastActiveAt.toDate().toLocaleString()
           : "—"
@@ -363,20 +369,48 @@ export async function fetchAllStudents() {
   } else {
     const records = await fetchUserRecords("local-demo-student");
     const vals = Object.values(records);
+    const solved = vals.filter((r) => r.status === "solved").length;
     return [
       {
         uid: "local-demo-student",
         displayName: "Local Preview User",
         email: ADMIN_EMAILS[0] || "demo@example.com",
         batch: "Local Preview",
-        solvedCount: vals.filter((r) => r.status === "solved").length,
+        solvedCount: solved,
         reviseCount: vals.filter((r) => r.status === "revise").length,
         bookmarkCount: vals.filter((r) => r.bookmarked).length,
         mcqCorrect: vals.filter((r) => r.mcqCorrect === true).length,
         mcqAttempted: vals.filter((r) => typeof r.mcqChoice === "string").length,
+        streakDays: 1,
+        predictedScore: Math.min(70, Math.round((solved / 284) * 70)),
         lastActive: new Date().toLocaleString()
       }
     ];
+  }
+}
+
+export async function fetchLeaderboard(currentUserSummary = null) {
+  if (USE_FIREBASE) {
+    try {
+      const all = await fetchAllStudents();
+      return all
+        .sort((a, b) => (b.solvedCount || 0) - (a.solvedCount || 0) || (b.predictedScore || 0) - (a.predictedScore || 0))
+        .slice(0, 8);
+    } catch {
+      // Firestore security rules may restrict non-admins from reading /users collection
+      if (currentUserSummary) return [currentUserSummary];
+      return [];
+    }
+  } else {
+    const selfRow = currentUserSummary || {
+      uid: "local-demo-student",
+      displayName: "You (Local Preview)",
+      batch: "Class XII — Batch A",
+      solvedCount: 0,
+      predictedScore: 0,
+      streakDays: 1
+    };
+    return [selfRow];
   }
 }
 

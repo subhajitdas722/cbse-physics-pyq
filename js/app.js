@@ -1,5 +1,8 @@
-import * as fbService from "./firebase-service.js?v=4.1";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=4.1";
+import * as fbService from "./firebase-service.js?v=5.0";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.0";
+import { CHAPTER_FORMULAS, TOP_DERIVATIONS, PRACTICAL_VIVA, getQuestionHint } from "./physics-vault.js?v=5.0";
+import { mountMiniLab, getRelatedLab } from "./mini-labs.js?v=5.0";
+import { createMockTestController } from "./mock-test.js?v=5.0";
 
 const {
   USE_FIREBASE,
@@ -9,15 +12,25 @@ const {
   isAdminUser,
   fetchAllQuestions,
   fetchUserRecords,
-  saveUserRecord
+  saveUserRecord,
+  fetchLeaderboard
 } = fbService;
 
 const PAGE_SIZE = 20;
+const STREAK_KEY = "cbse_phy_streak_v5";
 
 const CHAPTER_MARKS_8PAPERS = {
   1: 33, 2: 47, 3: 53, 4: 61, 5: 7, 6: 30, 7: 37,
   8: 27, 9: 83, 10: 34, 11: 46, 12: 28, 13: 22, 14: 52
 };
+
+const ERROR_TAGS = [
+  "Concept Gap",
+  "Formula Forgotten",
+  "Sign Convention",
+  "Calculation Slip",
+  "Diagram / Graph"
+];
 
 const CBSE_AR_OPTIONS = [
   { letter: "A", text: "Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A)." },
@@ -36,7 +49,14 @@ const state = {
   activeView: "dashboard",
   timerSeconds: 0,
   timerInterval: null,
-  questionsLoaded: false
+  questionsLoaded: false,
+  worksheetMode: false,
+  worksheetSelected: new Set(),
+  activeAssignment: null,
+  vaultTab: "formulas",
+  vaultSearch: "",
+  activeLabId: "prism",
+  deferredPrompt: null
 };
 
 const els = {
@@ -64,6 +84,7 @@ const els = {
   modeBanner: document.getElementById("modeBanner"),
   authArea: document.getElementById("authArea"),
   adminLink: document.getElementById("adminLink"),
+  installPwaBtn: document.getElementById("installPwaBtn"),
   themeToggleBtn: document.getElementById("themeToggleBtn"),
   printSheetBtn: document.getElementById("printSheetBtn"),
   timerDisplay: document.getElementById("timerDisplay"),
@@ -72,9 +93,17 @@ const els = {
 
   viewDashboard: document.getElementById("viewDashboard"),
   viewQuestions: document.getElementById("viewQuestions"),
+  viewMockTest: document.getElementById("viewMockTest"),
+  viewLabs: document.getElementById("viewLabs"),
+  viewVault: document.getElementById("viewVault"),
+  mockTestRoot: document.getElementById("mockTestRoot"),
+  miniLabsRoot: document.getElementById("miniLabsRoot"),
+  vaultRoot: document.getElementById("vaultRoot"),
+
   dashGreeting: document.getElementById("dashGreeting"),
   dashSubtitle: document.getElementById("dashSubtitle"),
   dashContinueBtn: document.getElementById("dashContinueBtn"),
+  dashMockBtn: document.getElementById("dashMockBtn"),
   dashMcqDrillBtn: document.getElementById("dashMcqDrillBtn"),
   dashReviseBtn: document.getElementById("dashReviseBtn"),
   masteryRingFg: document.getElementById("masteryRingFg"),
@@ -82,11 +111,23 @@ const els = {
   dashSolvedVal: document.getElementById("dashSolvedVal"),
   dashMcqVal: document.getElementById("dashMcqVal"),
   dashMcqSub: document.getElementById("dashMcqSub"),
-  dashReviseVal: document.getElementById("dashReviseVal"),
+  dashPredictedVal: document.getElementById("dashPredictedVal"),
+  dashPredictedSub: document.getElementById("dashPredictedSub"),
+  dashStreakVal: document.getElementById("dashStreakVal"),
+  dashStreakSub: document.getElementById("dashStreakSub"),
+  dashDueVal: document.getElementById("dashDueVal"),
+  dashDueSub: document.getElementById("dashDueSub"),
   dashBookmarkVal: document.getElementById("dashBookmarkVal"),
   dashNotesSub: document.getElementById("dashNotesSub"),
+  dashErrorTagsGrid: document.getElementById("dashErrorTagsGrid"),
+  dashLeaderboardList: document.getElementById("dashLeaderboardList"),
   dashChapterGrid: document.getElementById("dashChapterGrid"),
   dashYearGrid: document.getElementById("dashYearGrid"),
+
+  assignmentBanner: document.getElementById("assignmentBanner"),
+  assignmentTitle: document.getElementById("assignmentTitle"),
+  assignmentMeta: document.getElementById("assignmentMeta"),
+  exitAssignmentBtn: document.getElementById("exitAssignmentBtn"),
 
   sidebarBackdrop: document.getElementById("sidebarBackdrop"),
   chapterSidebar: document.getElementById("chapterSidebar"),
@@ -95,6 +136,7 @@ const els = {
   sidebarSolvedBadge: document.getElementById("sidebarSolvedBadge"),
 
   mobileSearchInput: document.getElementById("mobileSearchInput"),
+  mbChaptersBtn: document.getElementById("mbChaptersBtn"),
   mobileFilterToggleBtn: document.getElementById("mobileFilterToggleBtn"),
   filterPanel: document.getElementById("filterPanel"),
   filterChapter: document.getElementById("filterChapter"),
@@ -104,15 +146,17 @@ const els = {
   filterStatus: document.getElementById("filterStatus"),
   searchInput: document.getElementById("searchInput"),
   backToDashBtn: document.getElementById("backToDashBtn"),
+  worksheetModeBtn: document.getElementById("worksheetModeBtn"),
+  worksheetBar: document.getElementById("worksheetBar"),
+  wsCountLabel: document.getElementById("wsCountLabel"),
+  wsPrintQsBtn: document.getElementById("wsPrintQsBtn"),
+  wsPrintAllBtn: document.getElementById("wsPrintAllBtn"),
+  wsClearBtn: document.getElementById("wsClearBtn"),
   resetFiltersBtn: document.getElementById("resetFiltersBtn"),
   toggleAllMsBtn: document.getElementById("toggleAllMsBtn"),
   resultsCount: document.getElementById("resultsCount"),
   questionList: document.getElementById("questionList"),
   pagination: document.getElementById("pagination"),
-
-  mbChaptersBtn: document.getElementById("mbChaptersBtn"),
-  mbThemeBtn: document.getElementById("mbThemeBtn"),
-  mbThemeLabel: document.getElementById("mbThemeLabel"),
 
   lightbox: document.getElementById("lightbox"),
   lightboxImg: document.getElementById("lightboxImg"),
@@ -121,6 +165,7 @@ const els = {
 
 let allMsVisible = false;
 let animFrameId = null;
+let mockController = null;
 
 function showToast(msg) {
   if (!els.toast) return;
@@ -153,8 +198,71 @@ function formatRichText(raw) {
   return safe;
 }
 
+function extractYouTubeId(url) {
+  if (!url) return null;
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+/* ==========================================================================
+   DAILY STUDY STREAK & SPACED REPETITION HELPERS
+   ========================================================================== */
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function updateAndGetStreak(recordActivity = false) {
+  const today = getTodayKey();
+  let data = { days: 1, lastDate: today };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STREAK_KEY) || "null");
+    if (saved && saved.lastDate) {
+      const diffMs = new Date(today).getTime() - new Date(saved.lastDate).getTime();
+      const diffDays = Math.round(diffMs / 86400000);
+      if (diffDays === 0) {
+        data = saved;
+      } else if (diffDays === 1) {
+        data = { days: recordActivity ? saved.days + 1 : saved.days, lastDate: recordActivity ? today : saved.lastDate };
+      } else {
+        data = { days: 1, lastDate: today };
+      }
+    }
+  } catch {
+    data = { days: 1, lastDate: today };
+  }
+  if (recordActivity) {
+    data.lastDate = today;
+    localStorage.setItem(STREAK_KEY, JSON.stringify(data));
+  }
+  return data.days || 1;
+}
+
+function isDueForReview(rec) {
+  if (!rec) return false;
+  if (rec.status === "revise") {
+    if (!rec.nextReviewAt) return true;
+    return new Date(rec.nextReviewAt).getTime() <= Date.now();
+  }
+  return false;
+}
+
+function computeNextReviewPatch(current, nextStatus) {
+  if (nextStatus === "revise") {
+    const prevStage = Number(current.reviewStage) || 0;
+    const intervals = [2, 7, 15];
+    const days = intervals[Math.min(prevStage, intervals.length - 1)];
+    const nextDate = new Date(Date.now() + days * 86400000).toISOString();
+    return { reviewStage: Math.min(prevStage + 1, 2), nextReviewAt: nextDate };
+  }
+  if (nextStatus === "solved") {
+    return { nextReviewAt: null };
+  }
+  return {};
+}
+
 /* ==========================================================================
    FUTURISTIC STRUCTURED PARSERS: MCQ, ASSERTION-REASON, OR-CHOICE, SUB-PARTS
+   (Preserves 100% of v4.1 parser fixes + adds interactive 4M Case Study MCQs)
    ========================================================================== */
 function parseMcq(q) {
   if (Number(q.marks) !== 1) return null;
@@ -198,20 +306,29 @@ function parseARStatements(stem) {
   };
 }
 
+function parseCaseStudyAnswers(msText) {
+  const map = {};
+  if (!msText) return map;
+  const clean = String(msText).replace(/\*\*/g, "");
+  // Matches patterns like (i) (B), (ii) (C), (iv)(a) (C), (iv)(b) (B)
+  const re = /\((i|ii|iii|iv|v)\)(?:\s*\(([a-b])\))?\s*[:\-–]?\s*\(([A-D])\)/gi;
+  let m;
+  while ((m = re.exec(clean)) !== null) {
+    const key = m[2] ? `${m[1].toLowerCase()}-${m[2].toLowerCase()}` : m[1].toLowerCase();
+    map[key] = m[3].toUpperCase();
+  }
+  return map;
+}
+
 function normalizeJoinedSubLabels(raw) {
   let s = String(raw ?? "");
-  // Separate tightly joined bold or plain sub-part markers like **(a)(i)**, **OR (b)(i)**, (iv)(a), **OR (iv)(b)**
   s = s.replace(/\*\*OR\s*\(([a-z0-9ivx]+)\)\(([a-z0-9ivx]+)\)\*\*/gi, "**OR ($1)** ($2)");
   s = s.replace(/\*\*\(([a-z0-9ivx]+)\)\(([a-z0-9ivx]+)\)\*\*/gi, "**($1)** **($2)**");
   s = s.replace(/\(([a-z0-9ivx]+)\)\(([a-z0-9ivx]+)\)/gi, "($1) ($2)");
   return s;
 }
 
-function cleanLeadingSubLabel(text) {
-  return text.replace(/^\*{0,2}\([a-z0-9ivx]+\)\*{0,2}\s*/i, "").trim();
-}
-
-function formatInlineMiniOptions(segment) {
+function formatInlineMiniOptions(segment, caseCtx = null) {
   const text = segment.trim();
   if (text.includes("(A)") && text.includes("(B)") && text.includes("(C)") && text.includes("(D)")) {
     const idxA = text.indexOf("(A)");
@@ -226,6 +343,42 @@ function formatInlineMiniOptions(segment) {
         { letter: "C", val: text.slice(idxC + 3, idxD).trim() },
         { letter: "D", val: text.slice(idxD + 3).trim() }
       ];
+
+      if (caseCtx && caseCtx.qid && caseCtx.subKey) {
+        const chosen = caseCtx.rec?.caseAnswers?.[caseCtx.subKey] || null;
+        const correct = caseCtx.ansMap?.[caseCtx.subKey] || "";
+        return `
+          <div class="subpart-stem">${formatRichText(stem)}</div>
+          <div class="mini-opt-grid">
+            ${opts
+              .map((o) => {
+                let stateCls = "";
+                if (chosen) {
+                  if (correct && o.letter === correct) stateCls = "mini-correct";
+                  else if (o.letter === chosen && (!correct || chosen !== correct)) stateCls = correct ? "mini-wrong" : "mini-selected";
+                  else stateCls = "mini-dim";
+                }
+                return `
+                  <button type="button" class="mini-opt-chip mini-opt-interactive ${stateCls}" data-action="pick-case-mcq" data-qid="${escapeHtml(caseCtx.qid)}" data-subkey="${escapeHtml(caseCtx.subKey)}" data-choice="${o.letter}" data-correct="${escapeHtml(correct)}">
+                    <span class="mini-opt-key">${o.letter}</span>
+                    <span>${formatRichText(o.val)}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          ${
+            chosen && correct
+              ? `<div class="mini-case-fb ${chosen === correct ? "ok" : "bad"}">${
+                  chosen === correct
+                    ? `&#10003; Correct! Official CBSE key: (${correct})`
+                    : `&#10007; You picked (${chosen}) · Official CBSE key: (${correct})`
+                }</div>`
+              : ""
+          }
+        `;
+      }
+
       return `
         <div class="subpart-stem">${formatRichText(stem)}</div>
         <div class="mini-opt-grid">
@@ -246,42 +399,44 @@ function formatInlineMiniOptions(segment) {
   return `<div class="subpart-stem">${formatRichText(text)}</div>`;
 }
 
-function renderSubpartContentWithOr(segment) {
+function renderSubpartContentWithOr(segment, caseCtx = null) {
   const text = segment.trim();
-  // Check for an internal OR inside a single sub-part (e.g. Case Study (iii) ... **OR** ..., (iv)(a) ... **OR (iv)(b)** ...)
   const subOrRe = /\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+/i;
   const m = text.match(subOrRe);
   if (m && m.index > 8 && text.length - (m.index + m[0].length) > 8) {
     let left = text.slice(0, m.index).trim();
     let right = text.slice(m.index + m[0].length).trim();
 
-    // Extract optional (a)/(b) sub-tags for clean pills
     const leftTagMatch = left.match(/^\*{0,2}\(([a-z])\)\*{0,2}\s+/i);
     const rightTagMatch = right.match(/^\*{0,2}\(([a-z])\)\*{0,2}\s+/i);
+    const leftSub = leftTagMatch ? leftTagMatch[1].toLowerCase() : "a";
+    const rightSub = rightTagMatch ? rightTagMatch[1].toLowerCase() : "b";
     const leftLabel = leftTagMatch ? `Option (${leftTagMatch[1]})` : "Option 1";
     const rightLabel = rightTagMatch ? `Option (${rightTagMatch[1]})` : "Option 2";
     if (leftTagMatch) left = left.slice(leftTagMatch[0].length).trim();
     if (rightTagMatch) right = right.slice(rightTagMatch[0].length).trim();
 
+    const leftCtx = caseCtx ? { ...caseCtx, subKey: `${caseCtx.subKey}-${leftSub}` } : null;
+    const rightCtx = caseCtx ? { ...caseCtx, subKey: `${caseCtx.subKey}-${rightSub}` } : null;
+
     return `
       <div class="subpart-or-wrap">
         <div class="subpart-or-branch branch-1">
           <span class="subpart-or-tag tag-1">${escapeHtml(leftLabel)}</span>
-          ${formatInlineMiniOptions(left)}
+          ${formatInlineMiniOptions(left, leftCtx)}
         </div>
         <div class="subpart-or-divider" aria-hidden="true"><span>OR</span></div>
         <div class="subpart-or-branch branch-2">
           <span class="subpart-or-tag tag-2">${escapeHtml(rightLabel)}</span>
-          ${formatInlineMiniOptions(right)}
+          ${formatInlineMiniOptions(right, rightCtx)}
         </div>
       </div>
     `;
   }
-  return formatInlineMiniOptions(text);
+  return formatInlineMiniOptions(text, caseCtx);
 }
 
 function splitBySequentialLabels(text, labels) {
-  // Finds sequential occurrences of (a), (b), ... or (i), (ii), ... with optional ** wrappers
   const found = [];
   let cursor = 0;
   for (const lbl of labels) {
@@ -291,7 +446,6 @@ function splitBySequentialLabels(text, labels) {
     let m;
     let picked = null;
     while ((m = re.exec(text)) !== null) {
-      // Skip if immediately preceded by **OR (which belongs to an inline OR inside the previous sub-part)
       const before = text.slice(Math.max(0, m.index - 8), m.index + 1);
       if (/\*\*OR\s*$/i.test(before)) continue;
       picked = m;
@@ -316,31 +470,31 @@ function splitBySequentialLabels(text, labels) {
   return { intro, items };
 }
 
-function renderRomanSubparts(text) {
+function renderRomanSubparts(text, caseMeta = null) {
   const split = splitBySequentialLabels(text, ["i", "ii", "iii", "iv", "v"]);
-  if (!split) return renderSubpartContentWithOr(text);
+  if (!split) return renderSubpartContentWithOr(text, caseMeta);
   return `
     ${split.intro ? `<div class="q-sub-intro">${formatRichText(split.intro)}</div>` : ""}
     <div class="subpart-stack level-roman">
       ${split.items
-        .map(
-          (item, idx) => `
+        .map((item, idx) => {
+          const ctx = caseMeta ? { ...caseMeta, subKey: item.label.toLowerCase() } : null;
+          return `
         <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
           <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
-          <div class="subpart-content">${renderSubpartContentWithOr(item.content)}</div>
+          <div class="subpart-content">${renderSubpartContentWithOr(item.content, ctx)}</div>
         </div>
-      `
-        )
+      `;
+        })
         .join("")}
     </div>
   `;
 }
 
-function renderSubpartsBlock(rawText, isCaseStudy = false) {
+function renderSubpartsBlock(rawText, isCaseStudy = false, caseMeta = null) {
   let text = normalizeJoinedSubLabels(rawText).trim();
   let caseHeaderHtml = "";
 
-  // Extract Case Study header if present
   const csMatch = text.match(/^Case\s+Study\s*\(([^)]+)\)\s*:\s*(.*)$/is);
   if (csMatch) {
     caseHeaderHtml = `
@@ -353,7 +507,6 @@ function renderSubpartsBlock(rawText, isCaseStudy = false) {
     isCaseStudy = true;
   }
 
-  // In Case Studies with (i), (ii), (iii), (iv), prefer roman splitting FIRST so (iv)(a)/(b) doesn't trigger false top-level (a)/(b) split!
   if (isCaseStudy) {
     const romanFirst = splitBySequentialLabels(text, ["i", "ii", "iii", "iv", "v"]);
     if (romanFirst) {
@@ -362,21 +515,21 @@ function renderSubpartsBlock(rawText, isCaseStudy = false) {
         ${romanFirst.intro ? `<div class="q-text q-intro-text">${formatRichText(romanFirst.intro)}</div>` : ""}
         <div class="subpart-stack level-roman">
           ${romanFirst.items
-            .map(
-              (item, idx) => `
+            .map((item, idx) => {
+              const ctx = caseMeta ? { ...caseMeta, subKey: item.label.toLowerCase() } : null;
+              return `
             <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
               <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
-              <div class="subpart-content">${renderSubpartContentWithOr(item.content)}</div>
+              <div class="subpart-content">${renderSubpartContentWithOr(item.content, ctx)}</div>
             </div>
-          `
-            )
+          `;
+            })
             .join("")}
         </div>
       `;
     }
   }
 
-  // Strip a single redundant leading **(a)** or **(b)** inside an OR choice card when followed by (i)/(ii)
   const strippedLeading = text.replace(/^\*{0,2}\([a-b]\)\*{0,2}\s+(?=\*{0,2}\(i\))/i, "");
   if (strippedLeading !== text) {
     const romanSplit = splitBySequentialLabels(strippedLeading, ["i", "ii", "iii", "iv", "v"]);
@@ -390,7 +543,7 @@ function renderSubpartsBlock(rawText, isCaseStudy = false) {
               (item, idx) => `
             <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
               <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
-              <div class="subpart-content">${renderSubpartContentWithOr(item.content)}</div>
+              <div class="subpart-content">${renderSubpartContentWithOr(item.content, null)}</div>
             </div>
           `
             )
@@ -400,7 +553,6 @@ function renderSubpartsBlock(rawText, isCaseStudy = false) {
     }
   }
 
-  // Try splitting by (a), (b), (c), (d)
   const alphaSplit = splitBySequentialLabels(text, ["a", "b", "c", "d"]);
   if (alphaSplit) {
     return `
@@ -412,7 +564,7 @@ function renderSubpartsBlock(rawText, isCaseStudy = false) {
             (item, idx) => `
           <div class="subpart-card subpart-alpha" style="--sp-i:${idx}">
             <span class="subpart-badge alpha">${escapeHtml(item.label)}</span>
-            <div class="subpart-content">${renderRomanSubparts(item.content)}</div>
+            <div class="subpart-content">${renderRomanSubparts(item.content, null)}</div>
           </div>
         `
           )
@@ -421,7 +573,6 @@ function renderSubpartsBlock(rawText, isCaseStudy = false) {
     `;
   }
 
-  // Otherwise try splitting directly by (i), (ii), (iii), (iv)
   const romanSplit = splitBySequentialLabels(text, ["i", "ii", "iii", "iv", "v"]);
   if (romanSplit) {
     return `
@@ -433,7 +584,7 @@ function renderSubpartsBlock(rawText, isCaseStudy = false) {
             (item, idx) => `
           <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
             <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
-            <div class="subpart-content">${renderSubpartContentWithOr(item.content)}</div>
+            <div class="subpart-content">${renderSubpartContentWithOr(item.content, null)}</div>
           </div>
         `
           )
@@ -445,10 +596,9 @@ function renderSubpartsBlock(rawText, isCaseStudy = false) {
   return `${caseHeaderHtml}<div class="q-text">${formatRichText(text)}</div>`;
 }
 
-function renderStructuredQuestion(q) {
+function renderStructuredQuestion(q, rec) {
   let text = normalizeJoinedSubLabels(q.question_text || "").trim();
 
-  // Extract trailing cross-chapter OR note e.g. *(Internal OR is in Ch 3.)*
   let crossNoteHtml = "";
   const crossMatch = text.match(/\s*\*\((Internal OR[^)]+)\)\*\s*$/i);
   if (crossMatch) {
@@ -461,22 +611,19 @@ function renderStructuredQuestion(q) {
     text = text.slice(0, crossMatch.index).trim();
   }
 
-  // Case Studies (4M): internal OR belongs to a single sub-part, NOT the whole question!
   const isCaseStudy = Number(q.marks) === 4 || /^Case\s+Study\s*\(/i.test(text);
   if (isCaseStudy) {
-    return `${renderSubpartsBlock(text, true)}${crossNoteHtml}`;
+    const caseMeta = { qid: q.id, rec, ansMap: parseCaseStudyAnswers(q.marking_scheme) };
+    return `${renderSubpartsBlock(text, true, caseMeta)}${crossNoteHtml}`;
   }
 
-  // 2M, 3M, 5M questions: full question-level internal OR
   const orRegex = /\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+|\nOR\n/i;
   const orMatch = text.match(orRegex);
   if (orMatch && orMatch.index > 20 && text.length - (orMatch.index + orMatch[0].length) > 15) {
     let partA = text.slice(0, orMatch.index).trim();
     let partB = text.slice(orMatch.index + orMatch[0].length).trim();
 
-    // Clean leading **(a)** / (a) from Choice I if it's just the outer choice label
     partA = partA.replace(/^\*{0,2}\(a\)\*{0,2}\s+/i, "").trim();
-    // Keep (a)/(b) only if Choice II itself has (a) and (b) sub-parts; otherwise strip outer (b)
     if (orMatch[1] && orMatch[1].toLowerCase() === "a" && !partB.startsWith("(a)") && /\(b\)/.test(partB)) {
       partB = `(a) ${partB}`;
     } else if (/^\*{0,2}\(b\)\*{0,2}\s+/i.test(partB) && !/\(c\)/.test(partB)) {
@@ -498,7 +645,7 @@ function renderStructuredQuestion(q) {
           <div class="or-choice-head">
             <span class="or-choice-tag tag-a">CHOICE I</span>
           </div>
-          <div class="or-choice-body">${renderSubpartsBlock(partA, false)}</div>
+          <div class="or-choice-body">${renderSubpartsBlock(partA, false, null)}</div>
         </div>
 
         <div class="or-nexus" aria-hidden="true">
@@ -509,14 +656,14 @@ function renderStructuredQuestion(q) {
           <div class="or-choice-head">
             <span class="or-choice-tag tag-b">CHOICE II</span>
           </div>
-          <div class="or-choice-body">${renderSubpartsBlock(partB, false)}</div>
+          <div class="or-choice-body">${renderSubpartsBlock(partB, false, null)}</div>
         </div>
       </div>
       ${crossNoteHtml}
     `;
   }
 
-  return `${renderSubpartsBlock(text, false)}${crossNoteHtml}`;
+  return `${renderSubpartsBlock(text, false, null)}${crossNoteHtml}`;
 }
 
 function getQuestionTypeMeta(q, mcq) {
@@ -617,7 +764,121 @@ function stopPhysicsCanvas() {
 }
 
 /* ==========================================================================
-   MOBILE DRAWER & VIEW NAVIGATION
+   FORMULA, DERIVATION & PRACTICAL VIVA VAULT VIEW
+   ========================================================================== */
+function renderVaultView() {
+  if (!els.vaultRoot) return;
+  const q = state.vaultSearch.trim().toLowerCase();
+
+  let contentHtml = "";
+  if (state.vaultTab === "formulas") {
+    const cards = Object.entries(CHAPTER_FORMULAS)
+      .map(([no, ch]) => {
+        const filteredFormulas = q
+          ? ch.formulas.filter((f) => `${ch.name} ${f.label} ${f.eq} ${f.note}`.toLowerCase().includes(q))
+          : ch.formulas;
+        if (!filteredFormulas.length) return "";
+        return `
+          <div class="vault-card">
+            <div class="vault-card-head">
+              <span class="ch-num-tag">CH ${String(no).padStart(2, "0")}</span>
+              <h4>${escapeHtml(ch.name)}</h4>
+            </div>
+            <div class="vault-formula-list">
+              ${filteredFormulas
+                .map(
+                  (f) => `
+                <div class="vault-formula-row">
+                  <div class="vf-label">${escapeHtml(f.label)}</div>
+                  <div class="vf-eq">${f.eq}</div>
+                  <div class="vf-note">${escapeHtml(f.note)}</div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      })
+      .filter(Boolean)
+      .join("");
+    contentHtml = `<div class="vault-grid">${cards || `<div class="empty-state">No formulas matched "${escapeHtml(state.vaultSearch)}".</div>`}</div>`;
+  } else if (state.vaultTab === "derivations") {
+    const list = TOP_DERIVATIONS.filter((d) => !q || `${d.title} ${d.steps} ch ${d.ch}`.toLowerCase().includes(q));
+    contentHtml = `
+      <div class="vault-grid">
+        ${list
+          .map(
+            (d) => `
+          <div class="vault-card">
+            <div class="vault-card-head">
+              <span class="ch-num-tag">CH ${String(d.ch).padStart(2, "0")}</span>
+              <span class="badge badge-amber">${escapeHtml(d.freq)}</span>
+            </div>
+            <h4 style="margin:8px 0 6px;">${escapeHtml(d.title)}</h4>
+            <p class="vf-note" style="font-size:0.92rem;line-height:1.55;">${escapeHtml(d.steps)}</p>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  } else {
+    const list = PRACTICAL_VIVA.filter((p) => !q || `${p.exp} ${p.apparatus} ${p.viva.join(" ")}`.toLowerCase().includes(q));
+    contentHtml = `
+      <div class="vault-grid">
+        ${list
+          .map(
+            (p) => `
+          <div class="vault-card">
+            <h4>${escapeHtml(p.exp)}</h4>
+            <div class="vf-note" style="margin:4px 0 10px;"><strong>Apparatus:</strong> ${escapeHtml(p.apparatus)}</div>
+            <ul class="viva-list">
+              ${p.viva.map((v) => `<li>${escapeHtml(v)}</li>`).join("")}
+            </ul>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  els.vaultRoot.innerHTML = `
+    <div class="vault-toolbar">
+      <div class="tabs" style="margin-bottom:0;">
+        <button type="button" class="tab-btn ${state.vaultTab === "formulas" ? "active" : ""}" data-vault-tab="formulas">14-Chapter Formulas</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "derivations" ? "active" : ""}" data-vault-tab="derivations">Top Board Derivations</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "viva" ? "active" : ""}" data-vault-tab="viva">Practical &amp; Viva Voce</button>
+      </div>
+      <input type="search" id="vaultSearchInput" class="vault-search" placeholder="Filter formulas, derivations, viva..." value="${escapeHtml(state.vaultSearch)}" />
+    </div>
+    ${contentHtml}
+  `;
+
+  els.vaultRoot.querySelectorAll("[data-vault-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.vaultTab = btn.getAttribute("data-vault-tab");
+      renderVaultView();
+    });
+  });
+
+  const inp = els.vaultRoot.querySelector("#vaultSearchInput");
+  if (inp) {
+    inp.addEventListener("input", () => {
+      state.vaultSearch = inp.value;
+      renderVaultView();
+      const restored = els.vaultRoot.querySelector("#vaultSearchInput");
+      if (restored) {
+        restored.focus();
+        restored.setSelectionRange(restored.value.length, restored.value.length);
+      }
+    });
+  }
+}
+
+/* ==========================================================================
+   MOBILE DRAWER & 5-VIEW NAVIGATION
    ========================================================================== */
 function openMobileDrawer() {
   if (state.activeView !== "questions") switchView("questions");
@@ -630,11 +891,13 @@ function closeMobileDrawer() {
   els.sidebarBackdrop.classList.remove("open");
 }
 
-function switchView(viewName) {
+function switchView(viewName, opts = {}) {
   state.activeView = viewName;
-  const isDash = viewName === "dashboard";
-  els.viewDashboard.classList.toggle("hidden", !isDash);
-  els.viewQuestions.classList.toggle("hidden", isDash);
+  els.viewDashboard.classList.toggle("hidden", viewName !== "dashboard");
+  els.viewQuestions.classList.toggle("hidden", viewName !== "questions");
+  els.viewMockTest.classList.toggle("hidden", viewName !== "mocktest");
+  els.viewLabs.classList.toggle("hidden", viewName !== "labs");
+  els.viewVault.classList.toggle("hidden", viewName !== "vault");
 
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === viewName);
@@ -643,11 +906,28 @@ function switchView(viewName) {
     btn.classList.toggle("active", btn.dataset.mbNav === viewName);
   });
 
-  if (isDash) {
+  if (viewName === "dashboard") {
     renderDashboard();
-  } else {
+  } else if (viewName === "questions") {
     renderChapterSidebar();
     renderQuestions();
+  } else if (viewName === "mocktest") {
+    if (!mockController) {
+      mockController = createMockTestController({
+        containerEl: els.mockTestRoot,
+        getQuestions: () => state.questions,
+        parseMcq,
+        formatRichText,
+        escapeHtml,
+        showToast
+      });
+    }
+    mockController.mount();
+  } else if (viewName === "labs") {
+    if (opts.labId) state.activeLabId = opts.labId;
+    mountMiniLab(els.miniLabsRoot, state.activeLabId);
+  } else if (viewName === "vault") {
+    renderVaultView();
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -666,38 +946,113 @@ function openFilteredQuestions({ chapter = "", year = "", status = "" } = {}) {
 }
 
 /* ==========================================================================
-   ORGANIZED STUDENT DASHBOARD
+   ORGANIZED STUDENT DASHBOARD (v5.0: Predicted Score, Streak, Spaced Rep, Errors, Leaderboard)
    ========================================================================== */
+function computePredictedScore() {
+  if (!state.questions.length) return 0;
+  const chStats = {};
+  for (const q of state.questions) {
+    const ch = q.chapter_no;
+    if (!chStats[ch]) chStats[ch] = { total: 0, solved: 0 };
+    chStats[ch].total++;
+    if (state.records[q.id]?.status === "solved") chStats[ch].solved++;
+  }
+  let weighted = 0;
+  for (const [chStr, st] of Object.entries(chStats)) {
+    const weightPerPaper = (CHAPTER_MARKS_8PAPERS[Number(chStr)] || 0) / 8;
+    weighted += (st.solved / Math.max(1, st.total)) * weightPerPaper;
+  }
+  const vals = Object.values(state.records);
+  const att = vals.filter((r) => typeof r.mcqChoice === "string").length;
+  const cor = vals.filter((r) => r.mcqCorrect === true).length;
+  if (att >= 5) {
+    const accFactor = 0.75 + 0.25 * (cor / att);
+    weighted *= accFactor;
+  }
+  return Math.min(70, Math.round(weighted));
+}
+
 function computeSummaryCounts() {
   const vals = Object.values(state.records);
+  const errorSummary = {};
+  for (const tag of ERROR_TAGS) errorSummary[tag] = 0;
+  for (const r of vals) {
+    for (const t of r.errorTags || []) {
+      if (t in errorSummary) errorSummary[t]++;
+    }
+  }
   return {
     solvedCount: vals.filter((r) => r.status === "solved").length,
     reviseCount: vals.filter((r) => r.status === "revise").length,
+    dueCount: vals.filter((r) => isDueForReview(r)).length,
     bookmarkCount: vals.filter((r) => r.bookmarked).length,
     notesCount: vals.filter((r) => r.note && r.note.trim().length > 0).length,
     mcqAttempted: vals.filter((r) => typeof r.mcqChoice === "string").length,
-    mcqCorrect: vals.filter((r) => r.mcqCorrect === true).length
+    mcqCorrect: vals.filter((r) => r.mcqCorrect === true).length,
+    streakDays: updateAndGetStreak(false),
+    predictedScore: computePredictedScore(),
+    errorSummary
   };
+}
+
+async function renderLeaderboardSection(summary) {
+  if (!els.dashLeaderboardList) return;
+  const selfRow = {
+    uid: state.user?.uid || "self",
+    displayName: state.user?.displayName || state.user?.email?.split("@")[0] || "You",
+    batch: state.user?.batch || "Class XII Physics",
+    solvedCount: summary.solvedCount,
+    predictedScore: summary.predictedScore,
+    streakDays: summary.streakDays
+  };
+  const rows = await fetchLeaderboard(selfRow);
+  if (!rows.length) {
+    els.dashLeaderboardList.innerHTML = `<div class="vf-note">Solve questions to appear on your batch leaderboard!</div>`;
+    return;
+  }
+  els.dashLeaderboardList.innerHTML = rows
+    .slice(0, 6)
+    .map((r, idx) => {
+      const isMe = state.user && r.uid === state.user.uid;
+      return `
+        <div class="lb-row ${isMe ? "lb-me" : ""}">
+          <span class="lb-rank">#${idx + 1}</span>
+          <div class="lb-user">
+            <strong>${escapeHtml(r.displayName)}${isMe ? " (You)" : ""}</strong>
+            <span>${escapeHtml(r.batch || "Class XII")}</span>
+          </div>
+          <div class="lb-metrics">
+            <span class="badge badge-teal">${r.solvedCount || 0} Qs</span>
+            <span class="badge badge-blue">${r.predictedScore || 0}/70</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 function renderDashboard() {
   const total = state.questions.length;
-  const { solvedCount, reviseCount, bookmarkCount, notesCount, mcqAttempted, mcqCorrect } = computeSummaryCounts();
+  const summary = computeSummaryCounts();
+  const { solvedCount, dueCount, bookmarkCount, notesCount, mcqAttempted, mcqCorrect, streakDays, predictedScore, errorSummary } = summary;
   const pct = total ? Math.round((solvedCount / total) * 100) : 0;
 
   const firstName = (state.user?.displayName || state.user?.email?.split("@")[0] || "Student").split(" ")[0];
   els.dashGreeting.textContent = `Welcome back, ${firstName}!`;
   els.dashSubtitle.textContent =
     solvedCount === 0
-      ? "Choose any NCERT chapter below or start with 123 interactive MCQs & Assertion-Reason questions to build momentum."
-      : `You've mastered ${solvedCount} of ${total} CBSE Physics PYQs (${pct}%). Focus on high-weightage chapters like Ray Optics, Magnetism, and Semiconductors.`;
+      ? "Choose any NCERT chapter below, start a 70-mark timed mock test, or explore live Physics simulations."
+      : `You've mastered ${solvedCount} of ${total} CBSE Physics PYQs (${pct}%). Predicted Board Score: ${predictedScore}/70.`;
 
   const circumference = 314.16;
   els.masteryRingFg.style.strokeDashoffset = String(circumference - (pct / 100) * circumference);
   els.ringPct.textContent = `${pct}%`;
 
   els.dashSolvedVal.textContent = `${solvedCount} / ${total}`;
-  els.dashReviseVal.textContent = String(reviseCount);
+  els.dashPredictedVal.textContent = `${predictedScore} / 70`;
+  els.dashStreakVal.textContent = `${streakDays} ${streakDays === 1 ? "Day" : "Days"}`;
+  els.dashDueVal.textContent = String(dueCount);
+  els.dashDueSub.textContent = dueCount > 0 ? "Tap to clear review queue" : "All caught up!";
   els.dashBookmarkVal.textContent = String(bookmarkCount);
   els.dashNotesSub.textContent = `${notesCount} personal notes`;
 
@@ -708,6 +1063,23 @@ function renderDashboard() {
     els.dashMcqVal.textContent = "—";
     els.dashMcqSub.textContent = "123 MCQs & A–R ready";
   }
+
+  // Error-Leak Summary
+  if (els.dashErrorTagsGrid) {
+    const totalTags = Object.values(errorSummary).reduce((a, b) => a + b, 0);
+    els.dashErrorTagsGrid.innerHTML = ERROR_TAGS.map((tag) => {
+      const cnt = errorSummary[tag] || 0;
+      const barPct = totalTags ? Math.round((cnt / totalTags) * 100) : 0;
+      return `
+        <div class="err-stat-row">
+          <div class="err-stat-top"><span>${escapeHtml(tag)}</span><strong>${cnt}</strong></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill err-bar" style="width:${barPct}%"></div></div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  renderLeaderboardSection(summary);
 
   const chMap = new Map();
   for (const q of state.questions) {
@@ -767,6 +1139,72 @@ function renderDashboard() {
     `
     )
     .join("");
+}
+
+/* ==========================================================================
+   CUSTOM WORKSHEET BUILDER PRINT ENGINE
+   ========================================================================== */
+function updateWorksheetBar() {
+  if (!els.worksheetBar) return;
+  els.worksheetBar.classList.toggle("hidden", !state.worksheetMode);
+  els.worksheetModeBtn.classList.toggle("btn-primary", state.worksheetMode);
+  els.worksheetModeBtn.classList.toggle("btn-secondary", !state.worksheetMode);
+  els.wsCountLabel.textContent = `${state.worksheetSelected.size} question${state.worksheetSelected.size === 1 ? "" : "s"} selected`;
+}
+
+function printCustomWorksheet(includeSolutions) {
+  const picked = state.questions.filter((q) => state.worksheetSelected.has(q.id));
+  if (!picked.length) {
+    showToast("Check at least 1 question to print a worksheet.");
+    return;
+  }
+  const totalMarks = picked.reduce((s, q) => s + (Number(q.marks) || 1), 0);
+  const win = window.open("", "_blank");
+  if (!win) {
+    showToast("Please allow pop-ups to print your custom worksheet.");
+    return;
+  }
+  win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8" />
+      <title>CBSE Class XII Physics Custom Worksheet</title>
+      <style>
+        body { font-family: Georgia, serif; color: #0f172a; max-width: 820px; margin: 24px auto; padding: 0 20px; line-height: 1.6; }
+        .ws-head { border-bottom: 2px solid #0f2547; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .ws-head h1 { margin: 0; font-size: 1.35rem; color: #0f2547; }
+        .ws-q { margin-bottom: 18px; page-break-inside: avoid; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+        .ws-meta { font-family: sans-serif; font-size: 0.78rem; color: #475569; margin-bottom: 4px; font-weight: 700; }
+        .ws-ms { margin-top: 8px; padding: 8px 12px; background: #f8fafc; border-left: 3px solid #0d9488; font-size: 0.92rem; }
+        img { max-width: 340px; display: block; margin: 10px 0; border: 1px solid #cbd5e1; }
+      </style>
+    </head>
+    <body>
+      <div class="ws-head">
+        <div>
+          <h1>CBSE Class XII Physics (Code 042) — Practice Worksheet</h1>
+          <div style="font-family:sans-serif;font-size:0.85rem;color:#475569;">${picked.length} Selected PYQs · Total Marks: ${totalMarks}</div>
+        </div>
+        <div style="font-family:sans-serif;font-size:0.82rem;color:#475569;">Date: ${new Date().toLocaleDateString()}</div>
+      </div>
+      ${picked
+        .map(
+          (q, idx) => `
+        <div class="ws-q">
+          <div class="ws-meta">Q${idx + 1}. [${escapeHtml(q.year)} ${escapeHtml(q.exam_type)} · Set ${escapeHtml(q.set_code)} · ${escapeHtml(q.marks_label || q.marks + "M")} · Ch ${q.chapter_no}]</div>
+          <div>${formatRichText(q.question_text)}</div>
+          ${q.diagram_path ? `<img src="./${escapeHtml(q.diagram_path)}" alt="diagram" />` : ""}
+          ${includeSolutions ? `<div class="ws-ms"><strong>Marking Scheme:</strong> ${formatRichText(q.marking_scheme)}</div>` : ""}
+        </div>
+      `
+        )
+        .join("")}
+      <script>window.onload = () => setTimeout(() => window.print(), 250);</script>
+    </body>
+    </html>
+  `);
+  win.document.close();
 }
 
 /* ==========================================================================
@@ -838,9 +1276,6 @@ function setupAuthHandlers() {
     try {
       let user;
       if (state.authMode === "signup") {
-        if (typeof fbService.signUpWithEmail !== "function") {
-          throw new Error("Please upload the latest js/firebase-service.js to enable Email Sign-Up.");
-        }
         user = await fbService.signUpWithEmail({
           name: els.authName.value.trim(),
           batch: els.authBatch.value.trim(),
@@ -849,9 +1284,6 @@ function setupAuthHandlers() {
         });
         showToast("Account created! Welcome to the Physics Portal.");
       } else {
-        if (typeof fbService.signInWithEmail !== "function") {
-          throw new Error("Please upload the latest js/firebase-service.js to enable Email Login.");
-        }
         user = await fbService.signInWithEmail(email, password);
         showToast("Welcome back!");
       }
@@ -870,9 +1302,6 @@ function setupAuthHandlers() {
       return;
     }
     try {
-      if (typeof fbService.sendPasswordReset !== "function") {
-        throw new Error("Please upload the latest js/firebase-service.js to use password reset.");
-      }
       await fbService.sendPasswordReset(email);
       showToast("Password reset link sent to " + email);
     } catch (err) {
@@ -882,7 +1311,7 @@ function setupAuthHandlers() {
 }
 
 /* ==========================================================================
-   THEME, TIMER, TOPBAR & SIDEBAR
+   THEME, TIMER, PWA & TOPBAR
    ========================================================================== */
 function toggleTheme() {
   const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -893,18 +1322,35 @@ function toggleTheme() {
 function initTheme() {
   applyTheme(localStorage.getItem("cbse_phy_theme") || "light");
   els.themeToggleBtn.addEventListener("click", toggleTheme);
-  els.mbThemeBtn.addEventListener("click", toggleTheme);
 }
 
 function applyTheme(theme) {
   if (theme === "dark") {
     document.documentElement.setAttribute("data-theme", "dark");
     els.themeToggleBtn.textContent = "Light Mode";
-    els.mbThemeLabel.textContent = "Light";
   } else {
     document.documentElement.removeAttribute("data-theme");
     els.themeToggleBtn.textContent = "Dark Mode";
-    els.mbThemeLabel.textContent = "Dark";
+  }
+}
+
+function initPwa() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    state.deferredPrompt = e;
+    if (els.installPwaBtn) els.installPwaBtn.classList.remove("hidden");
+  });
+  if (els.installPwaBtn) {
+    els.installPwaBtn.addEventListener("click", async () => {
+      if (!state.deferredPrompt) return;
+      state.deferredPrompt.prompt();
+      await state.deferredPrompt.userChoice;
+      state.deferredPrompt = null;
+      els.installPwaBtn.classList.add("hidden");
+    });
   }
 }
 
@@ -1034,6 +1480,23 @@ function populateYearFilter() {
     years.map((y) => `<option value="${y}">${y}</option>`).join("");
 }
 
+function checkUrlAssignment() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get("assignment");
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (parsed && Array.isArray(parsed.ids) && parsed.ids.length) {
+      state.activeAssignment = parsed;
+      els.assignmentTitle.textContent = parsed.t || "Teacher Homework Assignment";
+      els.assignmentMeta.textContent = `${parsed.ids.length} curated questions${parsed.d ? ` · Due: ${parsed.d}` : ""}`;
+      els.assignmentBanner.classList.remove("hidden");
+    }
+  } catch {
+    state.activeAssignment = null;
+  }
+}
+
 function applyFilters(resetPage = true) {
   const ch = els.filterChapter.value;
   const topic = els.filterTopic.value;
@@ -1043,6 +1506,7 @@ function applyFilters(resetPage = true) {
   const qText = els.searchInput.value.trim().toLowerCase();
 
   state.filtered = state.questions.filter((q) => {
+    if (state.activeAssignment && !state.activeAssignment.ids.includes(q.id)) return false;
     if (ch && String(q.chapter_no) !== ch) return false;
     if (topic && q.topic !== topic) return false;
     if (year && String(q.year) !== year) return false;
@@ -1051,6 +1515,7 @@ function applyFilters(resetPage = true) {
     const rec = state.records[q.id] || {};
     if (status === "solved" && rec.status !== "solved") return false;
     if (status === "revise" && rec.status !== "revise") return false;
+    if (status === "due_review" && !isDueForReview(rec)) return false;
     if (status === "bookmarked" && !rec.bookmarked) return false;
     if (status === "unattempted" && (rec.status === "solved" || rec.status === "revise")) return false;
     if (status === "has_diagram" && !q.diagram_path && !q.drive_diagram_url) return false;
@@ -1184,13 +1649,13 @@ function renderQuestions() {
           `;
         }
       } else {
-        bodyHtml = renderStructuredQuestion(q);
+        bodyHtml = renderStructuredQuestion(q, rec);
       }
 
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=4.1`
+        ? `./${q.diagram_path}?v=5.0`
         : null;
 
       const diagramHtml = imgUrl
@@ -1208,12 +1673,18 @@ function renderQuestions() {
         `
         : "";
 
+      const relatedLab = getRelatedLab(q);
+      const ytId = extractYouTubeId(q.youtube_url);
+      const hintData = getQuestionHint(q);
+
       const driveResourceHtml = q.drive_resource_url
         ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(getDrivePreviewUrl(q.drive_resource_url))}" target="_blank" rel="noopener">Drive PDF</a>`
         : "";
 
       const noteVal = rec.note || "";
+      const errTags = rec.errorTags || [];
       const msHiddenClass = allMsVisible ? "" : "hidden";
+      const wsChecked = state.worksheetSelected.has(q.id) ? "checked" : "";
 
       return `
         <article class="q-card ${marksClass} ${statusClass}" style="--card-i:${Math.min(cardIdx, 8)}" data-qid="${escapeHtml(q.id)}">
@@ -1222,6 +1693,11 @@ function renderQuestions() {
           <div class="q-card-body">
             <div class="q-header">
               <div class="q-badges">
+                ${
+                  state.worksheetMode
+                    ? `<label class="ws-pick-label"><input type="checkbox" data-action="toggle-ws-select" data-qid="${escapeHtml(q.id)}" ${wsChecked} /> Select</label>`
+                    : ""
+                }
                 <span class="badge badge-navy">${escapeHtml(q.year)} ${escapeHtml(q.exam_type)}</span>
                 <span class="badge badge-gray badge-mono">Set ${escapeHtml(q.set_code)} · Q${escapeHtml(q.q_no)}${escapeHtml(q.q_sub || "")}</span>
                 <span class="badge ${getMarksBadgeClass(q.marks)}">${escapeHtml(q.marks_label || q.marks + "M")}</span>
@@ -1230,6 +1706,11 @@ function renderQuestions() {
               </div>
 
               <div class="q-header-tools">
+                ${
+                  relatedLab
+                    ? `<button type="button" class="icon-pill-btn lab-pill-btn" data-action="open-lab" data-lab-id="${escapeHtml(relatedLab.id)}">&#9883; Lab</button>`
+                    : ""
+                }
                 <button type="button" class="icon-pill-btn" data-action="copy-q" data-qid="${escapeHtml(q.id)}">Copy</button>
                 <button type="button" class="icon-pill-btn ${rec.bookmarked ? "active" : ""}" data-action="toggle-bookmark" data-qid="${escapeHtml(q.id)}">
                   ${rec.bookmarked ? "&#9733; Saved" : "&#9734; Save"}
@@ -1246,6 +1727,26 @@ function renderQuestions() {
             ${bodyHtml}
             ${diagramHtml}
 
+            <!-- Progressive Formula / Hint Box -->
+            <div class="hint-box hidden" id="hint-${escapeHtml(q.id)}">
+              <div class="hint-title">Formula &amp; Approach Hint (${escapeHtml(hintData.chapterName)})</div>
+              <div class="hint-formulas">
+                ${hintData.formulas
+                  .map((f) => `<div class="hint-f-item"><strong>${escapeHtml(f.label)}:</strong> <span>${f.eq}</span></div>`)
+                  .join("")}
+              </div>
+              ${hintData.tip ? `<div class="hint-tip"><strong>First step:</strong> ${formatRichText(hintData.tip)}</div>` : ""}
+            </div>
+
+            <!-- Optional YouTube Video Solution Box -->
+            ${
+              ytId
+                ? `<div class="video-box hidden" id="vid-${escapeHtml(q.id)}">
+                    <iframe src="https://www.youtube.com/embed/${escapeHtml(ytId)}" title="Video solution" allowfullscreen loading="lazy"></iframe>
+                  </div>`
+                : ""
+            }
+
             <div class="ms-box ${msHiddenClass}" id="ms-${escapeHtml(q.id)}">
               <div class="ms-title">
                 <span>${escapeHtml(q.ms_source_type || "Official CBSE MS")}</span>
@@ -1257,12 +1758,14 @@ function renderQuestions() {
 
           <div class="q-card-footer">
             <div class="q-action-group">
+              <button class="btn btn-secondary btn-sm" data-action="toggle-hint" data-qid="${escapeHtml(q.id)}">&#128161; Hint</button>
               <button class="btn btn-primary btn-sm" data-action="toggle-ms" data-qid="${escapeHtml(q.id)}">
                 ${allMsVisible ? "Hide Solution" : "View Marking Scheme"}
               </button>
               <button class="btn btn-secondary btn-sm" data-action="toggle-note" data-qid="${escapeHtml(q.id)}">
-                ${noteVal ? "Edit Note" : "Add Note"}
+                ${noteVal || errTags.length ? "Edit Note" : "Add Note"}
               </button>
+              ${ytId ? `<button class="btn btn-secondary btn-sm" data-action="toggle-video" data-qid="${escapeHtml(q.id)}">&#9654; Video</button>` : ""}
               ${driveResourceHtml}
             </div>
 
@@ -1272,7 +1775,13 @@ function renderQuestions() {
             </div>
           </div>
 
-          <div class="note-box ${noteVal ? "" : "hidden"}" id="note-box-${escapeHtml(q.id)}">
+          <div class="note-box ${noteVal || errTags.length ? "" : "hidden"}" id="note-box-${escapeHtml(q.id)}">
+            <div class="err-tag-bar">
+              <span class="err-tag-label">Tag mistake type:</span>
+              ${ERROR_TAGS.map(
+                (t) => `<button type="button" class="err-tag-chip ${errTags.includes(t) ? "active" : ""}" data-action="toggle-err-tag" data-qid="${escapeHtml(q.id)}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+              ).join("")}
+            </div>
             <textarea id="note-input-${escapeHtml(q.id)}" placeholder="Write your formula reminder, mistake log, or revision note...">${escapeHtml(noteVal)}</textarea>
             <div class="note-box-footer">
               <span>Synced to your personal student record</span>
@@ -1322,7 +1831,6 @@ async function handleCardClick(e) {
 
   const action = btn.getAttribute("data-action");
 
-  // OR-choice focus switcher (does not require user state)
   if (action === "or-focus") {
     const ws = btn.closest(".or-workspace");
     if (ws) {
@@ -1335,8 +1843,32 @@ async function handleCardClick(e) {
     return;
   }
 
-  if (!state.user) return;
+  if (action === "open-lab") {
+    const labId = btn.getAttribute("data-lab-id") || "prism";
+    switchView("labs", { labId });
+    return;
+  }
+
   const qid = btn.getAttribute("data-qid");
+
+  if (action === "toggle-ws-select") {
+    if (btn.checked) state.worksheetSelected.add(qid);
+    else state.worksheetSelected.delete(qid);
+    updateWorksheetBar();
+    return;
+  }
+
+  if (action === "toggle-hint") {
+    const box = document.getElementById(`hint-${qid}`);
+    if (box) box.classList.toggle("hidden");
+    return;
+  }
+
+  if (action === "toggle-video") {
+    const box = document.getElementById(`vid-${qid}`);
+    if (box) box.classList.toggle("hidden");
+    return;
+  }
 
   if (action === "toggle-ms") {
     const box = document.getElementById(`ms-${qid}`);
@@ -1346,11 +1878,13 @@ async function handleCardClick(e) {
     }
     return;
   }
+
   if (action === "toggle-note") {
     const box = document.getElementById(`note-box-${qid}`);
     if (box) box.classList.toggle("hidden");
     return;
   }
+
   if (action === "copy-q") {
     const q = state.questions.find((item) => item.id === qid);
     if (q) {
@@ -1361,37 +1895,59 @@ async function handleCardClick(e) {
     return;
   }
 
+  if (!state.user) return;
   const current = state.records[qid] || {};
+  updateAndGetStreak(true);
 
   if (action === "pick-mcq") {
     const choice = btn.getAttribute("data-choice");
     const correct = btn.getAttribute("data-correct");
     const isCorrect = correct ? choice === correct : false;
     const nextStatus = isCorrect ? "solved" : current.status || "revise";
-    state.records[qid] = { ...current, mcqChoice: choice, mcqCorrect: isCorrect, status: nextStatus };
+    const srPatch = computeNextReviewPatch(current, nextStatus);
+    const patch = { mcqChoice: choice, mcqCorrect: isCorrect, status: nextStatus, ...srPatch };
+    state.records[qid] = { ...current, ...patch };
     renderChapterSidebar();
     renderQuestions();
-    await saveUserRecord(
-      state.user.uid,
-      qid,
-      { mcqChoice: choice, mcqCorrect: isCorrect, status: nextStatus },
-      computeSummaryCounts()
-    );
-    showToast(isCorrect ? "Correct answer! Marked as Solved." : `Incorrect — official answer is (${correct}).`);
+    await saveUserRecord(state.user.uid, qid, patch, computeSummaryCounts());
+    showToast(isCorrect ? "Correct answer! Marked as Solved." : `Incorrect — official answer is (${correct}). Added to Revision Queue.`);
+  } else if (action === "pick-case-mcq") {
+    const subKey = btn.getAttribute("data-subkey");
+    const choice = btn.getAttribute("data-choice");
+    const correct = btn.getAttribute("data-correct");
+    const nextCaseAnswers = { ...(current.caseAnswers || {}), [subKey]: choice };
+    const patch = { caseAnswers: nextCaseAnswers };
+    state.records[qid] = { ...current, ...patch };
+    renderQuestions();
+    await saveUserRecord(state.user.uid, qid, patch, computeSummaryCounts());
+    if (correct) {
+      showToast(choice === correct ? `Sub-part (${subKey}) correct!` : `Sub-part (${subKey}): official key is (${correct}).`);
+    }
   } else if (action === "set-status") {
     const targetStatus = btn.getAttribute("data-status");
     const nextStatus = current.status === targetStatus ? "" : targetStatus;
-    state.records[qid] = { ...current, status: nextStatus };
+    const srPatch = computeNextReviewPatch(current, nextStatus);
+    const patch = { status: nextStatus, ...srPatch };
+    state.records[qid] = { ...current, ...patch };
     renderChapterSidebar();
     renderQuestions();
-    await saveUserRecord(state.user.uid, qid, { status: nextStatus }, computeSummaryCounts());
-    showToast(nextStatus ? `Marked as ${nextStatus}` : "Status cleared");
+    await saveUserRecord(state.user.uid, qid, patch, computeSummaryCounts());
+    showToast(nextStatus === "revise" ? "Scheduled for Spaced-Repetition Review" : nextStatus ? `Marked as ${nextStatus}` : "Status cleared");
   } else if (action === "toggle-bookmark") {
     const nextBm = !current.bookmarked;
     state.records[qid] = { ...current, bookmarked: nextBm };
     renderQuestions();
     await saveUserRecord(state.user.uid, qid, { bookmarked: nextBm }, computeSummaryCounts());
     showToast(nextBm ? "Question saved to bookmarks" : "Bookmark removed");
+  } else if (action === "toggle-err-tag") {
+    const tag = btn.getAttribute("data-tag");
+    const existing = new Set(current.errorTags || []);
+    if (existing.has(tag)) existing.delete(tag);
+    else existing.add(tag);
+    const nextTags = [...existing];
+    state.records[qid] = { ...current, errorTags: nextTags };
+    renderQuestions();
+    await saveUserRecord(state.user.uid, qid, { errorTags: nextTags }, computeSummaryCounts());
   } else if (action === "save-note") {
     const input = document.getElementById(`note-input-${qid}`);
     const noteText = input ? input.value.trim() : "";
@@ -1418,8 +1974,13 @@ async function onUserAuthenticated(user) {
   try {
     await ensureQuestionsLoaded();
     state.records = await fetchUserRecords(user.uid);
+    checkUrlAssignment();
     applyFilters(true);
-    switchView("dashboard");
+    if (state.activeAssignment) {
+      switchView("questions");
+    } else {
+      switchView("dashboard");
+    }
   } catch (err) {
     showToast("Failed to load questions: " + err.message);
   }
@@ -1428,6 +1989,7 @@ async function onUserAuthenticated(user) {
 async function init() {
   if (!USE_FIREBASE) els.modeBanner.classList.remove("hidden");
   initTheme();
+  initPwa();
   initTimer();
   setupAuthHandlers();
   startPhysicsCanvas();
@@ -1439,7 +2001,6 @@ async function init() {
     }
   }, 2500);
 
-  // Desktop & Mobile view navigation
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
@@ -1453,7 +2014,7 @@ async function init() {
   els.brandHomeBtn.addEventListener("click", () => switchView("dashboard"));
   els.backToDashBtn.addEventListener("click", () => switchView("dashboard"));
 
-  els.mbChaptersBtn.addEventListener("click", openMobileDrawer);
+  if (els.mbChaptersBtn) els.mbChaptersBtn.addEventListener("click", openMobileDrawer);
   els.closeDrawerBtn.addEventListener("click", closeMobileDrawer);
   els.sidebarBackdrop.addEventListener("click", closeMobileDrawer);
   els.mobileFilterToggleBtn.addEventListener("click", () => {
@@ -1466,6 +2027,7 @@ async function init() {
   });
 
   els.dashContinueBtn.addEventListener("click", () => openFilteredQuestions({ status: "unattempted" }));
+  if (els.dashMockBtn) els.dashMockBtn.addEventListener("click", () => switchView("mocktest"));
   els.dashMcqDrillBtn.addEventListener("click", () => openFilteredQuestions({ status: "mcq_only" }));
   els.dashReviseBtn.addEventListener("click", () => openFilteredQuestions({ status: "revise" }));
 
@@ -1494,10 +2056,33 @@ async function init() {
     switchView("questions");
   });
 
+  // Worksheet Builder controls
+  els.worksheetModeBtn.addEventListener("click", () => {
+    state.worksheetMode = !state.worksheetMode;
+    updateWorksheetBar();
+    renderQuestions();
+  });
+  els.wsClearBtn.addEventListener("click", () => {
+    state.worksheetSelected.clear();
+    updateWorksheetBar();
+    renderQuestions();
+  });
+  els.wsPrintQsBtn.addEventListener("click", () => printCustomWorksheet(false));
+  els.wsPrintAllBtn.addEventListener("click", () => printCustomWorksheet(true));
+
+  if (els.exitAssignmentBtn) {
+    els.exitAssignmentBtn.addEventListener("click", () => {
+      state.activeAssignment = null;
+      els.assignmentBanner.classList.add("hidden");
+      window.history.replaceState({}, "", window.location.pathname);
+      applyFilters(true);
+    });
+  }
+
   els.questionList.addEventListener("click", handleCardClick);
   els.lightbox.addEventListener("click", () => els.lightbox.classList.add("hidden"));
   els.printSheetBtn.addEventListener("click", () => {
-    if (state.activeView === "dashboard") switchView("questions");
+    if (state.activeView !== "questions") switchView("questions");
     setTimeout(() => window.print(), 150);
   });
 

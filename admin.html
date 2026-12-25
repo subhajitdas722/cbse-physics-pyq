@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Teacher Admin CMS — CBSE Class XII Physics PYQ</title>
+  <meta name="theme-color" content="#0f2547" />
+  <title>Teacher Admin CMS — CBSE Class XII Physics PYQ v5.0</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=4.1" />
+  <link rel="stylesheet" href="./css/styles.css?v=5.0" />
 </head>
 <body>
   <div id="modeBanner" class="mode-banner hidden">
@@ -19,8 +21,8 @@
       <a class="brand" href="./index.html">
         <span class="brand-badge">ADMIN</span>
         <div class="brand-text">
-          <h1>Teacher Admin CMS</h1>
-          <span>Live Q&amp;A Editor · Student Records · Drive Backups</span>
+          <h1>Teacher Admin CMS · v5.0</h1>
+          <span>Live Q&amp;A Editor · Batch Analytics · Homework Builder · Drive Backups</span>
         </div>
       </a>
 
@@ -57,9 +59,12 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="tabQuestions">Manage Questions &amp; Answers</button>
         <button class="tab-btn" data-tab="tabStudents">Student Records</button>
+        <button class="tab-btn" data-tab="tabAnalytics">Batch Analytics</button>
+        <button class="tab-btn" data-tab="tabAssignments">Homework Builder</button>
         <button class="tab-btn" data-tab="tabSync">Firebase Seed &amp; Google Drive</button>
       </div>
 
+      <!-- TAB 1: MANAGE QUESTIONS -->
       <section id="tabQuestions" class="tab-panel active">
         <div class="filter-panel" style="display:block;">
           <div class="filter-grid">
@@ -93,6 +98,7 @@
         </div>
       </section>
 
+      <!-- TAB 2: STUDENT RECORDS -->
       <section id="tabStudents" class="tab-panel">
         <div class="results-toolbar">
           <div class="results-count">Live progress synced from Firebase Firestore</div>
@@ -106,9 +112,9 @@
                 <th>Email</th>
                 <th>Batch / Class</th>
                 <th>Solved</th>
+                <th>Predicted /70</th>
                 <th>MCQ Accuracy</th>
-                <th>Revise</th>
-                <th>Saved</th>
+                <th>Streak</th>
                 <th>Last Active</th>
               </tr>
             </thead>
@@ -117,6 +123,88 @@
         </div>
       </section>
 
+      <!-- TAB 3: BATCH ANALYTICS -->
+      <section id="tabAnalytics" class="tab-panel">
+        <div class="stats-grid" id="analyticsSummaryGrid">
+          <div class="stat-card">
+            <div class="stat-label">Class Avg. Solved PYQs</div>
+            <div class="stat-value" id="anaAvgSolved">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Class Avg. MCQ Accuracy</div>
+            <div class="stat-value" id="anaAvgAcc" style="color:var(--accent);">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Class Avg. Predicted Score</div>
+            <div class="stat-value" id="anaAvgScore" style="color:var(--teal);">0 / 70</div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <h3>Batch-Wise Performance Breakdown</h3>
+          <p>Automatically grouped by the Batch / Class entered by students during sign-up.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Batch / Class</th>
+                  <th>Students</th>
+                  <th>Avg. Solved</th>
+                  <th>Avg. MCQ Accuracy</th>
+                  <th>Avg. Predicted / 70</th>
+                </tr>
+              </thead>
+              <tbody id="batchAnalyticsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: HOMEWORK / ASSIGNMENT LINK BUILDER -->
+      <section id="tabAssignments" class="tab-panel">
+        <div class="tool-card">
+          <h3>Create Shareable Homework / Practice Set Link</h3>
+          <p>Select any questions below and generate a direct link (<code>index.html?assignment=...</code>) to share on WhatsApp or Google Classroom. Students opening the link see your curated homework banner and questions immediately.</p>
+          <div class="form-grid-2" style="margin-top:12px;">
+            <div class="field">
+              <label for="hwTitle">Assignment Title</label>
+              <input type="text" id="hwTitle" placeholder="e.g. Week 4: Ray Optics & Wave Optics Drill" />
+            </div>
+            <div class="field">
+              <label for="hwDue">Due Date (optional)</label>
+              <input type="date" id="hwDue" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="hwChapterFilter">Filter Questions by Chapter</label>
+              <select id="hwChapterFilter"><option value="">All Chapters</option></select>
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;gap:8px;">
+              <button type="button" class="btn btn-primary" id="hwGenerateBtn">Generate &amp; Copy Share Link</button>
+              <button type="button" class="btn btn-secondary" id="hwClearBtn">Clear (<span id="hwSelCount">0</span>)</button>
+            </div>
+          </div>
+          <div id="hwResultBox" class="hw-link-box hidden">
+            <input type="text" id="hwLinkOutput" readonly />
+            <a id="hwTestOpenBtn" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm">Open Preview</a>
+          </div>
+          <div class="table-wrap" style="margin-top:14px;max-height:420px;overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:42px;">Pick</th>
+                  <th>Paper / Marks</th>
+                  <th>Chapter &amp; Topic</th>
+                  <th>Question Preview</th>
+                </tr>
+              </thead>
+              <tbody id="hwQuestionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: FIREBASE SEED & GOOGLE DRIVE -->
       <section id="tabSync" class="tab-panel">
         <div class="tool-card">
           <h3>1. One-Click Seed Firestore from Bundled JSON</h3>
@@ -236,6 +324,11 @@
           </div>
         </div>
 
+        <div class="field" style="margin-bottom:12px;">
+          <label>YouTube Video Solution URL (optional)</label>
+          <input type="url" name="youtube_url" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
+        </div>
+
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
           <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -246,6 +339,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/admin.js?v=4.1"></script>
+  <script type="module" src="./js/admin.js?v=5.0"></script>
 </body>
 </html>

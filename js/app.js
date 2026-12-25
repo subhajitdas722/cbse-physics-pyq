@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=3.2";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js";
+import * as fbService from "./firebase-service.js?v=4.0";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=4.0";
 
 const {
   USE_FIREBASE,
@@ -149,10 +149,13 @@ function formatRichText(raw) {
     .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
   safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   safe = safe.replace(/\*(.+?)\*/g, "<em>$1</em>");
-  safe = safe.replace(/\s+<strong>OR<\/strong>\s+|\nOR\n/g, '<div class="or-divider">OR</div>');
+  safe = safe.replace(/\s+<strong>OR<\/strong>\s+|\nOR\n/g, '<div class="or-nexus"><span>OR</span></div>');
   return safe;
 }
 
+/* ==========================================================================
+   FUTURISTIC STRUCTURED PARSERS: MCQ, ASSERTION-REASON, OR-CHOICE, SUB-PARTS
+   ========================================================================== */
 function parseMcq(q) {
   if (Number(q.marks) !== 1) return null;
   const text = q.question_text || "";
@@ -182,6 +185,233 @@ function parseMcq(q) {
       };
     }
   }
+  return null;
+}
+
+function parseARStatements(stem) {
+  const m = stem.match(/^(.*?)\**Assertion\s*\(A\)\s*:\**\s*(.+?)\s*\**Reason\s*\(R\)\s*:\**\s*(.+)$/is);
+  if (!m) return null;
+  return {
+    intro: m[1].trim(),
+    assertion: m[2].trim(),
+    reason: m[3].trim()
+  };
+}
+
+function formatInlineMiniOptions(segment) {
+  const text = segment.trim();
+  if (text.includes("(A)") && text.includes("(B)") && text.includes("(C)") && text.includes("(D)")) {
+    const idxA = text.indexOf("(A)");
+    const idxB = text.indexOf("(B)", idxA + 3);
+    const idxC = text.indexOf("(C)", idxB + 3);
+    const idxD = text.indexOf("(D)", idxC + 3);
+    if (idxA >= 0 && idxB > idxA && idxC > idxB && idxD > idxC) {
+      const stem = text.slice(0, idxA).trim();
+      const opts = [
+        { letter: "A", val: text.slice(idxA + 3, idxB).trim() },
+        { letter: "B", val: text.slice(idxB + 3, idxC).trim() },
+        { letter: "C", val: text.slice(idxC + 3, idxD).trim() },
+        { letter: "D", val: text.slice(idxD + 3).trim() }
+      ];
+      return `
+        <div class="subpart-stem">${formatRichText(stem)}</div>
+        <div class="mini-opt-grid">
+          ${opts
+            .map(
+              (o) => `
+            <div class="mini-opt-chip">
+              <span class="mini-opt-key">${o.letter}</span>
+              <span>${formatRichText(o.val)}</span>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+  }
+  return `<div class="subpart-stem">${formatRichText(text)}</div>`;
+}
+
+function splitBySequentialLabels(text, labels) {
+  // Finds sequential occurrences of (a), (b), ... or (i), (ii), ... with optional ** bold wrappers
+  const found = [];
+  let cursor = 0;
+  for (const lbl of labels) {
+    const escaped = lbl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(?:^|[\\s:;,.\\-])\\*{0,2}\\(${escaped}\\)\\*{0,2}(?=\\s)`, "g");
+    re.lastIndex = cursor;
+    const m = re.exec(text);
+    if (!m) break;
+    const tokenStart = m.index + (m[0].startsWith("(") || m[0].startsWith("*") ? 0 : 1);
+    const tokenEnd = m.index + m[0].length;
+    found.push({ label: lbl, start: tokenStart, end: tokenEnd });
+    cursor = tokenEnd;
+  }
+  if (found.length < 2) return null;
+
+  const intro = text.slice(0, found[0].start).trim();
+  const items = found.map((entry, idx) => {
+    const nextStart = idx + 1 < found.length ? found[idx + 1].start : text.length;
+    return {
+      label: entry.label,
+      content: text.slice(entry.end, nextStart).trim()
+    };
+  });
+  return { intro, items };
+}
+
+function renderRomanSubparts(text) {
+  const split = splitBySequentialLabels(text, ["i", "ii", "iii", "iv", "v"]);
+  if (!split) return formatInlineMiniOptions(text);
+  return `
+    ${split.intro ? `<div class="q-sub-intro">${formatRichText(split.intro)}</div>` : ""}
+    <div class="subpart-stack level-roman">
+      ${split.items
+        .map(
+          (item, idx) => `
+        <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
+          <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
+          <div class="subpart-content">${formatInlineMiniOptions(item.content)}</div>
+        </div>
+      `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function renderSubpartsBlock(rawText) {
+  let text = rawText.trim();
+  let caseHeaderHtml = "";
+
+  // Extract Case Study header if present
+  const csMatch = text.match(/^Case\s+Study\s*\(([^)]+)\)\s*:\s*(.*)$/is);
+  if (csMatch) {
+    caseHeaderHtml = `
+      <div class="case-study-banner">
+        <span class="case-study-pill">CASE STUDY</span>
+        <span class="case-study-title">${formatRichText(csMatch[1].trim())}</span>
+      </div>
+    `;
+    text = csMatch[2].trim();
+  }
+
+  // First try splitting by (a), (b), (c), (d)
+  const alphaSplit = splitBySequentialLabels(text, ["a", "b", "c", "d"]);
+  if (alphaSplit) {
+    return `
+      ${caseHeaderHtml}
+      ${alphaSplit.intro ? `<div class="q-text q-intro-text">${formatRichText(alphaSplit.intro)}</div>` : ""}
+      <div class="subpart-stack level-alpha">
+        ${alphaSplit.items
+          .map(
+            (item, idx) => `
+          <div class="subpart-card subpart-alpha" style="--sp-i:${idx}">
+            <span class="subpart-badge alpha">${escapeHtml(item.label)}</span>
+            <div class="subpart-content">${renderRomanSubparts(item.content)}</div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  // Otherwise try splitting directly by (i), (ii), (iii), (iv)
+  const romanSplit = splitBySequentialLabels(text, ["i", "ii", "iii", "iv", "v"]);
+  if (romanSplit) {
+    return `
+      ${caseHeaderHtml}
+      ${romanSplit.intro ? `<div class="q-text q-intro-text">${formatRichText(romanSplit.intro)}</div>` : ""}
+      <div class="subpart-stack level-roman">
+        ${romanSplit.items
+          .map(
+            (item, idx) => `
+          <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
+            <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
+            <div class="subpart-content">${formatInlineMiniOptions(item.content)}</div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  return `${caseHeaderHtml}<div class="q-text">${formatRichText(text)}</div>`;
+}
+
+function renderStructuredQuestion(q) {
+  let text = (q.question_text || "").trim();
+
+  // Extract trailing cross-chapter OR note e.g. *(Internal OR is in Ch 3.)*
+  let crossNoteHtml = "";
+  const crossMatch = text.match(/\s*\*\((Internal OR[^)]+)\)\*\s*$/i);
+  if (crossMatch) {
+    crossNoteHtml = `
+      <div class="cross-or-callout">
+        <span class="cross-or-dot"></span>
+        <span>${formatRichText(crossMatch[1].trim())}</span>
+      </div>
+    `;
+    text = text.slice(0, crossMatch.index).trim();
+  }
+
+  // Check for full internal OR splitting two choices (e.g. **OR (b)**, **OR (a)**, **OR (c)**, **OR**, \nOR\n)
+  const orRegex = /\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+|\nOR\n/i;
+  const orMatch = text.match(orRegex);
+  if (orMatch && orMatch.index > 20 && text.length - (orMatch.index + orMatch[0].length) > 15) {
+    const partA = text.slice(0, orMatch.index).trim();
+    let partB = text.slice(orMatch.index + orMatch[0].length).trim();
+    const labelB = orMatch[1] ? `(${orMatch[1]}) ` : "";
+    if (labelB && !partB.startsWith(`(${orMatch[1]})`)) {
+      partB = `${labelB}${partB}`;
+    }
+
+    return `
+      <div class="or-workspace" data-or-focus="both">
+        <div class="or-mode-bar" role="group" aria-label="OR choice focus">
+          <span class="or-mode-label">Internal Choice</span>
+          <div class="or-mode-pills">
+            <button type="button" class="or-pill active" data-action="or-focus" data-focus="both">Show Both</button>
+            <button type="button" class="or-pill" data-action="or-focus" data-focus="a">Choice I</button>
+            <button type="button" class="or-pill" data-action="or-focus" data-focus="b">Choice II</button>
+          </div>
+        </div>
+
+        <div class="or-choice-card choice-a">
+          <div class="or-choice-head">
+            <span class="or-choice-tag tag-a">CHOICE I</span>
+          </div>
+          <div class="or-choice-body">${renderSubpartsBlock(partA)}</div>
+        </div>
+
+        <div class="or-nexus" aria-hidden="true">
+          <span class="or-nexus-badge">OR</span>
+        </div>
+
+        <div class="or-choice-card choice-b">
+          <div class="or-choice-head">
+            <span class="or-choice-tag tag-b">CHOICE II</span>
+          </div>
+          <div class="or-choice-body">${renderSubpartsBlock(partB)}</div>
+        </div>
+      </div>
+      ${crossNoteHtml}
+    `;
+  }
+
+  return `${renderSubpartsBlock(text)}${crossNoteHtml}`;
+}
+
+function getQuestionTypeMeta(q, mcq) {
+  if (mcq?.isAR) return { label: "Assertion–Reason", cls: "qtype-ar" };
+  if (mcq) return { label: "Interactive MCQ", cls: "qtype-mcq" };
+  const txt = q.question_text || "";
+  if (Number(q.marks) === 4 || /^Case\s+Study/i.test(txt)) return { label: "Case Study", cls: "qtype-case" };
+  if (/\*\*OR(?:\s*\([a-z0-9ivx]+\))?\*\*|\nOR\n/i.test(txt)) return { label: "Choice (OR)", cls: "qtype-or" };
+  if (/\([a-b]\)|\((?:i|ii)\)/i.test(txt)) return { label: "Multi-Part", cls: "qtype-sub" };
   return null;
 }
 
@@ -754,59 +984,111 @@ function renderQuestions() {
   }
 
   els.questionList.innerHTML = slice
-    .map((q) => {
+    .map((q, cardIdx) => {
       const rec = state.records[q.id] || {};
       const statusClass =
         rec.status === "solved" ? "status-solved" : rec.status === "revise" ? "status-revise" : "";
       const marksClass = `marks-${q.marks || 1}`;
 
       const mcq = parseMcq(q);
+      const qTypeMeta = getQuestionTypeMeta(q, mcq);
       let bodyHtml = "";
 
       if (mcq) {
         const chosen = rec.mcqChoice || null;
         const feedbackHtml = chosen
           ? chosen === mcq.correctLetter
-            ? `<div class="mcq-feedback correct">&#10003; Correct! Official CBSE Answer: (${mcq.correctLetter})</div>`
-            : `<div class="mcq-feedback wrong">&#10007; You selected (${chosen}). Official CBSE Answer: (${mcq.correctLetter || "See Marking Scheme"})</div>`
+            ? `<div class="mcq-feedback correct"><span class="fb-ico">&#10003;</span><span>Correct! Official CBSE Answer: <strong>(${mcq.correctLetter})</strong></span></div>`
+            : `<div class="mcq-feedback wrong"><span class="fb-ico">&#10007;</span><span>You selected <strong>(${chosen})</strong> · Official CBSE Answer: <strong>(${mcq.correctLetter || "See Marking Scheme"})</strong></span></div>`
           : "";
 
         const optsHtml = mcq.options
-          .map((opt) => {
+          .map((opt, optIdx) => {
             let cls = "";
+            let orbIcon = "";
             if (chosen) {
-              if (opt.letter === mcq.correctLetter) cls = "opt-correct";
-              else if (opt.letter === chosen && chosen !== mcq.correctLetter) cls = "opt-wrong";
+              if (opt.letter === mcq.correctLetter) {
+                cls = "opt-correct";
+                orbIcon = "&#10003;";
+              } else if (opt.letter === chosen && chosen !== mcq.correctLetter) {
+                cls = "opt-wrong";
+                orbIcon = "&#10007;";
+              } else {
+                cls = "opt-dim";
+              }
             }
             return `
-              <button type="button" class="mcq-opt ${cls}" data-action="pick-mcq" data-qid="${escapeHtml(q.id)}" data-choice="${opt.letter}" data-correct="${mcq.correctLetter || ""}">
+              <button type="button" class="mcq-opt ${cls}" style="--opt-i:${optIdx}" data-action="pick-mcq" data-qid="${escapeHtml(q.id)}" data-choice="${opt.letter}" data-correct="${mcq.correctLetter || ""}">
                 <span class="mcq-letter">${opt.letter}</span>
-                <span>${formatRichText(opt.text)}</span>
+                <span class="mcq-opt-text">${formatRichText(opt.text)}</span>
+                <span class="mcq-status-orb" aria-hidden="true">${orbIcon}</span>
               </button>
             `;
           })
           .join("");
 
-        bodyHtml = `
-          <div class="q-text">${formatRichText(mcq.stem)}</div>
-          <div class="mcq-grid ${mcq.isAR ? "ar-stack" : ""}">${optsHtml}</div>
-          ${feedbackHtml}
-        `;
+        if (mcq.isAR) {
+          const arParts = parseARStatements(mcq.stem);
+          const arMatrixHtml = arParts
+            ? `
+              ${arParts.intro ? `<div class="q-text q-intro-text">${formatRichText(arParts.intro)}</div>` : ""}
+              <div class="ar-matrix">
+                <div class="ar-card ar-assertion">
+                  <div class="ar-card-head">
+                    <span class="ar-chip chip-a">A</span>
+                    <span class="ar-label">Assertion (A)</span>
+                  </div>
+                  <div class="ar-statement">${formatRichText(arParts.assertion)}</div>
+                </div>
+                <div class="ar-link-bridge" aria-hidden="true">
+                  <span class="ar-link-line"></span>
+                  <span class="ar-link-core">LOGIC LINK</span>
+                  <span class="ar-link-line"></span>
+                </div>
+                <div class="ar-card ar-reason">
+                  <div class="ar-card-head">
+                    <span class="ar-chip chip-r">R</span>
+                    <span class="ar-label">Reason (R)</span>
+                  </div>
+                  <div class="ar-statement">${formatRichText(arParts.reason)}</div>
+                </div>
+              </div>
+            `
+            : `<div class="q-text">${formatRichText(mcq.stem)}</div>`;
+
+          bodyHtml = `
+            ${arMatrixHtml}
+            <div class="mcq-prompt-hint">Select the logically valid CBSE option:</div>
+            <div class="mcq-grid ar-stack">${optsHtml}</div>
+            ${feedbackHtml}
+          `;
+        } else {
+          bodyHtml = `
+            <div class="q-text q-mcq-stem">${formatRichText(mcq.stem)}</div>
+            <div class="mcq-grid">${optsHtml}</div>
+            ${feedbackHtml}
+          `;
+        }
       } else {
-        bodyHtml = `<div class="q-text">${formatRichText(q.question_text)}</div>`;
+        bodyHtml = renderStructuredQuestion(q);
       }
 
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}`
+        ? `./${q.diagram_path}?v=4.0`
         : null;
 
       const diagramHtml = imgUrl
         ? `
           <figure class="q-diagram">
-            <span class="zoom-hint">Tap to zoom · 300 DPI</span>
-            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(q.diagram_caption || "Physics diagram")}" loading="lazy" data-zoom="${escapeHtml(imgUrl)}" />
+            <div class="q-diagram-bar">
+              <span class="q-diagram-tag">CBSE EXAM FIGURE · 300 DPI</span>
+              <button type="button" class="zoom-pill-btn" data-zoom="${escapeHtml(imgUrl)}">Zoom &#128269;</button>
+            </div>
+            <div class="q-diagram-stage">
+              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(q.diagram_caption || "Physics diagram")}" loading="lazy" data-zoom="${escapeHtml(imgUrl)}" />
+            </div>
             ${q.diagram_caption ? `<figcaption>${formatRichText(q.diagram_caption)}</figcaption>` : ""}
           </figure>
         `
@@ -820,7 +1102,7 @@ function renderQuestions() {
       const msHiddenClass = allMsVisible ? "" : "hidden";
 
       return `
-        <article class="q-card ${marksClass} ${statusClass}" data-qid="${escapeHtml(q.id)}">
+        <article class="q-card ${marksClass} ${statusClass}" style="--card-i:${Math.min(cardIdx, 8)}" data-qid="${escapeHtml(q.id)}">
           <div class="q-card-accent"></div>
 
           <div class="q-card-body">
@@ -829,6 +1111,7 @@ function renderQuestions() {
                 <span class="badge badge-navy">${escapeHtml(q.year)} ${escapeHtml(q.exam_type)}</span>
                 <span class="badge badge-gray badge-mono">Set ${escapeHtml(q.set_code)} · Q${escapeHtml(q.q_no)}${escapeHtml(q.q_sub || "")}</span>
                 <span class="badge ${getMarksBadgeClass(q.marks)}">${escapeHtml(q.marks_label || q.marks + "M")}</span>
+                ${qTypeMeta ? `<span class="badge qtype-badge ${qTypeMeta.cls}">${qTypeMeta.label}</span>` : ""}
                 ${q.is_cross_chapter_or ? `<span class="badge badge-amber">Cross-Chapter OR</span>` : ""}
               </div>
 
@@ -913,17 +1196,32 @@ function renderQuestions() {
 }
 
 async function handleCardClick(e) {
-  const zoomSrc = e.target.getAttribute("data-zoom");
-  if (zoomSrc) {
-    els.lightboxImg.src = zoomSrc;
+  const zoomTarget = e.target.closest("[data-zoom]");
+  if (zoomTarget) {
+    els.lightboxImg.src = zoomTarget.getAttribute("data-zoom");
     els.lightbox.classList.remove("hidden");
     return;
   }
 
   const btn = e.target.closest("[data-action]");
-  if (!btn || !state.user) return;
+  if (!btn) return;
 
   const action = btn.getAttribute("data-action");
+
+  // OR-choice focus switcher (does not require user state)
+  if (action === "or-focus") {
+    const ws = btn.closest(".or-workspace");
+    if (ws) {
+      const mode = btn.getAttribute("data-focus") || "both";
+      ws.setAttribute("data-or-focus", mode);
+      ws.querySelectorAll(".or-pill").forEach((p) => {
+        p.classList.toggle("active", p.getAttribute("data-focus") === mode);
+      });
+    }
+    return;
+  }
+
+  if (!state.user) return;
   const qid = btn.getAttribute("data-qid");
 
   if (action === "toggle-ms") {

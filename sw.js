@@ -1,4 +1,4 @@
-const CACHE_NAME = "cbse-phy-pyq-v5-2";
+const CACHE_NAME = "cbse-phy-pyq-v5-2-1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -39,9 +39,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
+  const isCodeOrDoc =
+    event.request.mode === "navigate" ||
+    /\.(html|js|css|json)$/i.test(url.pathname) ||
+    url.pathname.endsWith("/");
+
+  if (isCodeOrDoc) {
+    // Network-First: always fetch latest GitHub Pages updates immediately; fall back to cache offline
+    event.respondWith(
+      fetch(event.request)
         .then((res) => {
           if (res && res.status === 200) {
             const clone = res.clone();
@@ -49,8 +55,22 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || networkFetch;
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-First for static diagrams/icons
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      });
     })
   );
 });

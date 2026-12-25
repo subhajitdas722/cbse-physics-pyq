@@ -10,6 +10,14 @@
 
 import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.2";
 
+/**
+ * OPTIONAL SHARED AI PROXY URL (Cloudflare Worker — see cloudflare-worker/worker.js):
+ * Paste your deployed Worker URL below so ALL students get Live Gemini 2.5 Flash AI
+ * + Handwritten Photo Step-Marking automatically without entering any API key!
+ * Example: export const AI_PROXY_URL = "https://cbse-physics-ai.yourname.workers.dev";
+ */
+export const AI_PROXY_URL = "";
+
 const GEMINI_KEY_STORAGE = "cbse_phy_gemini_api_key_v5";
 
 export function getSavedGeminiKey() {
@@ -67,6 +75,20 @@ export function analyzeStudentWeakSpots(questions, records) {
  * Call Gemini REST API (supports optional imageBase64 + mimeType for Gemini Vision)
  */
 async function askGeminiLive(prompt, apiKey, imagePayload = null) {
+  // Prefer secure Cloudflare Worker proxy if configured (zero API key needed by students)
+  if (AI_PROXY_URL && !apiKey) {
+    const proxyRes = await fetch(AI_PROXY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, imagePayload })
+    });
+    const proxyData = await proxyRes.json().catch(() => ({}));
+    if (!proxyRes.ok) {
+      throw new Error(proxyData.error || `AI Proxy error (${proxyRes.status})`);
+    }
+    return proxyData.reply || "No response received from AI Proxy.";
+  }
+
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
   const parts = [
     {
@@ -266,7 +288,7 @@ export function mountAiTutorPanel({
           <p>Works instantly offline with your 284-PYQ &amp; 73-Formula knowledge base—or connect a free Gemini API key for live solving and Gemini Vision handwritten step-marking.</p>
         </div>
         <div class="ai-key-box">
-          <span class="badge ${savedKey ? "badge-teal" : "badge-blue"}" id="aiModeBadge">${savedKey ? "Live Gemini AI Connected" : "Built-in Smart AI Active"}</span>
+          <span class="badge ${(savedKey || AI_PROXY_URL) ? "badge-teal" : "badge-blue"}" id="aiModeBadge">${savedKey ? "Live Gemini AI Connected" : AI_PROXY_URL ? "Shared Live Gemini AI Active" : "Built-in Smart AI Active"}</span>
           <button type="button" class="btn btn-secondary btn-sm" id="aiToggleKeyBtn">${savedKey ? "Update API Key" : "Connect Gemini API Key"}</button>
         </div>
       </div>
@@ -396,7 +418,7 @@ export function mountAiTutorPanel({
     try {
       const apiKey = getSavedGeminiKey();
       let reply = "";
-      if (apiKey) {
+      if (apiKey || AI_PROXY_URL) {
         const extraCtx = contextQuestion
           ? `\nQuestion Context: [${contextQuestion.year} ${contextQuestion.exam_type} Q${contextQuestion.q_no}, ${contextQuestion.marks}M, Ch ${contextQuestion.chapter_no}: ${contextQuestion.chapter_name}]\n${contextQuestion.question_text}\nOfficial Marking Scheme: ${contextQuestion.marking_scheme}`
           : "";
@@ -575,7 +597,7 @@ export function mountAiTutorPanel({
       }
 
       const apiKey = getSavedGeminiKey();
-      if (!apiKey) {
+      if (!apiKey && !AI_PROXY_URL) {
         renderOfflineRubricEvaluator(
           selectedEvalQ,
           "Built-in Offline Mode active — use the interactive CBSE Step-Marking Rubric below (or add a free Gemini API key for automatic Vision photo grading)."

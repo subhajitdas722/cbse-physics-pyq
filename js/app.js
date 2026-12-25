@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=4.0";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=4.0";
+import * as fbService from "./firebase-service.js?v=4.1";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=4.1";
 
 const {
   USE_FIREBASE,
@@ -198,6 +198,19 @@ function parseARStatements(stem) {
   };
 }
 
+function normalizeJoinedSubLabels(raw) {
+  let s = String(raw ?? "");
+  // Separate tightly joined bold or plain sub-part markers like **(a)(i)**, **OR (b)(i)**, (iv)(a), **OR (iv)(b)**
+  s = s.replace(/\*\*OR\s*\(([a-z0-9ivx]+)\)\(([a-z0-9ivx]+)\)\*\*/gi, "**OR ($1)** ($2)");
+  s = s.replace(/\*\*\(([a-z0-9ivx]+)\)\(([a-z0-9ivx]+)\)\*\*/gi, "**($1)** **($2)**");
+  s = s.replace(/\(([a-z0-9ivx]+)\)\(([a-z0-9ivx]+)\)/gi, "($1) ($2)");
+  return s;
+}
+
+function cleanLeadingSubLabel(text) {
+  return text.replace(/^\*{0,2}\([a-z0-9ivx]+\)\*{0,2}\s*/i, "").trim();
+}
+
 function formatInlineMiniOptions(segment) {
   const text = segment.trim();
   if (text.includes("(A)") && text.includes("(B)") && text.includes("(C)") && text.includes("(D)")) {
@@ -233,18 +246,60 @@ function formatInlineMiniOptions(segment) {
   return `<div class="subpart-stem">${formatRichText(text)}</div>`;
 }
 
+function renderSubpartContentWithOr(segment) {
+  const text = segment.trim();
+  // Check for an internal OR inside a single sub-part (e.g. Case Study (iii) ... **OR** ..., (iv)(a) ... **OR (iv)(b)** ...)
+  const subOrRe = /\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+/i;
+  const m = text.match(subOrRe);
+  if (m && m.index > 8 && text.length - (m.index + m[0].length) > 8) {
+    let left = text.slice(0, m.index).trim();
+    let right = text.slice(m.index + m[0].length).trim();
+
+    // Extract optional (a)/(b) sub-tags for clean pills
+    const leftTagMatch = left.match(/^\*{0,2}\(([a-z])\)\*{0,2}\s+/i);
+    const rightTagMatch = right.match(/^\*{0,2}\(([a-z])\)\*{0,2}\s+/i);
+    const leftLabel = leftTagMatch ? `Option (${leftTagMatch[1]})` : "Option 1";
+    const rightLabel = rightTagMatch ? `Option (${rightTagMatch[1]})` : "Option 2";
+    if (leftTagMatch) left = left.slice(leftTagMatch[0].length).trim();
+    if (rightTagMatch) right = right.slice(rightTagMatch[0].length).trim();
+
+    return `
+      <div class="subpart-or-wrap">
+        <div class="subpart-or-branch branch-1">
+          <span class="subpart-or-tag tag-1">${escapeHtml(leftLabel)}</span>
+          ${formatInlineMiniOptions(left)}
+        </div>
+        <div class="subpart-or-divider" aria-hidden="true"><span>OR</span></div>
+        <div class="subpart-or-branch branch-2">
+          <span class="subpart-or-tag tag-2">${escapeHtml(rightLabel)}</span>
+          ${formatInlineMiniOptions(right)}
+        </div>
+      </div>
+    `;
+  }
+  return formatInlineMiniOptions(text);
+}
+
 function splitBySequentialLabels(text, labels) {
-  // Finds sequential occurrences of (a), (b), ... or (i), (ii), ... with optional ** bold wrappers
+  // Finds sequential occurrences of (a), (b), ... or (i), (ii), ... with optional ** wrappers
   const found = [];
   let cursor = 0;
   for (const lbl of labels) {
     const escaped = lbl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const re = new RegExp(`(?:^|[\\s:;,.\\-])\\*{0,2}\\(${escaped}\\)\\*{0,2}(?=\\s)`, "g");
+    const re = new RegExp(`(?:^|[\\s:;,.\\-])\\*{0,2}\\(${escaped}\\)\\*{0,2}(?=[\\s(])`, "g");
     re.lastIndex = cursor;
-    const m = re.exec(text);
-    if (!m) break;
-    const tokenStart = m.index + (m[0].startsWith("(") || m[0].startsWith("*") ? 0 : 1);
-    const tokenEnd = m.index + m[0].length;
+    let m;
+    let picked = null;
+    while ((m = re.exec(text)) !== null) {
+      // Skip if immediately preceded by **OR (which belongs to an inline OR inside the previous sub-part)
+      const before = text.slice(Math.max(0, m.index - 8), m.index + 1);
+      if (/\*\*OR\s*$/i.test(before)) continue;
+      picked = m;
+      break;
+    }
+    if (!picked) break;
+    const tokenStart = picked.index + (picked[0].startsWith("(") || picked[0].startsWith("*") ? 0 : 1);
+    const tokenEnd = picked.index + picked[0].length;
     found.push({ label: lbl, start: tokenStart, end: tokenEnd });
     cursor = tokenEnd;
   }
@@ -263,7 +318,7 @@ function splitBySequentialLabels(text, labels) {
 
 function renderRomanSubparts(text) {
   const split = splitBySequentialLabels(text, ["i", "ii", "iii", "iv", "v"]);
-  if (!split) return formatInlineMiniOptions(text);
+  if (!split) return renderSubpartContentWithOr(text);
   return `
     ${split.intro ? `<div class="q-sub-intro">${formatRichText(split.intro)}</div>` : ""}
     <div class="subpart-stack level-roman">
@@ -272,7 +327,7 @@ function renderRomanSubparts(text) {
           (item, idx) => `
         <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
           <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
-          <div class="subpart-content">${formatInlineMiniOptions(item.content)}</div>
+          <div class="subpart-content">${renderSubpartContentWithOr(item.content)}</div>
         </div>
       `
         )
@@ -281,8 +336,8 @@ function renderRomanSubparts(text) {
   `;
 }
 
-function renderSubpartsBlock(rawText) {
-  let text = rawText.trim();
+function renderSubpartsBlock(rawText, isCaseStudy = false) {
+  let text = normalizeJoinedSubLabels(rawText).trim();
   let caseHeaderHtml = "";
 
   // Extract Case Study header if present
@@ -295,9 +350,57 @@ function renderSubpartsBlock(rawText) {
       </div>
     `;
     text = csMatch[2].trim();
+    isCaseStudy = true;
   }
 
-  // First try splitting by (a), (b), (c), (d)
+  // In Case Studies with (i), (ii), (iii), (iv), prefer roman splitting FIRST so (iv)(a)/(b) doesn't trigger false top-level (a)/(b) split!
+  if (isCaseStudy) {
+    const romanFirst = splitBySequentialLabels(text, ["i", "ii", "iii", "iv", "v"]);
+    if (romanFirst) {
+      return `
+        ${caseHeaderHtml}
+        ${romanFirst.intro ? `<div class="q-text q-intro-text">${formatRichText(romanFirst.intro)}</div>` : ""}
+        <div class="subpart-stack level-roman">
+          ${romanFirst.items
+            .map(
+              (item, idx) => `
+            <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
+              <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
+              <div class="subpart-content">${renderSubpartContentWithOr(item.content)}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+  }
+
+  // Strip a single redundant leading **(a)** or **(b)** inside an OR choice card when followed by (i)/(ii)
+  const strippedLeading = text.replace(/^\*{0,2}\([a-b]\)\*{0,2}\s+(?=\*{0,2}\(i\))/i, "");
+  if (strippedLeading !== text) {
+    const romanSplit = splitBySequentialLabels(strippedLeading, ["i", "ii", "iii", "iv", "v"]);
+    if (romanSplit) {
+      return `
+        ${caseHeaderHtml}
+        ${romanSplit.intro ? `<div class="q-text q-intro-text">${formatRichText(romanSplit.intro)}</div>` : ""}
+        <div class="subpart-stack level-roman">
+          ${romanSplit.items
+            .map(
+              (item, idx) => `
+            <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
+              <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
+              <div class="subpart-content">${renderSubpartContentWithOr(item.content)}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+  }
+
+  // Try splitting by (a), (b), (c), (d)
   const alphaSplit = splitBySequentialLabels(text, ["a", "b", "c", "d"]);
   if (alphaSplit) {
     return `
@@ -330,7 +433,7 @@ function renderSubpartsBlock(rawText) {
             (item, idx) => `
           <div class="subpart-card subpart-roman" style="--sp-i:${idx}">
             <span class="subpart-badge roman">${escapeHtml(item.label)}</span>
-            <div class="subpart-content">${formatInlineMiniOptions(item.content)}</div>
+            <div class="subpart-content">${renderSubpartContentWithOr(item.content)}</div>
           </div>
         `
           )
@@ -343,7 +446,7 @@ function renderSubpartsBlock(rawText) {
 }
 
 function renderStructuredQuestion(q) {
-  let text = (q.question_text || "").trim();
+  let text = normalizeJoinedSubLabels(q.question_text || "").trim();
 
   // Extract trailing cross-chapter OR note e.g. *(Internal OR is in Ch 3.)*
   let crossNoteHtml = "";
@@ -358,15 +461,26 @@ function renderStructuredQuestion(q) {
     text = text.slice(0, crossMatch.index).trim();
   }
 
-  // Check for full internal OR splitting two choices (e.g. **OR (b)**, **OR (a)**, **OR (c)**, **OR**, \nOR\n)
+  // Case Studies (4M): internal OR belongs to a single sub-part, NOT the whole question!
+  const isCaseStudy = Number(q.marks) === 4 || /^Case\s+Study\s*\(/i.test(text);
+  if (isCaseStudy) {
+    return `${renderSubpartsBlock(text, true)}${crossNoteHtml}`;
+  }
+
+  // 2M, 3M, 5M questions: full question-level internal OR
   const orRegex = /\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+|\nOR\n/i;
   const orMatch = text.match(orRegex);
   if (orMatch && orMatch.index > 20 && text.length - (orMatch.index + orMatch[0].length) > 15) {
-    const partA = text.slice(0, orMatch.index).trim();
+    let partA = text.slice(0, orMatch.index).trim();
     let partB = text.slice(orMatch.index + orMatch[0].length).trim();
-    const labelB = orMatch[1] ? `(${orMatch[1]}) ` : "";
-    if (labelB && !partB.startsWith(`(${orMatch[1]})`)) {
-      partB = `${labelB}${partB}`;
+
+    // Clean leading **(a)** / (a) from Choice I if it's just the outer choice label
+    partA = partA.replace(/^\*{0,2}\(a\)\*{0,2}\s+/i, "").trim();
+    // Keep (a)/(b) only if Choice II itself has (a) and (b) sub-parts; otherwise strip outer (b)
+    if (orMatch[1] && orMatch[1].toLowerCase() === "a" && !partB.startsWith("(a)") && /\(b\)/.test(partB)) {
+      partB = `(a) ${partB}`;
+    } else if (/^\*{0,2}\(b\)\*{0,2}\s+/i.test(partB) && !/\(c\)/.test(partB)) {
+      partB = partB.replace(/^\*{0,2}\(b\)\*{0,2}\s+/i, "").trim();
     }
 
     return `
@@ -384,7 +498,7 @@ function renderStructuredQuestion(q) {
           <div class="or-choice-head">
             <span class="or-choice-tag tag-a">CHOICE I</span>
           </div>
-          <div class="or-choice-body">${renderSubpartsBlock(partA)}</div>
+          <div class="or-choice-body">${renderSubpartsBlock(partA, false)}</div>
         </div>
 
         <div class="or-nexus" aria-hidden="true">
@@ -395,14 +509,14 @@ function renderStructuredQuestion(q) {
           <div class="or-choice-head">
             <span class="or-choice-tag tag-b">CHOICE II</span>
           </div>
-          <div class="or-choice-body">${renderSubpartsBlock(partB)}</div>
+          <div class="or-choice-body">${renderSubpartsBlock(partB, false)}</div>
         </div>
       </div>
       ${crossNoteHtml}
     `;
   }
 
-  return `${renderSubpartsBlock(text)}${crossNoteHtml}`;
+  return `${renderSubpartsBlock(text, false)}${crossNoteHtml}`;
 }
 
 function getQuestionTypeMeta(q, mcq) {
@@ -1076,7 +1190,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=4.0`
+        ? `./${q.diagram_path}?v=4.1`
         : null;
 
       const diagramHtml = imgUrl

@@ -1342,6 +1342,59 @@ tr:last-child td { border-bottom: none; }
   animation: msReveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+
+/* Inline OR Choice inside a single Sub-Part (e.g. Case Study (iii) or (iv)) */
+.subpart-or-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.subpart-or-branch {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.subpart-or-branch.branch-1 { border-left: 3px solid var(--accent); }
+.subpart-or-branch.branch-2 { border-left: 3px solid var(--purple); }
+.subpart-or-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.subpart-or-tag.tag-1 { background: var(--accent-soft); color: var(--accent); }
+.subpart-or-tag.tag-2 { background: var(--purple-soft); color: var(--purple); }
+
+.subpart-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 1px 0;
+}
+.subpart-or-divider::before,
+.subpart-or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.45), transparent);
+}
+.subpart-or-divider span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
 @media (max-width: 768px) {
   .mcq-grid, .mini-opt-grid { grid-template-columns: 1fr; gap: 8px; }
   .mcq-opt { padding: 11px 12px; font-size: 0.96rem; min-height: 48px; }

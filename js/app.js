@@ -15,6 +15,12 @@ import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js";
 
 const PAGE_SIZE = 20;
 
+// Verified 4-year (8 papers, 560 marks) primary chapter weightage from 2023–2026 CBSE PYQs
+const CHAPTER_MARKS_8PAPERS = {
+  1: 33, 2: 47, 3: 53, 4: 61, 5: 7, 6: 30, 7: 37,
+  8: 27, 9: 83, 10: 34, 11: 46, 12: 28, 13: 22, 14: 52
+};
+
 const state = {
   user: null,
   questions: [],
@@ -22,6 +28,7 @@ const state = {
   records: {},
   page: 1,
   authMode: "login",
+  activeView: "dashboard",
   timerSeconds: 0,
   timerInterval: null,
   questionsLoaded: false
@@ -48,6 +55,7 @@ const els = {
   authError: document.getElementById("authError"),
 
   portalApp: document.getElementById("portalApp"),
+  brandHomeBtn: document.getElementById("brandHomeBtn"),
   modeBanner: document.getElementById("modeBanner"),
   authArea: document.getElementById("authArea"),
   adminLink: document.getElementById("adminLink"),
@@ -56,22 +64,34 @@ const els = {
   timerDisplay: document.getElementById("timerDisplay"),
   timerToggleBtn: document.getElementById("timerToggleBtn"),
   timerResetBtn: document.getElementById("timerResetBtn"),
+
+  viewDashboard: document.getElementById("viewDashboard"),
+  viewQuestions: document.getElementById("viewQuestions"),
+  dashGreeting: document.getElementById("dashGreeting"),
+  dashSubtitle: document.getElementById("dashSubtitle"),
+  dashContinueBtn: document.getElementById("dashContinueBtn"),
+  dashMcqDrillBtn: document.getElementById("dashMcqDrillBtn"),
+  dashReviseBtn: document.getElementById("dashReviseBtn"),
+  masteryRingFg: document.getElementById("masteryRingFg"),
+  ringPct: document.getElementById("ringPct"),
+  dashSolvedVal: document.getElementById("dashSolvedVal"),
+  dashMcqVal: document.getElementById("dashMcqVal"),
+  dashMcqSub: document.getElementById("dashMcqSub"),
+  dashReviseVal: document.getElementById("dashReviseVal"),
+  dashBookmarkVal: document.getElementById("dashBookmarkVal"),
+  dashNotesSub: document.getElementById("dashNotesSub"),
+  dashChapterGrid: document.getElementById("dashChapterGrid"),
+  dashYearGrid: document.getElementById("dashYearGrid"),
+
   chapterSidebarList: document.getElementById("chapterSidebarList"),
   sidebarSolvedBadge: document.getElementById("sidebarSolvedBadge"),
-  statTotal: document.getElementById("statTotal"),
-  statSolved: document.getElementById("statSolved"),
-  statMcqAcc: document.getElementById("statMcqAcc"),
-  statMcqSub: document.getElementById("statMcqSub"),
-  statRevise: document.getElementById("statRevise"),
-  statBookmarks: document.getElementById("statBookmarks"),
-  progressBar: document.getElementById("progressBar"),
-  progressPct: document.getElementById("progressPct"),
   filterChapter: document.getElementById("filterChapter"),
   filterTopic: document.getElementById("filterTopic"),
   filterYear: document.getElementById("filterYear"),
   filterMarks: document.getElementById("filterMarks"),
   filterStatus: document.getElementById("filterStatus"),
   searchInput: document.getElementById("searchInput"),
+  backToDashBtn: document.getElementById("backToDashBtn"),
   resetFiltersBtn: document.getElementById("resetFiltersBtn"),
   toggleAllMsBtn: document.getElementById("toggleAllMsBtn"),
   resultsCount: document.getElementById("resultsCount"),
@@ -89,7 +109,7 @@ function showToast(msg) {
   els.toast.textContent = msg;
   els.toast.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2700);
+  showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2600);
 }
 
 function escapeHtml(str) {
@@ -111,6 +131,8 @@ function formatRichText(raw) {
     .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
   safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   safe = safe.replace(/\*(.+?)\*/g, "<em>$1</em>");
+  // Style standalone OR separators cleanly
+  safe = safe.replace(/\s+\*\*OR\*\*\s+|\nOR\n/g, '<div class="or-divider">OR</div>');
   return safe;
 }
 
@@ -137,7 +159,7 @@ function parseMcq(q) {
 }
 
 /* ==========================================================================
-   ANIMATED PHYSICS PARTICLE / FIELD CANVAS (runs only on Auth Gate)
+   ANIMATED PHYSICS PARTICLE / FIELD CANVAS (Auth Gate only)
    ========================================================================== */
 function startPhysicsCanvas() {
   const canvas = els.physicsBgCanvas;
@@ -171,7 +193,6 @@ function startPhysicsCanvas() {
 
   function frame() {
     ctx.clearRect(0, 0, w, h);
-
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       p.x += p.vx;
@@ -179,7 +200,6 @@ function startPhysicsCanvas() {
       if (p.x < 0 || p.x > w) p.vx *= -1;
       if (p.y < 0 || p.y > h) p.vy *= -1;
 
-      // Gentle cursor field interaction
       const dxm = p.x - mouse.x;
       const dym = p.y - mouse.y;
       const distM = Math.hypot(dxm, dym);
@@ -188,13 +208,11 @@ function startPhysicsCanvas() {
         p.y += (dym / distM) * 0.8;
       }
 
-      // Draw field lines between nearby particles
       for (let j = i + 1; j < particles.length; j++) {
         const q = particles[j];
         const dist = Math.hypot(p.x - q.x, p.y - q.y);
         if (dist < 145) {
-          const alpha = (1 - dist / 145) * 0.28;
-          ctx.strokeStyle = `rgba(94, 234, 212, ${alpha})`;
+          ctx.strokeStyle = `rgba(94, 234, 212, ${(1 - dist / 145) * 0.28})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -208,7 +226,6 @@ function startPhysicsCanvas() {
       ctx.fillStyle = p.charge > 0 ? "rgba(96, 165, 250, 0.85)" : "rgba(45, 212, 191, 0.85)";
       ctx.fill();
     }
-
     animFrameId = requestAnimationFrame(frame);
   }
   frame();
@@ -229,7 +246,157 @@ function stopPhysicsCanvas() {
 }
 
 /* ==========================================================================
-   AUTH GATE SWITCHING & HANDLERS
+   VIEW NAVIGATION (DASHBOARD <-> QUESTION BANK)
+   ========================================================================== */
+function switchView(viewName) {
+  state.activeView = viewName;
+  const isDash = viewName === "dashboard";
+  els.viewDashboard.classList.toggle("hidden", !isDash);
+  els.viewQuestions.classList.toggle("hidden", isDash);
+
+  document.querySelectorAll("[data-view]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.view === viewName);
+  });
+
+  if (isDash) {
+    renderDashboard();
+  } else {
+    renderChapterSidebar();
+    renderQuestions();
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openFilteredQuestions({ chapter = "", year = "", status = "" } = {}) {
+  els.filterChapter.value = chapter;
+  populateTopicFilter();
+  els.filterTopic.value = "";
+  els.filterYear.value = year;
+  els.filterMarks.value = "";
+  els.filterStatus.value = status;
+  els.searchInput.value = "";
+  applyFilters(true);
+  switchView("questions");
+}
+
+/* ==========================================================================
+   ORGANIZED STUDENT DASHBOARD RENDERING
+   ========================================================================== */
+function computeSummaryCounts() {
+  const vals = Object.values(state.records);
+  return {
+    solvedCount: vals.filter((r) => r.status === "solved").length,
+    reviseCount: vals.filter((r) => r.status === "revise").length,
+    bookmarkCount: vals.filter((r) => r.bookmarked).length,
+    notesCount: vals.filter((r) => r.note && r.note.trim().length > 0).length,
+    mcqAttempted: vals.filter((r) => typeof r.mcqChoice === "string").length,
+    mcqCorrect: vals.filter((r) => r.mcqCorrect === true).length
+  };
+}
+
+function renderDashboard() {
+  const total = state.questions.length;
+  const { solvedCount, reviseCount, bookmarkCount, notesCount, mcqAttempted, mcqCorrect } = computeSummaryCounts();
+  const pct = total ? Math.round((solvedCount / total) * 100) : 0;
+
+  const firstName = (state.user?.displayName || state.user?.email?.split("@")[0] || "Student").split(" ")[0];
+  els.dashGreeting.textContent = `Welcome back, ${firstName}!`;
+  els.dashSubtitle.textContent =
+    solvedCount === 0
+      ? "Choose any NCERT chapter below or start with the 102 interactive MCQs to build momentum for your Class XII Physics board exam."
+      : `You've mastered ${solvedCount} of ${total} CBSE Physics PYQs (${pct}%). Keep going—focus on high-weightage chapters like Ray Optics, Magnetism, and Semiconductors.`;
+
+  // Animate circular SVG mastery ring (circumference = 2 * pi * 50 = 314.16)
+  const circumference = 314.16;
+  const offset = circumference - (pct / 100) * circumference;
+  els.masteryRingFg.style.strokeDashoffset = String(offset);
+  els.ringPct.textContent = `${pct}%`;
+
+  els.dashSolvedVal.textContent = `${solvedCount} / ${total}`;
+  els.dashReviseVal.textContent = String(reviseCount);
+  els.dashBookmarkVal.textContent = String(bookmarkCount);
+  els.dashNotesSub.textContent = `${notesCount} personal notes written`;
+
+  if (mcqAttempted > 0) {
+    els.dashMcqVal.textContent = `${Math.round((mcqCorrect / mcqAttempted) * 100)}%`;
+    els.dashMcqSub.textContent = `${mcqCorrect} correct out of ${mcqAttempted} attempted`;
+  } else {
+    els.dashMcqVal.textContent = "—";
+    els.dashMcqSub.textContent = "102 interactive MCQs ready";
+  }
+
+  // Build 14 NCERT Chapter Cards
+  const chMap = new Map();
+  for (const q of state.questions) {
+    if (!chMap.has(q.chapter_no)) {
+      chMap.set(q.chapter_no, {
+        no: q.chapter_no,
+        name: q.chapter_name,
+        topics: new Set(),
+        total: 0,
+        solved: 0
+      });
+    }
+    const c = chMap.get(q.chapter_no);
+    c.total++;
+    if (q.topic) c.topics.add(q.topic);
+    if (state.records[q.id]?.status === "solved") c.solved++;
+  }
+
+  const chapters = [...chMap.values()].sort((a, b) => a.no - b.no);
+  els.dashChapterGrid.innerHTML = chapters
+    .map((c) => {
+      const chPct = c.total ? Math.round((c.solved / c.total) * 100) : 0;
+      const weight = CHAPTER_MARKS_8PAPERS[c.no] || 0;
+      const isHigh = weight >= 50;
+      return `
+        <button type="button" class="ch-card" data-open-ch="${c.no}">
+          <div>
+            <div class="ch-card-top">
+              <span class="ch-num-tag">CH ${String(c.no).padStart(2, "0")}</span>
+              <span class="ch-weight-tag ${isHigh ? "high" : ""}">${weight} Marks (4-Yr)${isHigh ? " · High" : ""}</span>
+            </div>
+            <div class="ch-card-title" style="margin-top:10px;">${escapeHtml(c.name)}</div>
+            <div class="ch-card-meta">${c.topics.size} topics · ${c.total} PYQs</div>
+          </div>
+          <div>
+            <div class="ch-card-progress-row">
+              <span>${c.solved} / ${c.total} solved</span>
+              <span>${chPct}%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${chPct}%"></div></div>
+          </div>
+        </button>
+      `;
+    })
+    .join("");
+
+  // Build Year / Paper quick-launch cards
+  const paperMap = new Map();
+  for (const q of state.questions) {
+    const key = `${q.year}|${q.exam_type}`;
+    if (!paperMap.has(key)) {
+      paperMap.set(key, { year: q.year, exam_type: q.exam_type, set_code: q.set_code, count: 0 });
+    }
+    paperMap.get(key).count++;
+  }
+  const papers = [...paperMap.values()].sort((a, b) =>
+    b.year !== a.year ? b.year - a.year : a.exam_type.localeCompare(b.exam_type)
+  );
+  els.dashYearGrid.innerHTML = papers
+    .map(
+      (p) => `
+      <button type="button" class="paper-chip-card" data-open-year="${p.year}" data-open-search="${escapeHtml(p.exam_type)}">
+        <strong>${p.year} ${escapeHtml(p.exam_type)}</strong>
+        <span>Set ${escapeHtml(p.set_code)} · ${p.count} entries</span>
+      </button>
+    `
+    )
+    .join("");
+}
+
+/* ==========================================================================
+   AUTH GATE HANDLERS
    ========================================================================== */
 function setAuthTab(mode) {
   state.authMode = mode;
@@ -332,7 +499,7 @@ function setupAuthHandlers() {
 }
 
 /* ==========================================================================
-   PORTAL LOGIC
+   QUESTION BANK RENDERING & INTERACTIONS
    ========================================================================== */
 function initTheme() {
   const saved = localStorage.getItem("cbse_phy_theme") || "light";
@@ -480,38 +647,6 @@ function populateYearFilter() {
     years.map((y) => `<option value="${y}">${y}</option>`).join("");
 }
 
-function computeSummaryCounts() {
-  const vals = Object.values(state.records);
-  return {
-    solvedCount: vals.filter((r) => r.status === "solved").length,
-    reviseCount: vals.filter((r) => r.status === "revise").length,
-    bookmarkCount: vals.filter((r) => r.bookmarked).length,
-    mcqAttempted: vals.filter((r) => typeof r.mcqChoice === "string").length,
-    mcqCorrect: vals.filter((r) => r.mcqCorrect === true).length
-  };
-}
-
-function updateStats() {
-  const total = state.questions.length;
-  const { solvedCount, reviseCount, bookmarkCount, mcqAttempted, mcqCorrect } = computeSummaryCounts();
-  const pct = total ? Math.round((solvedCount / total) * 100) : 0;
-
-  els.statTotal.textContent = total;
-  els.statSolved.textContent = solvedCount;
-  els.statRevise.textContent = reviseCount;
-  els.statBookmarks.textContent = bookmarkCount;
-  els.progressBar.style.width = `${pct}%`;
-  els.progressPct.textContent = `${pct}% complete`;
-
-  if (mcqAttempted > 0) {
-    els.statMcqAcc.textContent = `${Math.round((mcqCorrect / mcqAttempted) * 100)}%`;
-    els.statMcqSub.textContent = `${mcqCorrect} / ${mcqAttempted} MCQs correct`;
-  } else {
-    els.statMcqAcc.textContent = "—";
-    els.statMcqSub.textContent = "Click any (A)–(D) option to test";
-  }
-}
-
 function applyFilters(resetPage = true) {
   const ch = els.filterChapter.value;
   const topic = els.filterTopic.value;
@@ -548,6 +683,13 @@ function applyFilters(resetPage = true) {
   renderQuestions();
 }
 
+function getMarksBadgeClass(marks) {
+  if (marks === 5) return "badge-teal";
+  if (marks === 4) return "badge-amber";
+  if (marks === 3) return "badge-purple";
+  return "badge-blue";
+}
+
 function renderQuestions() {
   const total = state.filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -573,6 +715,7 @@ function renderQuestions() {
       const rec = state.records[q.id] || {};
       const statusClass =
         rec.status === "solved" ? "status-solved" : rec.status === "revise" ? "status-revise" : "";
+      const marksClass = `marks-${q.marks || 1}`;
 
       const mcq = parseMcq(q);
       let bodyHtml = "";
@@ -581,8 +724,8 @@ function renderQuestions() {
         const chosen = rec.mcqChoice || null;
         const feedbackHtml = chosen
           ? chosen === mcq.correctLetter
-            ? `<div class="mcq-feedback correct">Correct! Official CBSE Answer: (${mcq.correctLetter})</div>`
-            : `<div class="mcq-feedback wrong">You selected (${chosen}). Official CBSE Answer: (${mcq.correctLetter || "See Marking Scheme"})</div>`
+            ? `<div class="mcq-feedback correct">&#10003; Correct! Official CBSE Answer: (${mcq.correctLetter})</div>`
+            : `<div class="mcq-feedback wrong">&#10007; You selected (${chosen}). Official CBSE Answer: (${mcq.correctLetter || "See Marking Scheme"})</div>`
           : "";
 
         const optsHtml = mcq.options
@@ -619,6 +762,7 @@ function renderQuestions() {
       const diagramHtml = imgUrl
         ? `
           <figure class="q-diagram">
+            <span class="zoom-hint">Click to zoom · 300 DPI</span>
             <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(q.diagram_caption || "Physics diagram")}" loading="lazy" data-zoom="${escapeHtml(imgUrl)}" />
             ${q.diagram_caption ? `<figcaption>${formatRichText(q.diagram_caption)}</figcaption>` : ""}
           </figure>
@@ -626,59 +770,73 @@ function renderQuestions() {
         : "";
 
       const driveResourceHtml = q.drive_resource_url
-        ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(getDrivePreviewUrl(q.drive_resource_url))}" target="_blank" rel="noopener">Open Drive PDF / Notes</a>`
+        ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(getDrivePreviewUrl(q.drive_resource_url))}" target="_blank" rel="noopener">Drive PDF / Notes</a>`
         : "";
 
       const noteVal = rec.note || "";
       const msHiddenClass = allMsVisible ? "" : "hidden";
 
       return `
-        <article class="q-card ${statusClass}" data-qid="${escapeHtml(q.id)}">
-          <div class="q-header">
-            <div class="q-badges">
-              <span class="badge badge-navy">${escapeHtml(q.year)} ${escapeHtml(q.exam_type)}</span>
-              <span class="badge badge-blue">Set ${escapeHtml(q.set_code)} · Q${escapeHtml(q.q_no)}${escapeHtml(q.q_sub || "")}</span>
-              <span class="badge badge-teal">${escapeHtml(q.marks_label || q.marks + "M")}</span>
-              <span class="badge badge-gray">Ch ${escapeHtml(q.chapter_no)}</span>
-              ${q.is_cross_chapter_or ? `<span class="badge badge-amber">Cross-Chapter OR</span>` : ""}
+        <article class="q-card ${marksClass} ${statusClass}" data-qid="${escapeHtml(q.id)}">
+          <div class="q-card-accent"></div>
+
+          <div class="q-card-body">
+            <div class="q-header">
+              <div class="q-badges">
+                <span class="badge badge-navy">${escapeHtml(q.year)} ${escapeHtml(q.exam_type)}</span>
+                <span class="badge badge-gray">Set ${escapeHtml(q.set_code)} · Q${escapeHtml(q.q_no)}${escapeHtml(q.q_sub || "")}</span>
+                <span class="badge ${getMarksBadgeClass(q.marks)}">${escapeHtml(q.marks_label || q.marks + "M")}</span>
+                ${q.is_cross_chapter_or ? `<span class="badge badge-amber">Cross-Chapter OR</span>` : ""}
+              </div>
+
+              <div class="q-header-tools">
+                <span class="badge badge-gray">${escapeHtml(q.ms_source_type || "Official CBSE MS")}</span>
+                <button type="button" class="icon-pill-btn" data-action="copy-q" data-qid="${escapeHtml(q.id)}" title="Copy question text">Copy</button>
+                <button type="button" class="icon-pill-btn ${rec.bookmarked ? "active" : ""}" data-action="toggle-bookmark" data-qid="${escapeHtml(q.id)}">
+                  ${rec.bookmarked ? "&#9733; Saved" : "&#9734; Save"}
+                </button>
+              </div>
             </div>
-            <span class="badge badge-gray">${escapeHtml(q.ms_source_type || "Official CBSE MS")}</span>
+
+            <div class="q-breadcrumb">
+              <span>Ch ${escapeHtml(q.chapter_no)}: ${escapeHtml(q.chapter_name)}</span>
+              <span>&rsaquo;</span>
+              <strong>${escapeHtml(q.topic)}</strong>
+            </div>
+
+            ${bodyHtml}
+            ${diagramHtml}
+
+            <div class="ms-box ${msHiddenClass}" id="ms-${escapeHtml(q.id)}">
+              <div class="ms-title">
+                <span>CBSE Marking Scheme &amp; Step-Wise Solution</span>
+                <span>${escapeHtml(q.marks_label || q.marks + "M")}</span>
+              </div>
+              <div class="ms-content">${formatRichText(q.marking_scheme)}</div>
+            </div>
           </div>
 
-          <div class="q-topic-line">${escapeHtml(q.chapter_name)} &rarr; <strong>${escapeHtml(q.topic)}</strong></div>
-          ${bodyHtml}
-          ${diagramHtml}
-
-          <div class="ms-box ${msHiddenClass}" id="ms-${escapeHtml(q.id)}">
-            <div class="ms-title">
-              <span>CBSE Marking Scheme / Solution</span>
-              <span>${escapeHtml(q.marks_label || q.marks + "M")}</span>
-            </div>
-            <div class="ms-content">${formatRichText(q.marking_scheme)}</div>
-          </div>
-
-          <div class="q-actions">
+          <div class="q-card-footer">
             <div class="q-action-group">
-              <button class="btn btn-secondary btn-sm" data-action="toggle-ms" data-qid="${escapeHtml(q.id)}">
-                ${allMsVisible ? "Hide Solution" : "Show Marking Scheme"}
+              <button class="btn btn-primary btn-sm" data-action="toggle-ms" data-qid="${escapeHtml(q.id)}">
+                ${allMsVisible ? "Hide Solution" : "View Marking Scheme"}
               </button>
               <button class="btn btn-secondary btn-sm" data-action="toggle-note" data-qid="${escapeHtml(q.id)}">
-                ${noteVal ? "Edit Note" : "Add Note"}
+                ${noteVal ? "Edit Note" : "Add Study Note"}
               </button>
               ${driveResourceHtml}
             </div>
 
-            <div class="q-action-group">
-              <button class="status-btn ${rec.status === "solved" ? "active-solved" : ""}" data-action="set-status" data-status="solved" data-qid="${escapeHtml(q.id)}">Solved</button>
-              <button class="status-btn ${rec.status === "revise" ? "active-revise" : ""}" data-action="set-status" data-status="revise" data-qid="${escapeHtml(q.id)}">Revise Later</button>
-              <button class="status-btn ${rec.bookmarked ? "active-bookmark" : ""}" data-action="toggle-bookmark" data-qid="${escapeHtml(q.id)}">${rec.bookmarked ? "Bookmarked" : "Bookmark"}</button>
+            <div class="segmented-status" role="group" aria-label="Question mastery status">
+              <button type="button" class="seg-btn ${rec.status === "solved" ? "active-solved" : ""}" data-action="set-status" data-status="solved" data-qid="${escapeHtml(q.id)}">&#10003; Solved</button>
+              <button type="button" class="seg-btn ${rec.status === "revise" ? "active-revise" : ""}" data-action="set-status" data-status="revise" data-qid="${escapeHtml(q.id)}">&#8635; Revise</button>
             </div>
           </div>
 
           <div class="note-box ${noteVal ? "" : "hidden"}" id="note-box-${escapeHtml(q.id)}">
             <textarea id="note-input-${escapeHtml(q.id)}" placeholder="Write your formula reminder, mistake log, or revision note...">${escapeHtml(noteVal)}</textarea>
             <div class="note-box-footer">
-              <span>Saved to your personal student record</span>
+              <span>Synced to your personal student record</span>
               <button class="btn btn-primary btn-sm" data-action="save-note" data-qid="${escapeHtml(q.id)}">Save Note</button>
             </div>
           </div>
@@ -730,13 +888,22 @@ async function handleCardClick(e) {
     const box = document.getElementById(`ms-${qid}`);
     if (box) {
       const hidden = box.classList.toggle("hidden");
-      btn.textContent = hidden ? "Show Marking Scheme" : "Hide Solution";
+      btn.textContent = hidden ? "View Marking Scheme" : "Hide Solution";
     }
     return;
   }
   if (action === "toggle-note") {
     const box = document.getElementById(`note-box-${qid}`);
     if (box) box.classList.toggle("hidden");
+    return;
+  }
+  if (action === "copy-q") {
+    const q = state.questions.find((item) => item.id === qid);
+    if (q) {
+      const plain = `[${q.year} ${q.exam_type} Q${q.q_no} · ${q.marks_label}] ${(q.question_text || "").replace(/<\/?(sup|sub)>/gi, "")}`;
+      navigator.clipboard?.writeText(plain);
+      showToast("Question copied to clipboard!");
+    }
     return;
   }
 
@@ -748,7 +915,6 @@ async function handleCardClick(e) {
     const isCorrect = correct ? choice === correct : false;
     const nextStatus = isCorrect ? "solved" : current.status || "revise";
     state.records[qid] = { ...current, mcqChoice: choice, mcqCorrect: isCorrect, status: nextStatus };
-    updateStats();
     renderChapterSidebar();
     renderQuestions();
     await saveUserRecord(
@@ -762,7 +928,6 @@ async function handleCardClick(e) {
     const targetStatus = btn.getAttribute("data-status");
     const nextStatus = current.status === targetStatus ? "" : targetStatus;
     state.records[qid] = { ...current, status: nextStatus };
-    updateStats();
     renderChapterSidebar();
     renderQuestions();
     await saveUserRecord(state.user.uid, qid, { status: nextStatus }, computeSummaryCounts());
@@ -770,16 +935,15 @@ async function handleCardClick(e) {
   } else if (action === "toggle-bookmark") {
     const nextBm = !current.bookmarked;
     state.records[qid] = { ...current, bookmarked: nextBm };
-    updateStats();
     renderQuestions();
     await saveUserRecord(state.user.uid, qid, { bookmarked: nextBm }, computeSummaryCounts());
-    showToast(nextBm ? "Question bookmarked" : "Bookmark removed");
+    showToast(nextBm ? "Question saved to bookmarks" : "Bookmark removed");
   } else if (action === "save-note") {
     const input = document.getElementById(`note-input-${qid}`);
     const noteText = input ? input.value.trim() : "";
     state.records[qid] = { ...current, note: noteText };
     await saveUserRecord(state.user.uid, qid, { note: noteText }, computeSummaryCounts());
-    showToast("Personal note saved!");
+    showToast("Personal study note saved!");
   }
 }
 
@@ -800,15 +964,11 @@ async function onUserAuthenticated(user) {
   try {
     await ensureQuestionsLoaded();
     state.records = await fetchUserRecords(user.uid);
-    updateStats();
     applyFilters(true);
+    // Land directly on the organized Student Dashboard after signing in!
+    switchView("dashboard");
   } catch (err) {
-    els.questionList.innerHTML = `
-      <div class="empty-state">
-        <h3>Failed to load questions</h3>
-        <p>${escapeHtml(err.message)}</p>
-      </div>
-    `;
+    showToast("Failed to load questions: " + err.message);
   }
 }
 
@@ -819,9 +979,48 @@ async function init() {
   setupAuthHandlers();
   startPhysicsCanvas();
 
+  // Topbar view switcher
+  document.querySelectorAll("[data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+  els.brandHomeBtn.addEventListener("click", () => switchView("dashboard"));
+  els.backToDashBtn.addEventListener("click", () => switchView("dashboard"));
+
+  // Dashboard quick-launch actions
+  els.dashContinueBtn.addEventListener("click", () => openFilteredQuestions({ status: "unattempted" }));
+  els.dashMcqDrillBtn.addEventListener("click", () => openFilteredQuestions({ status: "mcq_only" }));
+  els.dashReviseBtn.addEventListener("click", () => openFilteredQuestions({ status: "revise" }));
+
+  document.querySelectorAll("[data-quick-filter]").forEach((card) => {
+    card.addEventListener("click", () => openFilteredQuestions({ status: card.dataset.quickFilter }));
+  });
+
+  els.dashChapterGrid.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-open-ch]");
+    if (!card) return;
+    openFilteredQuestions({ chapter: card.getAttribute("data-open-ch") });
+  });
+
+  els.dashYearGrid.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-open-year]");
+    if (!card) return;
+    els.filterChapter.value = "";
+    populateTopicFilter();
+    els.filterYear.value = card.getAttribute("data-open-year");
+    els.filterMarks.value = "";
+    els.filterStatus.value = "";
+    els.searchInput.value = card.getAttribute("data-open-search") || "";
+    applyFilters(true);
+    switchView("questions");
+  });
+
+  // Question Bank listeners
   els.questionList.addEventListener("click", handleCardClick);
   els.lightbox.addEventListener("click", () => els.lightbox.classList.add("hidden"));
-  els.printSheetBtn.addEventListener("click", () => window.print());
+  els.printSheetBtn.addEventListener("click", () => {
+    if (state.activeView === "dashboard") switchView("questions");
+    setTimeout(() => window.print(), 150);
+  });
 
   els.chapterSidebarList.addEventListener("click", (e) => {
     const item = e.target.closest("[data-select-ch]");

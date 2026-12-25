@@ -1,12 +1,10 @@
 /**
- * Unified Data & Auth Service (Firebase + Automatic Local Preview Fallback)
- * -------------------------------------------------------------------------
- * - When js/firebase-config.js has real Firebase keys:
- *     Uses Firebase Auth (Google Sign-In) + Cloud Firestore for live questions
- *     and per-student attempt records.
- * - Before Firebase keys are added:
- *     Automatically loads the bundled JSON + saves edits & student records in
- *     browser localStorage so everything is testable immediately.
+ * Unified Data & Auth Service v2.0 (Firebase Auth + Firestore + Local Preview Fallback)
+ * Supports:
+ *  - Google Sign-In
+ *  - Email & Password Sign-Up / Login + Password Reset
+ *  - Cloud Firestore live question bank (questions/{id})
+ *  - Student attempt records, MCQ accuracy & personal notes (users/{uid}/attempts/{id})
  */
 
 import {
@@ -15,9 +13,9 @@ import {
   isFirebaseConfigured
 } from "./firebase-config.js";
 
-const LOCAL_QUESTIONS_KEY = "cbse_phy_local_questions_v1";
-const LOCAL_RECORDS_KEY = "cbse_phy_local_records_v1";
-const LOCAL_USER_KEY = "cbse_phy_local_user_v1";
+const LOCAL_QUESTIONS_KEY = "cbse_phy_local_questions_v2";
+const LOCAL_RECORDS_KEY = "cbse_phy_local_records_v2";
+const LOCAL_USER_KEY = "cbse_phy_local_user_v2";
 
 let app = null;
 let auth = null;
@@ -45,10 +43,6 @@ async function ensureFirebase() {
   return true;
 }
 
-/**
- * Loads the bundled static JSON and flattens chapter -> topic -> questions
- * into an array of question objects.
- */
 export async function loadStaticJsonQuestions() {
   const res = await fetch("./data/cbse_physics_2023_2026_website_data.json");
   if (!res.ok) throw new Error("Could not load bundled question bank JSON.");
@@ -73,21 +67,20 @@ export async function loadStaticJsonQuestions() {
 }
 
 /**
- * Auth helpers
+ * Auth Subscriptions & Sign-In / Sign-Up Methods
  */
 export async function subscribeAuth(callback) {
   if (USE_FIREBASE) {
     await ensureFirebase();
     return fbAuthMod.onAuthStateChanged(auth, async (user) => {
       if (user) {
-        // Ensure student profile exists in users/{uid}
         try {
           const userRef = fbFsMod.doc(db, "users", user.uid);
           await fbFsMod.setDoc(
             userRef,
             {
               uid: user.uid,
-              displayName: user.displayName || "Student",
+              displayName: user.displayName || user.email?.split("@")[0] || "Student",
               email: user.email || "",
               photoURL: user.photoURL || "",
               lastActiveAt: fbFsMod.serverTimestamp()
@@ -95,15 +88,14 @@ export async function subscribeAuth(callback) {
             { merge: true }
           );
         } catch (err) {
-          console.warn("Could not update user profile doc:", err.message);
+          console.warn("Profile sync skipped:", err.message);
         }
       }
       callback(user);
     });
   } else {
     const saved = localStorage.getItem(LOCAL_USER_KEY);
-    const user = saved ? JSON.parse(saved) : null;
-    callback(user);
+    callback(saved ? JSON.parse(saved) : null);
     return () => {};
   }
 }
@@ -119,10 +111,69 @@ export async function signInWithGoogle() {
       uid: "local-demo-student",
       displayName: "Demo Student / Teacher",
       email: ADMIN_EMAILS[0] || "demo@example.com",
+      batch: "Class XII — Batch A",
       photoURL: ""
     };
     localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(demoUser));
     return demoUser;
+  }
+}
+
+export async function signUpWithEmail({ name, batch = "", email, password }) {
+  if (USE_FIREBASE) {
+    await ensureFirebase();
+    const cred = await fbAuthMod.createUserWithEmailAndPassword(auth, email, password);
+    if (name) {
+      await fbAuthMod.updateProfile(cred.user, { displayName: name });
+    }
+    const userRef = fbFsMod.doc(db, "users", cred.user.uid);
+    await fbFsMod.setDoc(
+      userRef,
+      {
+        uid: cred.user.uid,
+        displayName: name || email.split("@")[0],
+        email,
+        batch: batch || "",
+        createdAt: fbFsMod.serverTimestamp(),
+        lastActiveAt: fbFsMod.serverTimestamp()
+      },
+      { merge: true }
+    );
+    return cred.user;
+  } else {
+    const demoUser = {
+      uid: "local-" + email.toLowerCase().replace(/[^a-z0-9]/g, ""),
+      displayName: name || email.split("@")[0],
+      email,
+      batch,
+      photoURL: ""
+    };
+    localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(demoUser));
+    return demoUser;
+  }
+}
+
+export async function signInWithEmail(email, password) {
+  if (USE_FIREBASE) {
+    await ensureFirebase();
+    const cred = await fbAuthMod.signInWithEmailAndPassword(auth, email, password);
+    return cred.user;
+  } else {
+    const demoUser = {
+      uid: "local-" + email.toLowerCase().replace(/[^a-z0-9]/g, ""),
+      displayName: email.split("@")[0],
+      email,
+      photoURL: ""
+    };
+    localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(demoUser));
+    return demoUser;
+  }
+}
+
+export async function sendPasswordReset(email) {
+  if (USE_FIREBASE) {
+    await ensureFirebase();
+    await fbAuthMod.sendPasswordResetEmail(auth, email);
   }
 }
 
@@ -136,11 +187,9 @@ export async function signOutUser() {
 }
 
 export function isAdminUser(user) {
-  if (!USE_FIREBASE) return true; // Local preview mode allows testing admin UI
+  if (!USE_FIREBASE) return true;
   if (!user || !user.email) return false;
-  return ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(
-    user.email.toLowerCase()
-  );
+  return ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(user.email.toLowerCase());
 }
 
 /**
@@ -149,24 +198,27 @@ export function isAdminUser(user) {
 export async function fetchAllQuestions() {
   if (USE_FIREBASE) {
     await ensureFirebase();
-    const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "questions"));
-    if (!snap.empty) {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      list.sort(sortQuestions);
-      return { source: "firestore", questions: list };
+    try {
+      const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "questions"));
+      if (!snap.empty) {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        list.sort(sortQuestions);
+        return { source: "Cloud Live", questions: list };
+      }
+    } catch (err) {
+      console.warn("Firestore read fallback:", err.message);
     }
-    // Fallback to static JSON if Firestore hasn't been seeded yet
     const staticData = await loadStaticJsonQuestions();
-    return { source: "static-fallback", questions: staticData.questions };
+    return { source: "Bundled Bank", questions: staticData.questions };
   } else {
     const cached = localStorage.getItem(LOCAL_QUESTIONS_KEY);
     if (cached) {
       const parsed = JSON.parse(cached);
       parsed.sort(sortQuestions);
-      return { source: "local-storage", questions: parsed };
+      return { source: "Local Edits", questions: parsed };
     }
     const staticData = await loadStaticJsonQuestions();
-    return { source: "static-json", questions: staticData.questions };
+    return { source: "Bundled Bank", questions: staticData.questions };
   }
 }
 
@@ -183,8 +235,7 @@ export async function saveQuestion(questionObj, editorEmail = "") {
 
   if (USE_FIREBASE) {
     await ensureFirebase();
-    const ref = fbFsMod.doc(db, "questions", clean.id);
-    await fbFsMod.setDoc(ref, clean, { merge: true });
+    await fbFsMod.setDoc(fbFsMod.doc(db, "questions", clean.id), clean, { merge: true });
   } else {
     const { questions } = await fetchAllQuestions();
     const idx = questions.findIndex((q) => q.id === clean.id);
@@ -201,17 +252,15 @@ export async function deleteQuestion(questionId) {
     await fbFsMod.deleteDoc(fbFsMod.doc(db, "questions", questionId));
   } else {
     const { questions } = await fetchAllQuestions();
-    const filtered = questions.filter((q) => q.id !== questionId);
-    localStorage.setItem(LOCAL_QUESTIONS_KEY, JSON.stringify(filtered));
+    localStorage.setItem(
+      LOCAL_QUESTIONS_KEY,
+      JSON.stringify(questions.filter((q) => q.id !== questionId))
+    );
   }
 }
 
-/**
- * One-click batch seed Firestore from bundled JSON (writes in chunks of 400).
- */
 export async function seedQuestionsFromJson(onProgress = () => {}) {
   const { questions } = await loadStaticJsonQuestions();
-
   if (!USE_FIREBASE) {
     localStorage.setItem(LOCAL_QUESTIONS_KEY, JSON.stringify(questions));
     onProgress(questions.length, questions.length);
@@ -221,32 +270,30 @@ export async function seedQuestionsFromJson(onProgress = () => {}) {
   await ensureFirebase();
   const CHUNK_SIZE = 400;
   let uploaded = 0;
-
   for (let i = 0; i < questions.length; i += CHUNK_SIZE) {
     const batch = fbFsMod.writeBatch(db);
-    const slice = questions.slice(i, i + CHUNK_SIZE);
-    for (const q of slice) {
-      const ref = fbFsMod.doc(db, "questions", q.id);
-      batch.set(ref, { ...q, seededAt: new Date().toISOString() }, { merge: true });
+    for (const q of questions.slice(i, i + CHUNK_SIZE)) {
+      batch.set(
+        fbFsMod.doc(db, "questions", q.id),
+        { ...q, seededAt: new Date().toISOString() },
+        { merge: true }
+      );
     }
     await batch.commit();
-    uploaded += slice.length;
+    uploaded += Math.min(CHUNK_SIZE, questions.length - i);
     onProgress(uploaded, questions.length);
   }
   return uploaded;
 }
 
 /**
- * Student Attempt Records (users/{uid}/attempts/{questionId})
+ * Student Records
  */
 export async function fetchUserRecords(uid) {
   if (!uid) return {};
-
   if (USE_FIREBASE) {
     await ensureFirebase();
-    const snap = await fbFsMod.getDocs(
-      fbFsMod.collection(db, "users", uid, "attempts")
-    );
+    const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "users", uid, "attempts"));
     const map = {};
     snap.forEach((docSnap) => {
       map[docSnap.id] = docSnap.data();
@@ -260,26 +307,24 @@ export async function fetchUserRecords(uid) {
 
 export async function saveUserRecord(uid, questionId, patch, summaryCounts = null) {
   if (!uid) return;
-  const payload = {
-    questionId,
-    ...patch,
-    updatedAt: new Date().toISOString()
-  };
+  const payload = { questionId, ...patch, updatedAt: new Date().toISOString() };
 
   if (USE_FIREBASE) {
     await ensureFirebase();
-    const attemptRef = fbFsMod.doc(db, "users", uid, "attempts", questionId);
-    await fbFsMod.setDoc(attemptRef, payload, { merge: true });
-
-    // Also update summary counters on parent users/{uid} doc for fast Admin analytics
+    await fbFsMod.setDoc(
+      fbFsMod.doc(db, "users", uid, "attempts", questionId),
+      payload,
+      { merge: true }
+    );
     if (summaryCounts) {
-      const userRef = fbFsMod.doc(db, "users", uid);
       await fbFsMod.setDoc(
-        userRef,
+        fbFsMod.doc(db, "users", uid),
         {
           solvedCount: summaryCounts.solvedCount,
           reviseCount: summaryCounts.reviseCount,
           bookmarkCount: summaryCounts.bookmarkCount,
+          mcqCorrect: summaryCounts.mcqCorrect || 0,
+          mcqAttempted: summaryCounts.mcqAttempted || 0,
           lastActiveAt: fbFsMod.serverTimestamp()
         },
         { merge: true }
@@ -292,9 +337,6 @@ export async function saveUserRecord(uid, questionId, patch, summaryCounts = nul
   }
 }
 
-/**
- * Admin: Fetch all student profiles + summary counts
- */
 export async function fetchAllStudents() {
   if (USE_FIREBASE) {
     await ensureFirebase();
@@ -305,9 +347,12 @@ export async function fetchAllStudents() {
         uid: d.id,
         displayName: data.displayName || "Student",
         email: data.email || "",
+        batch: data.batch || "—",
         solvedCount: data.solvedCount || 0,
         reviseCount: data.reviseCount || 0,
         bookmarkCount: data.bookmarkCount || 0,
+        mcqCorrect: data.mcqCorrect || 0,
+        mcqAttempted: data.mcqAttempted || 0,
         lastActive: data.lastActiveAt?.toDate
           ? data.lastActiveAt.toDate().toLocaleString()
           : "—"
@@ -321,9 +366,12 @@ export async function fetchAllStudents() {
         uid: "local-demo-student",
         displayName: "Local Preview User",
         email: ADMIN_EMAILS[0] || "demo@example.com",
+        batch: "Local Preview",
         solvedCount: vals.filter((r) => r.status === "solved").length,
         reviseCount: vals.filter((r) => r.status === "revise").length,
         bookmarkCount: vals.filter((r) => r.bookmarked).length,
+        mcqCorrect: vals.filter((r) => r.mcqCorrect === true).length,
+        mcqAttempted: vals.filter((r) => typeof r.mcqChoice === "string").length,
         lastActive: new Date().toLocaleString()
       }
     ];
@@ -331,14 +379,8 @@ export async function fetchAllStudents() {
 }
 
 function sortQuestions(a, b) {
-  if ((a.chapter_no || 0) !== (b.chapter_no || 0)) {
-    return (a.chapter_no || 0) - (b.chapter_no || 0);
-  }
-  if ((a.topic || "") !== (b.topic || "")) {
-    return (a.topic || "").localeCompare(b.topic || "");
-  }
-  if ((b.year || 0) !== (a.year || 0)) {
-    return (b.year || 0) - (a.year || 0);
-  }
+  if ((a.chapter_no || 0) !== (b.chapter_no || 0)) return (a.chapter_no || 0) - (b.chapter_no || 0);
+  if ((a.topic || "") !== (b.topic || "")) return (a.topic || "").localeCompare(b.topic || "");
+  if ((b.year || 0) !== (a.year || 0)) return (b.year || 0) - (a.year || 0);
   return (a.q_no || 0) - (b.q_no || 0);
 }

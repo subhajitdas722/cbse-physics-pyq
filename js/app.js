@@ -2,6 +2,9 @@ import {
   USE_FIREBASE,
   subscribeAuth,
   signInWithGoogle,
+  signUpWithEmail,
+  signInWithEmail,
+  sendPasswordReset,
   signOutUser,
   isAdminUser,
   fetchAllQuestions,
@@ -18,15 +21,29 @@ const state = {
   filtered: [],
   records: {},
   page: 1,
-  dataSource: "loading"
+  authMode: "login",
+  timerSeconds: 0,
+  timerInterval: null
 };
 
 const els = {
   modeBanner: document.getElementById("modeBanner"),
   authArea: document.getElementById("authArea"),
   adminLink: document.getElementById("adminLink"),
+  guestCta: document.getElementById("guestCta"),
+  ctaSignUpBtn: document.getElementById("ctaSignUpBtn"),
+  ctaLoginBtn: document.getElementById("ctaLoginBtn"),
+  themeToggleBtn: document.getElementById("themeToggleBtn"),
+  printSheetBtn: document.getElementById("printSheetBtn"),
+  timerDisplay: document.getElementById("timerDisplay"),
+  timerToggleBtn: document.getElementById("timerToggleBtn"),
+  timerResetBtn: document.getElementById("timerResetBtn"),
+  chapterSidebarList: document.getElementById("chapterSidebarList"),
+  sidebarSolvedBadge: document.getElementById("sidebarSolvedBadge"),
   statTotal: document.getElementById("statTotal"),
   statSolved: document.getElementById("statSolved"),
+  statMcqAcc: document.getElementById("statMcqAcc"),
+  statMcqSub: document.getElementById("statMcqSub"),
   statRevise: document.getElementById("statRevise"),
   statBookmarks: document.getElementById("statBookmarks"),
   progressBar: document.getElementById("progressBar"),
@@ -44,6 +61,20 @@ const els = {
   pagination: document.getElementById("pagination"),
   lightbox: document.getElementById("lightbox"),
   lightboxImg: document.getElementById("lightboxImg"),
+  authModalBackdrop: document.getElementById("authModalBackdrop"),
+  authModalTitle: document.getElementById("authModalTitle"),
+  closeAuthModalBtn: document.getElementById("closeAuthModalBtn"),
+  modalGoogleBtn: document.getElementById("modalGoogleBtn"),
+  authEmailForm: document.getElementById("authEmailForm"),
+  signupExtraFields: document.getElementById("signupExtraFields"),
+  authName: document.getElementById("authName"),
+  authBatch: document.getElementById("authBatch"),
+  authEmail: document.getElementById("authEmail"),
+  authPassword: document.getElementById("authPassword"),
+  authSubmitBtn: document.getElementById("authSubmitBtn"),
+  forgotWrap: document.getElementById("forgotWrap"),
+  forgotPasswordBtn: document.getElementById("forgotPasswordBtn"),
+  authError: document.getElementById("authError"),
   toast: document.getElementById("toast")
 };
 
@@ -53,7 +84,7 @@ function showToast(msg) {
   els.toast.textContent = msg;
   els.toast.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2600);
+  showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2700);
 }
 
 function escapeHtml(str) {
@@ -65,83 +96,222 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+/**
+ * Safely renders physics text:
+ * - Escapes arbitrary HTML to prevent XSS
+ * - Restores safe physics tags: <sup>, </sup>, <sub>, </sub>, <br>
+ * - Converts **bold** and *italic* markers from CBSE Marking Schemes
+ */
 function formatRichText(raw) {
-  // Safely escape HTML first, then render simple **bold** and *italic* markers from CBSE MS
   let safe = escapeHtml(raw);
+  safe = safe
+    .replace(/&lt;sup&gt;/gi, "<sup>")
+    .replace(/&lt;\/sup&gt;/gi, "</sup>")
+    .replace(/&lt;sub&gt;/gi, "<sub>")
+    .replace(/&lt;\/sub&gt;/gi, "</sub>")
+    .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
   safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   safe = safe.replace(/\*(.+?)\*/g, "<em>$1</em>");
   return safe;
 }
 
+/**
+ * Parses 1-mark MCQs containing (A) ... (B) ... (C) ... (D) ...
+ * Returns { stem, options: [{letter, text}], correctLetter } or null.
+ */
+function parseMcq(q) {
+  const text = q.question_text || "";
+  if (
+    !text.includes("(A)") ||
+    !text.includes("(B)") ||
+    !text.includes("(C)") ||
+    !text.includes("(D)")
+  ) {
+    return null;
+  }
+  const idxA = text.indexOf("(A)");
+  const idxB = text.indexOf("(B)", idxA + 3);
+  const idxC = text.indexOf("(C)", idxB + 3);
+  const idxD = text.indexOf("(D)", idxC + 3);
+  if (idxA < 0 || idxB < 0 || idxC < 0 || idxD < 0) return null;
+
+  const stem = text.slice(0, idxA).trim();
+  const options = [
+    { letter: "A", text: text.slice(idxA + 3, idxB).trim() },
+    { letter: "B", text: text.slice(idxB + 3, idxC).trim() },
+    { letter: "C", text: text.slice(idxC + 3, idxD).trim() },
+    { letter: "D", text: text.slice(idxD + 3).trim() }
+  ];
+
+  const msMatch = (q.marking_scheme || "").match(/\(([A-D])\)/);
+  const correctLetter = msMatch ? msMatch[1] : null;
+  return { stem, options, correctLetter };
+}
+
+/* Theme (Dark / Light) */
+function initTheme() {
+  const saved = localStorage.getItem("cbse_phy_theme") || "light";
+  applyTheme(saved);
+  els.themeToggleBtn.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem("cbse_phy_theme", next);
+    applyTheme(next);
+  });
+}
+
+function applyTheme(theme) {
+  if (theme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    els.themeToggleBtn.textContent = "Light Mode";
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+    els.themeToggleBtn.textContent = "Dark Mode";
+  }
+}
+
+/* Study Stopwatch */
+function initTimer() {
+  const renderClock = () => {
+    const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, "0");
+    const s = String(state.timerSeconds % 60).padStart(2, "0");
+    els.timerDisplay.textContent = `${m}:${s}`;
+  };
+  els.timerToggleBtn.addEventListener("click", () => {
+    if (state.timerInterval) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      els.timerToggleBtn.textContent = "Resume";
+    } else {
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds++;
+        renderClock();
+      }, 1000);
+      els.timerToggleBtn.textContent = "Pause";
+    }
+  });
+  els.timerResetBtn.addEventListener("click", () => {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+    state.timerSeconds = 0;
+    els.timerToggleBtn.textContent = "Start";
+    renderClock();
+  });
+}
+
+/* Auth Modal */
+function openAuthModal(mode = "login") {
+  state.authMode = mode;
+  els.authError.classList.add("hidden");
+  document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.authTab === mode);
+  });
+  const isSignup = mode === "signup";
+  els.authModalTitle.textContent = isSignup ? "Create Student Account" : "Student Login";
+  els.signupExtraFields.style.display = isSignup ? "block" : "none";
+  els.authSubmitBtn.textContent = isSignup ? "Create Account" : "Log In";
+  els.forgotWrap.style.display = isSignup ? "none" : "block";
+  els.authModalBackdrop.classList.remove("hidden");
+}
+
+function closeAuthModal() {
+  els.authModalBackdrop.classList.add("hidden");
+}
+
+function showAuthError(msg) {
+  els.authError.textContent = msg;
+  els.authError.classList.remove("hidden");
+}
+
 function renderAuth() {
   if (!state.user) {
     els.authArea.innerHTML = `
-      <button class="btn btn-primary" id="signInBtn">
-        ${USE_FIREBASE ? "Sign in with Google" : "Demo Sign In"}
-      </button>
+      <button class="btn btn-outline-light btn-sm" id="openLoginBtn" type="button">Log In</button>
+      <button class="btn btn-primary btn-sm" id="openSignupBtn" type="button">Sign Up</button>
     `;
-    document.getElementById("signInBtn").addEventListener("click", handleSignIn);
+    document.getElementById("openLoginBtn").addEventListener("click", () => openAuthModal("login"));
+    document.getElementById("openSignupBtn").addEventListener("click", () => openAuthModal("signup"));
+    els.guestCta.classList.remove("hidden");
     els.adminLink.style.display = USE_FIREBASE ? "none" : "inline-flex";
   } else {
+    const initial = (state.user.displayName || state.user.email || "S")[0].toUpperCase();
     const avatar = state.user.photoURL
       ? `<img src="${escapeHtml(state.user.photoURL)}" alt="avatar" />`
-      : "";
+      : `<span class="user-avatar-fallback">${escapeHtml(initial)}</span>`;
     els.authArea.innerHTML = `
       <div class="user-pill">
         ${avatar}
         <span>${escapeHtml(state.user.displayName || state.user.email)}</span>
       </div>
-      <button class="btn btn-outline-light btn-sm" id="signOutBtn">Sign Out</button>
+      <button class="btn btn-outline-light btn-sm" id="signOutBtn" type="button">Sign Out</button>
     `;
-    document.getElementById("signOutBtn").addEventListener("click", handleSignOut);
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      await signOutUser();
+      if (!USE_FIREBASE) {
+        state.user = null;
+        state.records = {};
+        renderAuth();
+        updateStats();
+        renderChapterSidebar();
+        renderQuestions();
+      }
+      showToast("Signed out.");
+    });
+    els.guestCta.classList.add("hidden");
     els.adminLink.style.display = isAdminUser(state.user) ? "inline-flex" : "none";
   }
 }
 
-async function handleSignIn() {
-  try {
-    const user = await signInWithGoogle();
-    if (!USE_FIREBASE) {
-      state.user = user;
-      state.records = await fetchUserRecords(user.uid);
-      renderAuth();
-      updateStats();
-      renderQuestions();
+/* Chapter Sidebar */
+function renderChapterSidebar() {
+  const chMap = new Map();
+  for (const q of state.questions) {
+    if (!chMap.has(q.chapter_no)) {
+      chMap.set(q.chapter_no, { no: q.chapter_no, name: q.chapter_name, total: 0, solved: 0 });
     }
-    showToast("Signed in! Your progress will now be saved.");
-  } catch (err) {
-    showToast("Sign-in failed: " + err.message);
+    const entry = chMap.get(q.chapter_no);
+    entry.total++;
+    if (state.records[q.id]?.status === "solved") entry.solved++;
   }
-}
+  const chapters = [...chMap.values()].sort((a, b) => a.no - b.no);
+  const activeCh = els.filterChapter.value;
 
-async function handleSignOut() {
-  await signOutUser();
-  if (!USE_FIREBASE) {
-    state.user = null;
-    state.records = {};
-    renderAuth();
-    updateStats();
-    renderQuestions();
-  }
-  showToast("Signed out.");
+  const totalSolved = chapters.reduce((s, c) => s + c.solved, 0);
+  els.sidebarSolvedBadge.textContent = `${totalSolved} / ${state.questions.length}`;
+
+  els.chapterSidebarList.innerHTML =
+    `
+      <button class="chapter-nav-item ${activeCh === "" ? "active" : ""}" data-select-ch="">
+        <div class="ch-nav-top">
+          <span>All 14 Chapters</span>
+          <span class="ch-nav-count">${totalSolved}/${state.questions.length}</span>
+        </div>
+      </button>
+    ` +
+    chapters
+      .map((c) => {
+        const pct = c.total ? Math.round((c.solved / c.total) * 100) : 0;
+        return `
+          <button class="chapter-nav-item ${String(c.no) === activeCh ? "active" : ""}" data-select-ch="${c.no}">
+            <div class="ch-nav-top">
+              <span>Ch ${c.no}: ${escapeHtml(c.name)}</span>
+              <span class="ch-nav-count">${c.solved}/${c.total}</span>
+            </div>
+            <div class="ch-mini-bar"><div class="ch-mini-bar-fill" style="width:${pct}%"></div></div>
+          </button>
+        `;
+      })
+      .join("");
 }
 
 function populateChapterFilter() {
   const chapters = new Map();
   for (const q of state.questions) {
-    if (!chapters.has(q.chapter_no)) {
-      chapters.set(q.chapter_no, q.chapter_name);
-    }
+    if (!chapters.has(q.chapter_no)) chapters.set(q.chapter_no, q.chapter_name);
   }
   const sorted = [...chapters.entries()].sort((a, b) => a[0] - b[0]);
   els.filterChapter.innerHTML =
     `<option value="">All 14 Chapters</option>` +
-    sorted
-      .map(
-        ([no, name]) =>
-          `<option value="${no}">Ch ${no}: ${escapeHtml(name)}</option>`
-      )
-      .join("");
+    sorted.map(([no, name]) => `<option value="${no}">Ch ${no}: ${escapeHtml(name)}</option>`).join("");
 }
 
 function populateTopicFilter() {
@@ -156,16 +326,12 @@ function populateTopicFilter() {
   const prev = els.filterTopic.value;
   els.filterTopic.innerHTML =
     `<option value="">All Topics (${sorted.length})</option>` +
-    sorted
-      .map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
-      .join("");
+    sorted.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
   if (sorted.includes(prev)) els.filterTopic.value = prev;
 }
 
 function populateYearFilter() {
-  const years = [...new Set(state.questions.map((q) => q.year))].sort(
-    (a, b) => b - a
-  );
+  const years = [...new Set(state.questions.map((q) => q.year))].sort((a, b) => b - a);
   els.filterYear.innerHTML =
     `<option value="">All Years (2023–2026)</option>` +
     years.map((y) => `<option value="${y}">${y}</option>`).join("");
@@ -176,13 +342,15 @@ function computeSummaryCounts() {
   return {
     solvedCount: vals.filter((r) => r.status === "solved").length,
     reviseCount: vals.filter((r) => r.status === "revise").length,
-    bookmarkCount: vals.filter((r) => r.bookmarked).length
+    bookmarkCount: vals.filter((r) => r.bookmarked).length,
+    mcqAttempted: vals.filter((r) => typeof r.mcqChoice === "string").length,
+    mcqCorrect: vals.filter((r) => r.mcqCorrect === true).length
   };
 }
 
 function updateStats() {
   const total = state.questions.length;
-  const { solvedCount, reviseCount, bookmarkCount } = computeSummaryCounts();
+  const { solvedCount, reviseCount, bookmarkCount, mcqAttempted, mcqCorrect } = computeSummaryCounts();
   const pct = total ? Math.round((solvedCount / total) * 100) : 0;
 
   els.statTotal.textContent = total;
@@ -190,7 +358,16 @@ function updateStats() {
   els.statRevise.textContent = reviseCount;
   els.statBookmarks.textContent = bookmarkCount;
   els.progressBar.style.width = `${pct}%`;
-  els.progressPct.textContent = `${pct}% mastered`;
+  els.progressPct.textContent = `${pct}% complete`;
+
+  if (mcqAttempted > 0) {
+    const acc = Math.round((mcqCorrect / mcqAttempted) * 100);
+    els.statMcqAcc.textContent = `${acc}%`;
+    els.statMcqSub.textContent = `${mcqCorrect} / ${mcqAttempted} MCQs correct`;
+  } else {
+    els.statMcqAcc.textContent = "—";
+    els.statMcqSub.textContent = "Click any (A)–(D) option to test";
+  }
 }
 
 function applyFilters(resetPage = true) {
@@ -213,25 +390,19 @@ function applyFilters(resetPage = true) {
     if (status === "bookmarked" && !rec.bookmarked) return false;
     if (status === "unattempted" && (rec.status === "solved" || rec.status === "revise")) return false;
     if (status === "has_diagram" && !q.diagram_path && !q.drive_diagram_url) return false;
+    if (status === "mcq_only" && !parseMcq(q)) return false;
 
     if (qText) {
-      const haystack = [
-        q.id,
-        q.question_text,
-        q.marking_scheme,
-        q.chapter_name,
-        q.topic,
-        q.set_code,
-        q.exam_type
-      ]
+      const hay = [q.id, q.question_text, q.marking_scheme, q.chapter_name, q.topic, q.set_code, q.exam_type]
         .join(" ")
         .toLowerCase();
-      if (!haystack.includes(qText)) return false;
+      if (!hay.includes(qText)) return false;
     }
     return true;
   });
 
   if (resetPage) state.page = 1;
+  renderChapterSidebar();
   renderQuestions();
 }
 
@@ -243,13 +414,13 @@ function renderQuestions() {
   const start = (state.page - 1) * PAGE_SIZE;
   const slice = state.filtered.slice(start, start + PAGE_SIZE);
 
-  els.resultsCount.textContent = `Showing ${slice.length} of ${total} matching questions (Source: ${state.dataSource})`;
+  els.resultsCount.textContent = `Showing ${slice.length} of ${total} matching questions`;
 
   if (!slice.length) {
     els.questionList.innerHTML = `
       <div class="empty-state">
-        <h3>No questions match your filters</h3>
-        <p>Try clearing the search box or switching chapter/status filters.</p>
+        <h3>No questions match your current filters</h3>
+        <p>Try clearing the search box or switching chapter/progress filters.</p>
       </div>
     `;
     els.pagination.innerHTML = "";
@@ -260,13 +431,44 @@ function renderQuestions() {
     .map((q) => {
       const rec = state.records[q.id] || {};
       const statusClass =
-        rec.status === "solved"
-          ? "status-solved"
-          : rec.status === "revise"
-          ? "status-revise"
+        rec.status === "solved" ? "status-solved" : rec.status === "revise" ? "status-revise" : "";
+
+      const mcq = parseMcq(q);
+      let bodyHtml = "";
+
+      if (mcq) {
+        const chosen = rec.mcqChoice || null;
+        const feedbackHtml = chosen
+          ? chosen === mcq.correctLetter
+            ? `<div class="mcq-feedback correct">Correct! Official CBSE Answer: (${mcq.correctLetter})</div>`
+            : `<div class="mcq-feedback wrong">You selected (${chosen}). Official CBSE Answer: (${mcq.correctLetter || "See Marking Scheme"})</div>`
           : "";
 
-      // Diagram: prefer Google Drive diagram override if admin added one, else bundled 300-DPI PNG
+        const optsHtml = mcq.options
+          .map((opt) => {
+            let cls = "";
+            if (chosen) {
+              if (opt.letter === mcq.correctLetter) cls = "opt-correct";
+              else if (opt.letter === chosen && chosen !== mcq.correctLetter) cls = "opt-wrong";
+            }
+            return `
+              <button type="button" class="mcq-opt ${cls}" data-action="pick-mcq" data-qid="${escapeHtml(q.id)}" data-choice="${opt.letter}" data-correct="${mcq.correctLetter || ""}">
+                <span class="mcq-letter">${opt.letter}</span>
+                <span>${formatRichText(opt.text)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        bodyHtml = `
+          <div class="q-text">${formatRichText(mcq.stem)}</div>
+          <div class="mcq-grid">${optsHtml}</div>
+          ${feedbackHtml}
+        `;
+      } else {
+        bodyHtml = `<div class="q-text">${formatRichText(q.question_text)}</div>`;
+      }
+
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
@@ -277,7 +479,7 @@ function renderQuestions() {
         ? `
           <figure class="q-diagram">
             <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(q.diagram_caption || "Physics diagram")}" loading="lazy" data-zoom="${escapeHtml(imgUrl)}" />
-            ${q.diagram_caption ? `<figcaption>${escapeHtml(q.diagram_caption)}</figcaption>` : ""}
+            ${q.diagram_caption ? `<figcaption>${formatRichText(q.diagram_caption)}</figcaption>` : ""}
           </figure>
         `
         : "";
@@ -304,8 +506,7 @@ function renderQuestions() {
 
           <div class="q-topic-line">${escapeHtml(q.chapter_name)} &rarr; <strong>${escapeHtml(q.topic)}</strong></div>
 
-          <div class="q-text">${formatRichText(q.question_text)}</div>
-
+          ${bodyHtml}
           ${diagramHtml}
 
           <div class="ms-box ${msHiddenClass}" id="ms-${escapeHtml(q.id)}">
@@ -352,7 +553,6 @@ function renderQuestions() {
     })
     .join("");
 
-  // Pagination controls
   if (totalPages > 1) {
     els.pagination.innerHTML = `
       <button class="btn btn-secondary btn-sm" id="prevPageBtn" ${state.page <= 1 ? "disabled" : ""}>&larr; Previous</button>
@@ -381,17 +581,16 @@ function renderQuestions() {
 async function ensureSignedInForSave() {
   if (state.user) return true;
   if (!USE_FIREBASE) {
-    // Auto-create local demo user in preview mode
     state.user = await signInWithGoogle();
     renderAuth();
     return true;
   }
-  showToast("Please sign in with Google (top right) to save your progress.");
+  openAuthModal("login");
+  showToast("Please log in or sign up to save your progress.");
   return false;
 }
 
 async function handleCardClick(e) {
-  // Diagram lightbox zoom
   const zoomSrc = e.target.getAttribute("data-zoom");
   if (zoomSrc) {
     els.lightboxImg.src = zoomSrc;
@@ -420,6 +619,33 @@ async function handleCardClick(e) {
     return;
   }
 
+  if (action === "pick-mcq") {
+    const choice = btn.getAttribute("data-choice");
+    const correct = btn.getAttribute("data-correct");
+    const isCorrect = correct ? choice === correct : false;
+    const current = state.records[qid] || {};
+    const nextStatus = isCorrect ? "solved" : current.status || "revise";
+    state.records[qid] = {
+      ...current,
+      mcqChoice: choice,
+      mcqCorrect: isCorrect,
+      status: nextStatus
+    };
+    updateStats();
+    renderChapterSidebar();
+    renderQuestions();
+    if (state.user) {
+      await saveUserRecord(
+        state.user.uid,
+        qid,
+        { mcqChoice: choice, mcqCorrect: isCorrect, status: nextStatus },
+        computeSummaryCounts()
+      );
+    }
+    showToast(isCorrect ? "Correct answer! Marked as Solved." : `Incorrect — official answer is (${correct}).`);
+    return;
+  }
+
   if (!(await ensureSignedInForSave())) return;
 
   const current = state.records[qid] || {};
@@ -429,47 +655,118 @@ async function handleCardClick(e) {
     const nextStatus = current.status === targetStatus ? "" : targetStatus;
     state.records[qid] = { ...current, status: nextStatus };
     updateStats();
+    renderChapterSidebar();
     renderQuestions();
-    await saveUserRecord(
-      state.user.uid,
-      qid,
-      { status: nextStatus },
-      computeSummaryCounts()
-    );
+    await saveUserRecord(state.user.uid, qid, { status: nextStatus }, computeSummaryCounts());
     showToast(nextStatus ? `Marked as ${nextStatus}` : "Status cleared");
   } else if (action === "toggle-bookmark") {
     const nextBm = !current.bookmarked;
     state.records[qid] = { ...current, bookmarked: nextBm };
     updateStats();
     renderQuestions();
-    await saveUserRecord(
-      state.user.uid,
-      qid,
-      { bookmarked: nextBm },
-      computeSummaryCounts()
-    );
+    await saveUserRecord(state.user.uid, qid, { bookmarked: nextBm }, computeSummaryCounts());
     showToast(nextBm ? "Question bookmarked" : "Bookmark removed");
   } else if (action === "save-note") {
     const input = document.getElementById(`note-input-${qid}`);
     const noteText = input ? input.value.trim() : "";
     state.records[qid] = { ...current, note: noteText };
-    await saveUserRecord(
-      state.user.uid,
-      qid,
-      { note: noteText },
-      computeSummaryCounts()
-    );
+    await saveUserRecord(state.user.uid, qid, { note: noteText }, computeSummaryCounts());
     showToast("Personal note saved!");
   }
 }
 
+function setupAuthModalHandlers() {
+  els.closeAuthModalBtn.addEventListener("click", closeAuthModal);
+  els.ctaLoginBtn.addEventListener("click", () => openAuthModal("login"));
+  els.ctaSignUpBtn.addEventListener("click", () => openAuthModal("signup"));
+
+  document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => openAuthModal(btn.dataset.authTab));
+  });
+
+  els.modalGoogleBtn.addEventListener("click", async () => {
+    try {
+      const user = await signInWithGoogle();
+      closeAuthModal();
+      if (!USE_FIREBASE) {
+        state.user = user;
+        state.records = await fetchUserRecords(user.uid);
+        renderAuth();
+        updateStats();
+        renderChapterSidebar();
+        renderQuestions();
+      }
+      showToast("Signed in with Google!");
+    } catch (err) {
+      showAuthError(err.message);
+    }
+  });
+
+  els.authEmailForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    els.authError.classList.add("hidden");
+    const email = els.authEmail.value.trim();
+    const password = els.authPassword.value;
+    try {
+      let user;
+      if (state.authMode === "signup") {
+        user = await signUpWithEmail({
+          name: els.authName.value.trim(),
+          batch: els.authBatch.value.trim(),
+          email,
+          password
+        });
+        showToast("Account created! Welcome to the PYQ Portal.");
+      } else {
+        user = await signInWithEmail(email, password);
+        showToast("Welcome back!");
+      }
+      closeAuthModal();
+      if (!USE_FIREBASE) {
+        state.user = user;
+        state.records = await fetchUserRecords(user.uid);
+        renderAuth();
+        updateStats();
+        renderChapterSidebar();
+        renderQuestions();
+      }
+    } catch (err) {
+      showAuthError(err.message);
+    }
+  });
+
+  els.forgotPasswordBtn.addEventListener("click", async () => {
+    const email = els.authEmail.value.trim();
+    if (!email) {
+      showAuthError("Enter your email address above first, then click Forgot password.");
+      return;
+    }
+    try {
+      await sendPasswordReset(email);
+      showToast("Password reset link sent to " + email);
+    } catch (err) {
+      showAuthError(err.message);
+    }
+  });
+}
+
 async function init() {
-  if (!USE_FIREBASE) {
-    els.modeBanner.classList.remove("hidden");
-  }
+  if (!USE_FIREBASE) els.modeBanner.classList.remove("hidden");
+  initTheme();
+  initTimer();
+  setupAuthModalHandlers();
 
   els.questionList.addEventListener("click", handleCardClick);
   els.lightbox.addEventListener("click", () => els.lightbox.classList.add("hidden"));
+  els.printSheetBtn.addEventListener("click", () => window.print());
+
+  els.chapterSidebarList.addEventListener("click", (e) => {
+    const item = e.target.closest("[data-select-ch]");
+    if (!item) return;
+    els.filterChapter.value = item.getAttribute("data-select-ch");
+    populateTopicFilter();
+    applyFilters(true);
+  });
 
   els.filterChapter.addEventListener("change", () => {
     populateTopicFilter();
@@ -494,16 +791,13 @@ async function init() {
 
   els.toggleAllMsBtn.addEventListener("click", () => {
     allMsVisible = !allMsVisible;
-    els.toggleAllMsBtn.textContent = allMsVisible
-      ? "Hide All Solutions"
-      : "Show All Solutions";
+    els.toggleAllMsBtn.textContent = allMsVisible ? "Hide All Solutions" : "Show All Solutions";
     renderQuestions();
   });
 
   try {
-    const { source, questions } = await fetchAllQuestions();
+    const { questions } = await fetchAllQuestions();
     state.questions = questions;
-    state.dataSource = source;
     populateChapterFilter();
     populateTopicFilter();
     populateYearFilter();
@@ -514,7 +808,6 @@ async function init() {
       <div class="empty-state">
         <h3>Failed to load questions</h3>
         <p>${escapeHtml(err.message)}</p>
-        <p style="margin-top:8px;font-size:0.82rem;">Tip: Open this site via GitHub Pages or a local server (<code>python3 -m http.server</code>) instead of <code>file://</code>.</p>
       </div>
     `;
   }
@@ -522,12 +815,9 @@ async function init() {
   await subscribeAuth(async (user) => {
     state.user = user;
     renderAuth();
-    if (user) {
-      state.records = await fetchUserRecords(user.uid);
-    } else {
-      state.records = {};
-    }
+    state.records = user ? await fetchUserRecords(user.uid) : {};
     updateStats();
+    renderChapterSidebar();
     renderQuestions();
   });
 }

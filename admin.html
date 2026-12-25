@@ -8,7 +8,7 @@
 </head>
 <body>
   <div id="modeBanner" class="mode-banner hidden">
-    <strong>Local Preview Mode:</strong> Changes save to this browser. Add your Firebase keys in <code>js/firebase-config.js</code> for live cloud sync across all students.
+    <strong>Local Preview Mode:</strong> Changes save to this browser. Add your Firebase keys in <code>js/firebase-config.js</code> for live cloud sync.
   </div>
 
   <header class="topbar">
@@ -29,13 +29,12 @@
   </header>
 
   <main class="container">
-    <!-- Access Gate (shown in Firebase mode until Admin signs in) -->
     <section id="accessGate" class="empty-state hidden">
       <h2>Admin Sign-In Required</h2>
-      <p style="margin:10px 0 18px;">Sign in with an authorized teacher email configured in <code>js/firebase-config.js</code> and <code>firestore.rules</code>.</p>
+      <p style="margin:10px 0 18px;">Sign in with your authorized teacher Google account configured in <code>js/firebase-config.js</code> and <code>firestore.rules</code>.</p>
+      <button id="gateSignInBtn" class="btn btn-primary">Sign in with Google</button>
     </section>
 
-    <!-- Admin Workspace -->
     <div id="adminWorkspace" class="hidden">
       <section class="stats-grid">
         <div class="stat-card">
@@ -58,7 +57,6 @@
         <button class="tab-btn" data-tab="tabSync">Firebase Seed &amp; Google Drive Backup</button>
       </div>
 
-      <!-- Tab 1: Questions CRUD -->
       <section id="tabQuestions" class="tab-panel active">
         <div class="filter-panel">
           <div class="filter-grid">
@@ -92,7 +90,6 @@
         </div>
       </section>
 
-      <!-- Tab 2: Student Records -->
       <section id="tabStudents" class="tab-panel">
         <div class="results-toolbar">
           <div class="results-count">Live progress synced from Firebase Firestore (<code>users/{uid}</code>)</div>
@@ -104,7 +101,9 @@
               <tr>
                 <th>Student Name</th>
                 <th>Email</th>
+                <th>Batch / Class</th>
                 <th>Solved</th>
+                <th>MCQ Accuracy</th>
                 <th>Revise Later</th>
                 <th>Bookmarks</th>
                 <th>Last Active</th>
@@ -115,7 +114,6 @@
         </div>
       </section>
 
-      <!-- Tab 3: Firebase Seed & Google Drive Backup -->
       <section id="tabSync" class="tab-panel">
         <div class="tool-card">
           <h3>1. One-Click Seed Firestore from Bundled JSON</h3>
@@ -128,7 +126,7 @@
 
         <div class="tool-card">
           <h3>2. Google Drive Backup &amp; Extra Resources</h3>
-          <p>Export your live edited question bank (JSON) or student progress (CSV) anytime to store in Google Drive, or open your configured Google Drive teaching folder to upload extra PDFs/diagrams and paste their share links into any question.</p>
+          <p>Export your live edited question bank (JSON) or student progress (CSV) anytime to store in Google Drive, or open your configured Google Drive teaching folder.</p>
           <div class="q-action-group">
             <button class="btn btn-success" id="exportJsonBtn">Download Live Question Bank (.json)</button>
             <a id="openDriveFolderBtn" class="btn btn-secondary" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Open My Google Drive Folder</a>
@@ -138,7 +136,6 @@
     </div>
   </main>
 
-  <!-- Add / Edit Question Modal -->
   <div id="editModalBackdrop" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
@@ -205,7 +202,7 @@
         </div>
 
         <div class="field" style="margin-bottom:12px;">
-          <label>Question Text (supports **bold** and *italic*)</label>
+          <label>Question Text (supports &lt;sup&gt;, &lt;sub&gt;, **bold**, *italic*)</label>
           <textarea name="question_text" rows="5" required></textarea>
         </div>
 

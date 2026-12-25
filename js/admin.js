@@ -24,6 +24,7 @@ const els = {
   modeBanner: document.getElementById("modeBanner"),
   authArea: document.getElementById("authArea"),
   accessGate: document.getElementById("accessGate"),
+  gateSignInBtn: document.getElementById("gateSignInBtn"),
   adminWorkspace: document.getElementById("adminWorkspace"),
   adminSearch: document.getElementById("adminSearch"),
   adminChapterFilter: document.getElementById("adminChapterFilter"),
@@ -62,10 +63,23 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+function formatRichText(raw) {
+  let safe = escapeHtml(raw);
+  safe = safe
+    .replace(/&lt;sup&gt;/gi, "<sup>")
+    .replace(/&lt;\/sup&gt;/gi, "</sup>")
+    .replace(/&lt;sub&gt;/gi, "<sub>")
+    .replace(/&lt;\/sub&gt;/gi, "</sub>")
+    .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+  safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  safe = safe.replace(/\*(.+?)\*/g, "<em>$1</em>");
+  return safe;
+}
+
 function renderAuth() {
   if (!state.user) {
     els.authArea.innerHTML = `
-      <button class="btn btn-primary" id="adminSignInBtn">
+      <button class="btn btn-primary btn-sm" id="adminSignInBtn">
         ${USE_FIREBASE ? "Admin Google Sign In" : "Demo Admin Sign In"}
       </button>
     `;
@@ -140,17 +154,14 @@ function populateChapterFilter() {
   const prev = els.adminChapterFilter.value;
   els.adminChapterFilter.innerHTML =
     `<option value="">All Chapters</option>` +
-    sorted
-      .map(([no, name]) => `<option value="${no}">Ch ${no}: ${escapeHtml(name)}</option>`)
-      .join("");
+    sorted.map(([no, name]) => `<option value="${no}">Ch ${no}: ${escapeHtml(name)}</option>`).join("");
   if (prev) els.adminChapterFilter.value = prev;
 }
 
 function renderStats() {
   els.statQCount.textContent = state.questions.length;
   els.statStudentCount.textContent = state.students.length;
-  const totalSolved = state.students.reduce((sum, s) => sum + (s.solvedCount || 0), 0);
-  els.statTotalSolved.textContent = totalSolved;
+  els.statTotalSolved.textContent = state.students.reduce((sum, s) => sum + (s.solvedCount || 0), 0);
 }
 
 function renderQuestionsTable() {
@@ -172,38 +183,39 @@ function renderQuestionsTable() {
   }
 
   els.questionsTableBody.innerHTML = filtered
-    .slice(0, 120)
-    .map(
-      (q) => `
-      <tr>
-        <td>
-          <strong>${escapeHtml(q.year)} ${escapeHtml(q.exam_type)}</strong><br/>
-          <span class="badge badge-blue">Q${escapeHtml(q.q_no)} · ${escapeHtml(q.marks_label || q.marks + "M")}</span><br/>
-          <small style="color:#64748b;">${escapeHtml(q.id)}</small>
-        </td>
-        <td>
-          <strong>Ch ${escapeHtml(q.chapter_no)}</strong>: ${escapeHtml(q.chapter_name)}<br/>
-          <small style="color:#475569;">${escapeHtml(q.topic)}</small>
-        </td>
-        <td style="max-width:420px;">
-          ${escapeHtml((q.question_text || "").slice(0, 180))}${(q.question_text || "").length > 180 ? "…" : ""}
-          ${q.diagram_path || q.drive_diagram_url ? `<br/><span class="badge badge-teal" style="margin-top:4px;">Diagram attached</span>` : ""}
-          ${q.drive_resource_url ? `<span class="badge badge-amber" style="margin-top:4px;">Drive PDF/Notes</span>` : ""}
-        </td>
-        <td>${escapeHtml(q.ms_source_type || "Official CBSE MS")}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-primary btn-sm" data-edit="${escapeHtml(q.id)}">Edit</button>
-          <button class="btn btn-danger btn-sm" data-delete="${escapeHtml(q.id)}">Delete</button>
-        </td>
-      </tr>
-    `
-    )
+    .slice(0, 150)
+    .map((q) => {
+      const rawPreview = (q.question_text || "").slice(0, 190);
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(q.year)} ${escapeHtml(q.exam_type)}</strong><br/>
+            <span class="badge badge-blue">Q${escapeHtml(q.q_no)} · ${escapeHtml(q.marks_label || q.marks + "M")}</span><br/>
+            <small style="color:var(--muted);">${escapeHtml(q.id)}</small>
+          </td>
+          <td>
+            <strong>Ch ${escapeHtml(q.chapter_no)}</strong>: ${escapeHtml(q.chapter_name)}<br/>
+            <small style="color:var(--muted);">${escapeHtml(q.topic)}</small>
+          </td>
+          <td style="max-width:420px;">
+            ${formatRichText(rawPreview)}${(q.question_text || "").length > 190 ? "…" : ""}
+            ${q.diagram_path || q.drive_diagram_url ? `<br/><span class="badge badge-teal" style="margin-top:4px;">Diagram attached</span>` : ""}
+            ${q.drive_resource_url ? `<span class="badge badge-amber" style="margin-top:4px;">Drive PDF/Notes</span>` : ""}
+          </td>
+          <td>${escapeHtml(q.ms_source_type || "Official CBSE MS")}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-primary btn-sm" data-edit="${escapeHtml(q.id)}">Edit</button>
+            <button class="btn btn-danger btn-sm" data-delete="${escapeHtml(q.id)}">Delete</button>
+          </td>
+        </tr>
+      `;
+    })
     .join("");
 }
 
 function renderStudentsTable() {
   if (!state.students.length) {
-    els.studentsTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">No student records yet. Students appear here once they sign in.</td></tr>`;
+    els.studentsTableBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No student records yet. Students appear here once they sign up or log in.</td></tr>`;
     return;
   }
 
@@ -211,11 +223,17 @@ function renderStudentsTable() {
   els.studentsTableBody.innerHTML = state.students
     .map((s) => {
       const pct = Math.round(((s.solvedCount || 0) / totalQ) * 100);
+      const mcqAcc =
+        s.mcqAttempted > 0
+          ? `${Math.round((s.mcqCorrect / s.mcqAttempted) * 100)}% (${s.mcqCorrect}/${s.mcqAttempted})`
+          : "—";
       return `
         <tr>
           <td><strong>${escapeHtml(s.displayName)}</strong></td>
           <td>${escapeHtml(s.email)}</td>
+          <td>${escapeHtml(s.batch || "—")}</td>
           <td><span class="badge badge-teal">${s.solvedCount || 0} (${pct}%)</span></td>
+          <td>${escapeHtml(mcqAcc)}</td>
           <td><span class="badge badge-amber">${s.reviseCount || 0}</span></td>
           <td><span class="badge badge-blue">${s.bookmarkCount || 0}</span></td>
           <td>${escapeHtml(s.lastActive)}</td>
@@ -303,13 +321,11 @@ function setupTabs() {
 }
 
 async function init() {
-  if (!USE_FIREBASE) {
-    els.modeBanner.classList.remove("hidden");
-  }
-
+  if (!USE_FIREBASE) els.modeBanner.classList.remove("hidden");
   els.openDriveFolderBtn.href = GOOGLE_DRIVE_FOLDER_URL;
   setupTabs();
 
+  if (els.gateSignInBtn) els.gateSignInBtn.addEventListener("click", handleSignIn);
   els.adminSearch.addEventListener("input", renderQuestionsTable);
   els.adminChapterFilter.addEventListener("change", renderQuestionsTable);
   els.addNewBtn.addEventListener("click", () => openEditModal(null));
@@ -376,7 +392,10 @@ async function init() {
     const csv = objectsToCsv(state.students, [
       { key: "displayName", label: "Student Name" },
       { key: "email", label: "Email" },
+      { key: "batch", label: "Batch / Class" },
       { key: "solvedCount", label: "Solved Questions" },
+      { key: "mcqCorrect", label: "MCQs Correct" },
+      { key: "mcqAttempted", label: "MCQs Attempted" },
       { key: "reviseCount", label: "Marked for Revision" },
       { key: "bookmarkCount", label: "Bookmarks" },
       { key: "lastActive", label: "Last Active" }

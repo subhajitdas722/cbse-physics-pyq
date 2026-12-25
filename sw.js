@@ -1,20 +1,20 @@
-const CACHE_NAME = "cbse-phy-pyq-v5-3";
+const CACHE_NAME = "cbse-phy-pyq-v5-4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
   "./manifest.json",
   "./icon.svg",
-  "./css/styles.css?v=5.3",
-  "./js/app.js?v=5.3",
-  "./js/admin.js?v=5.3",
-  "./js/firebase-service.js?v=5.3",
+  "./css/styles.css?v=5.4",
+  "./js/app.js?v=5.4",
+  "./js/admin.js?v=5.4",
+  "./js/firebase-service.js?v=5.4",
   "./js/firebase-config.js",
-  "./js/drive-utils.js?v=5.3",
-  "./js/physics-vault.js?v=5.3",
-  "./js/mock-test.js?v=5.3",
-  "./js/ai-tutor.js?v=5.3",
-  "./js/student-tools.js?v=5.3",
+  "./js/drive-utils.js?v=5.4",
+  "./js/physics-vault.js?v=5.4",
+  "./js/mock-test.js?v=5.4",
+  "./js/ai-tutor.js?v=5.4",
+  "./js/student-tools.js?v=5.4",
   "./data/cbse_physics_2023_2026_website_data.json"
 ];
 

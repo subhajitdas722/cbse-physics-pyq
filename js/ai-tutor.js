@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — AI Physics Tutor, Adaptive Mock Analyzer & Handwritten Answer Evaluator (v5.3)
+ * CBSE Class XII Physics (042) — AI Physics Tutor, Adaptive Mock Analyzer & Handwritten Answer Evaluator (v5.4)
  * Created by Subhajit Das (The Future Scholars Academy · Physics Tuition by Subhajit · PHYLAB BY SUBHA)
  *
  * Features:
@@ -10,7 +10,7 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.3";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.4";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 const DIRECT_GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -69,6 +69,345 @@ export function saveGeminiKey(key) {
   else localStorage.removeItem(GEMINI_KEY_STORAGE);
 }
 
+/* ============================================================================
+   HUMAN-LIKE GEMINI TTS VOICE ENGINE (v5.4 — gemini-3.8-flash-lite-tts)
+   ============================================================================ */
+const DIRECT_TTS_MODEL = "gemini-3.8-flash-lite-tts";
+const TTS_VOICE_STORAGE = "cbse_phy_tts_voice_v54";
+
+export const TTS_VOICES = [
+  { id: "Kore", label: "Kore (Clear Teacher)" },
+  { id: "Aoede", label: "Aoede (Warm & Natural)" },
+  { id: "Puck", label: "Puck (Upbeat Mentor)" },
+  { id: "Charon", label: "Charon (Deep & Calm)" },
+  { id: "Zephyr", label: "Zephyr (Bright & Friendly)" }
+];
+
+export function getSelectedTtsVoice() {
+  const saved = localStorage.getItem(TTS_VOICE_STORAGE);
+  return TTS_VOICES.some((v) => v.id === saved) ? saved : "Kore";
+}
+
+export function setSelectedTtsVoice(voiceId) {
+  if (TTS_VOICES.some((v) => v.id === voiceId)) {
+    localStorage.setItem(TTS_VOICE_STORAGE, voiceId);
+  }
+}
+
+export function cleanTextForSpeech(rawText) {
+  let t = String(rawText || "");
+  // Remove HTML tags if any
+  t = t.replace(/<[^>]+>/g, " ");
+  // Convert common LaTeX expressions into natural spoken Physics English
+  t = t
+    .replace(/\frac\{([^}]+)\}\{([^}]+)\}/g, "$1 over $2")
+    .replace(/\sqrt\{([^}]+)\}/g, "square root of $1")
+    .replace(/\text\{([^}]*)\}/g, "$1")
+    .replace(/\varepsilon_0|\epsilon_0|ε₀/g, "epsilon naught")
+    .replace(/\mu_0|μ₀/g, "mu naught")
+    .replace(/\Delta|Δ/g, "delta ")
+    .replace(/\omega|ω/g, "omega ")
+    .replace(/\lambda|λ/g, "lambda ")
+    .replace(/\theta|θ/g, "theta ")
+    .replace(/\phi|\Phi|φ|Φ/g, "phi ")
+    .replace(/\sigma|σ/g, "sigma ")
+    .replace(/\pi|π/g, "pi ")
+    .replace(/\times|×/g, " times ")
+    .replace(/\approx|≈/g, " approximately ")
+    .replace(/\sim/g, " around ")
+    .replace(/\propto|∝/g, " proportional to ")
+    .replace(/\rightarrow|\to|→/g, " gives ")
+    .replace(/\^2|²/g, " squared")
+    .replace(/\^3|³/g, " cubed");
+  // Remove Markdown table divider rows like | :--- | :---: |
+  t = t.replace(/^\|?[\s:|-]+\|?$/gm, " ");
+  // Replace table pipes with brief pauses
+  t = t.replace(/\|/g, ", ");
+  // Strip remaining markdown symbols & LaTeX braces/backslashes
+  t = t.replace(/[$#*`>_\{}]/g, " ");
+  // Normalize whitespace & limit length for snappy studio TTS response
+  t = t.replace(/\s+/g, " ").trim();
+  if (t.length > 1800) {
+    t = t.slice(0, 1800).replace(/\s+\S*$/, "") + ".";
+  }
+  return t;
+}
+
+function pcmOrWavBase64ToBlobUrl(base64Str, mimeType = "") {
+  const binary = atob(base64Str);
+  const len = binary.length;
+  const rawBytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    rawBytes[i] = binary.charCodeAt(i);
+  }
+
+  // Check if payload already has a valid RIFF/WAVE header ("RIFF" = 0x52 0x49 0x46 0x46)
+  const isWav =
+    len >= 12 &&
+    rawBytes[0] === 0x52 &&
+    rawBytes[1] === 0x49 &&
+    rawBytes[2] === 0x46 &&
+    rawBytes[3] === 0x46;
+
+  if (isWav) {
+    return URL.createObjectURL(new Blob([rawBytes], { type: "audio/wav" }));
+  }
+
+  // Otherwise prepend standard 44-byte RIFF/WAVE header for 16-bit signed LE mono PCM
+  const rateMatch = String(mimeType || "").match(/rate=(\d+)/i);
+  const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+  const numChannels = 1;
+  const bitsPerSample = 16;
+  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+  const blockAlign = (numChannels * bitsPerSample) / 8;
+
+  const wavBuffer = new ArrayBuffer(44 + len);
+  const view = new DataView(wavBuffer);
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + len, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true); // PCM chunk size
+  view.setUint16(20, 1, true); // PCM format
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitsPerSample, true);
+  writeStr(36, "data");
+  view.setUint32(40, len, true);
+
+  new Uint8Array(wavBuffer, 44).set(rawBytes);
+  return URL.createObjectURL(new Blob([wavBuffer], { type: "audio/wav" }));
+}
+
+const ttsBlobCache = new Map();
+let activeAudioEl = null;
+let activeCancelCb = null;
+let activeSpeakToken = 0;
+
+export function stopHumanAiVoice() {
+  activeSpeakToken++;
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.onplay = null;
+      activeAudioEl.onended = null;
+      activeAudioEl.onerror = null;
+      activeAudioEl.pause();
+      activeAudioEl.currentTime = 0;
+    } catch {
+      // ignore
+    }
+    activeAudioEl = null;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+  }
+  if (activeCancelCb) {
+    const cb = activeCancelCb;
+    activeCancelCb = null;
+    cb();
+  }
+}
+
+export function pauseHumanAiVoice() {
+  if (activeAudioEl && !activeAudioEl.paused) {
+    activeAudioEl.pause();
+    return true;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking) {
+    window.speechSynthesis.pause();
+    return true;
+  }
+  return false;
+}
+
+export function resumeHumanAiVoice() {
+  if (activeAudioEl && activeAudioEl.paused) {
+    activeAudioEl.play().catch(() => {});
+    return true;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.paused) {
+    window.speechSynthesis.resume();
+    return true;
+  }
+  return false;
+}
+
+export function setHumanAiVoiceRate(rate) {
+  const safeRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
+  if (activeAudioEl) {
+    activeAudioEl.playbackRate = safeRate;
+  }
+}
+
+async function fetchGeminiTtsAudio(transcript, voiceName) {
+  const apiKey = getSavedGeminiKey();
+  if (AI_PROXY_URL && !apiKey) {
+    const res = await fetch(AI_PROXY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "tts", text: transcript, voice: voiceName })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.audioBase64) {
+      throw new Error(data.error || `TTS Proxy error (${res.status})`);
+    }
+    return { audioBase64: data.audioBase64, mimeType: data.mimeType || "audio/L16;rate=24000" };
+  }
+
+  if (!apiKey) {
+    throw new Error("No Gemini API key or proxy configured.");
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${DIRECT_TTS_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: transcript }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName }
+          }
+        }
+      }
+    })
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Gemini TTS error (${res.status}): ${errText.slice(0, 120)}`);
+  }
+  const data = await res.json();
+  const partsList = data?.candidates?.[0]?.content?.parts || [];
+  const audioPart = partsList.find((p) => p?.inlineData?.data || p?.inline_data?.data);
+  const inline = audioPart?.inlineData || audioPart?.inline_data || null;
+  if (!inline?.data) {
+    throw new Error("No audio returned from Gemini TTS.");
+  }
+  return { audioBase64: inline.data, mimeType: inline.mimeType || inline.mime_type || "audio/L16;rate=24000" };
+}
+
+function speakOfflineFallback({ transcript, rate, token, onStart, onEnd, onError }) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    onError?.(new Error("Browser speech synthesis unavailable."));
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(transcript);
+  u.lang = "en-IN";
+  u.rate = rate;
+  const voices = window.speechSynthesis.getVoices();
+  const preferred =
+    voices.find((v) => /en-IN/i.test(v.lang)) ||
+    voices.find((v) => /en-(GB|US)/i.test(v.lang)) ||
+    voices[0];
+  if (preferred) u.voice = preferred;
+  u.onstart = () => {
+    if (token === activeSpeakToken) onStart?.("offline");
+  };
+  u.onend = () => {
+    if (token === activeSpeakToken) {
+      activeCancelCb = null;
+      onEnd?.();
+    }
+  };
+  u.onerror = () => {
+    if (token === activeSpeakToken) {
+      activeCancelCb = null;
+      onEnd?.();
+    }
+  };
+  window.speechSynthesis.speak(u);
+}
+
+export async function speakWithHumanAiVoice({
+  text,
+  voiceName = getSelectedTtsVoice(),
+  rate = 1.0,
+  useHumanAi = true,
+  onLoading,
+  onStart,
+  onEnd,
+  onError,
+  showToast
+}) {
+  stopHumanAiVoice();
+  const token = activeSpeakToken;
+  const transcript = cleanTextForSpeech(text);
+  if (!transcript) {
+    onEnd?.();
+    return;
+  }
+
+  activeCancelCb = () => onEnd?.();
+
+  if (!useHumanAi || (!AI_PROXY_URL && !getSavedGeminiKey())) {
+    speakOfflineFallback({ transcript, rate, token, onStart, onEnd, onError });
+    return;
+  }
+
+  const cacheKey = `${voiceName}::${transcript}`;
+  let blobUrl = ttsBlobCache.get(cacheKey);
+
+  try {
+    if (!blobUrl) {
+      onLoading?.();
+      const { audioBase64, mimeType } = await fetchGeminiTtsAudio(transcript, voiceName);
+      if (token !== activeSpeakToken) return;
+      blobUrl = pcmOrWavBase64ToBlobUrl(audioBase64, mimeType);
+      if (ttsBlobCache.size >= 40) {
+        const oldestKey = ttsBlobCache.keys().next().value;
+        const oldUrl = ttsBlobCache.get(oldestKey);
+        if (oldUrl) URL.revokeObjectURL(oldUrl);
+        ttsBlobCache.delete(oldestKey);
+      }
+      ttsBlobCache.set(cacheKey, blobUrl);
+    }
+
+    if (token !== activeSpeakToken) return;
+
+    const audio = new Audio(blobUrl);
+    audio.playbackRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
+    activeAudioEl = audio;
+
+    audio.onplay = () => {
+      if (token === activeSpeakToken) onStart?.("gemini");
+    };
+    audio.onended = () => {
+      if (token === activeSpeakToken) {
+        activeAudioEl = null;
+        activeCancelCb = null;
+        onEnd?.();
+      }
+    };
+    audio.onerror = () => {
+      if (token === activeSpeakToken) {
+        activeAudioEl = null;
+        activeCancelCb = null;
+        onEnd?.();
+      }
+    };
+
+    await audio.play();
+  } catch (err) {
+    if (token !== activeSpeakToken) return;
+    showToast?.("Human AI voice unavailable — switched to offline voice.");
+    speakOfflineFallback({ transcript, rate, token, onStart, onEnd, onError });
+  }
+}
+
+
 /**
  * Compute weak chapters & personalized AI recommendations from student records
  */
@@ -111,7 +450,7 @@ export function analyzeStudentWeakSpots(questions, records) {
 }
 
 /**
- * Call Shared Cloudflare Worker Proxy (preferred) or Direct Gemini API (v5.3)
+ * Call Shared Cloudflare Worker Proxy (preferred) or Direct Gemini API (v5.4)
  */
 async function askGeminiLive(prompt, apiKey, imagePayload = null) {
   if (AI_PROXY_URL && !apiKey) {
@@ -131,11 +470,7 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
   }
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${DIRECT_GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const parts = [
-    {
-      text: `You are an expert CBSE Class XII Physics (Code 042) board examiner and friendly tutor. Give crisp, exam-ready, step-by-step answers with formulas, SI units, and official CBSE step-marking tips.\n\nStudent request:\n${prompt}`
-    }
-  ];
+  const parts = [{ text: prompt }];
   if (imagePayload?.base64 && imagePayload?.mimeType) {
     parts.push({
       inline_data: {
@@ -306,7 +641,7 @@ function buildSmartLocalReply(userPrompt, questions, records, activeQuestion = n
 }
 
 /* ============================================================================
-   TEXTBOOK-GRADE MARKDOWN + KATEX EQUATIONS + TABLES RENDERER (v5.3)
+   TEXTBOOK-GRADE MARKDOWN + KATEX EQUATIONS + TABLES RENDERER (v5.4)
    ============================================================================ */
 function renderMathTex(tex, displayMode, escapeHtml) {
   const clean = String(tex || "").trim();
@@ -620,6 +955,12 @@ export function mountAiTutorPanel({
         </div>
         <div class="ai-key-box">
           <span class="badge ${(savedKey || AI_PROXY_URL) ? "badge-teal" : "badge-blue"}" id="aiModeBadge">${savedKey ? "Live Gemini AI Connected" : AI_PROXY_URL ? "Shared Live Gemini AI Active" : "Built-in Smart AI Active"}</span>
+          <label class="ai-voice-pill" title="Human-like Gemini AI Voice">
+            &#127897;
+            <select id="aiVoiceSelect" aria-label="Select AI Voice">
+              ${TTS_VOICES.map((v) => `<option value="${v.id}" ${v.id === getSelectedTtsVoice() ? "selected" : ""}>${escapeHtml(v.label)}</option>`).join("")}
+            </select>
+          </label>
           <button type="button" class="btn btn-secondary btn-sm" id="aiToggleKeyBtn">${savedKey ? "Update API Key" : "API Key Settings"}</button>
         </div>
       </div>
@@ -719,6 +1060,11 @@ export function mountAiTutorPanel({
   const keyDrawer = containerEl.querySelector("#aiKeyDrawer");
   const keyInput = containerEl.querySelector("#aiKeyInput");
   const modeBadge = containerEl.querySelector("#aiModeBadge");
+  const voiceSelect = containerEl.querySelector("#aiVoiceSelect");
+  voiceSelect?.addEventListener("change", () => {
+    setSelectedTtsVoice(voiceSelect.value);
+    showToast?.(`AI Voice set to ${voiceSelect.value}`);
+  });
 
   containerEl.querySelectorAll("[data-aisub]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -757,15 +1103,35 @@ export function mountAiTutorPanel({
       navigator.clipboard?.writeText(content);
       showToast?.("AI answer copied!");
     });
-    div.querySelector("[data-ai-speak]")?.addEventListener("click", () => {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const plain = content.replace(/[#*`$|>_]/g, " ").replace(/\s+/g, " ").slice(0, 1200);
-        const u = new SpeechSynthesisUtterance(plain);
-        u.lang = "en-IN";
-        window.speechSynthesis.speak(u);
-        showToast?.("Reading answer aloud…");
+    const speakBtn = div.querySelector("[data-ai-speak]");
+    speakBtn?.addEventListener("click", () => {
+      if (speakBtn.dataset.playing === "1") {
+        stopHumanAiVoice();
+        return;
       }
+      speakWithHumanAiVoice({
+        text: content,
+        voiceName: getSelectedTtsVoice(),
+        useHumanAi: true,
+        showToast,
+        onLoading: () => {
+          speakBtn.dataset.playing = "1";
+          speakBtn.classList.add("is-loading");
+          speakBtn.innerHTML = "&#9203; Generating voice…";
+        },
+        onStart: (engine) => {
+          speakBtn.dataset.playing = "1";
+          speakBtn.classList.remove("is-loading");
+          speakBtn.classList.add("is-playing");
+          speakBtn.innerHTML = "&#9209; Stop";
+          if (engine === "gemini") showToast?.(`Speaking in ${getSelectedTtsVoice()} human AI voice…`);
+        },
+        onEnd: () => {
+          speakBtn.dataset.playing = "0";
+          speakBtn.classList.remove("is-loading", "is-playing");
+          speakBtn.innerHTML = "&#128266; Listen";
+        }
+      });
     });
 
     msgBox.appendChild(div);

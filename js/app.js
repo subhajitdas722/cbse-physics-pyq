@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=5.3";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.3";
+import * as fbService from "./firebase-service.js?v=5.4";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.4";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,16 +7,16 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=5.3";
-import { createMockTestController } from "./mock-test.js?v=5.3";
-import { mountAiTutorPanel, analyzeStudentWeakSpots } from "./ai-tutor.js?v=5.3";
+} from "./physics-vault.js?v=5.4";
+import { createMockTestController } from "./mock-test.js?v=5.4";
+import { mountAiTutorPanel, analyzeStudentWeakSpots } from "./ai-tutor.js?v=5.4";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=5.3";
+} from "./student-tools.js?v=5.4";
 
 const {
   USE_FIREBASE,
@@ -1945,7 +1945,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=5.3`
+        ? `./${q.diagram_path}?v=5.4`
         : null;
 
       const diagramHtml = imgUrl

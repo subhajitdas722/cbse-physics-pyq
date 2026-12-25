@@ -1,15 +1,29 @@
 /**
- * CBSE Class XII Physics (042) — Secure Cloudflare Worker Proxy for Live Gemini AI (v5.3)
+ * CBSE Class XII Physics (042) — Secure Cloudflare Worker Proxy for Live Gemini AI + Human-Like TTS Voice (v5.4)
  * Created for Subhajit Das (The Future Scholars Academy · Physics Tuition by Subhajit)
  *
  * ENVIRONMENT VARIABLES (Settings -> Variables and Secrets):
- *   - Secret:   GEMINI_API_KEY  = <your Google AI Studio key>
- *   - Variable: ALLOWED_ORIGIN  = https://subhajitdas722.github.io
- *   - Variable: GEMINI_MODEL    = gemini-3.5-flash-lite  (optional; also supports gemini-3.8-flash or gemini-4-hydrogen)
+ *   - Secret:   GEMINI_API_KEY    = <your Google AI Studio key>
+ *   - Variable: ALLOWED_ORIGIN    = https://subhajitdas722.github.io
+ *   - Variable: GEMINI_MODEL      = gemini-3.5-flash-lite      (optional; auto-falls back to gemini-3.8-flash)
+ *   - Variable: GEMINI_TTS_MODEL  = gemini-3.8-flash-lite-tts  (optional; auto-falls back to gemini-3.8-flash-tts)
  */
 
 const DEFAULT_PRIMARY_MODEL = "gemini-3.5-flash-lite";
 const FALLBACK_MODEL = "gemini-3.8-flash";
+const DEFAULT_TTS_MODEL = "gemini-3.8-flash-lite-tts";
+const FALLBACK_TTS_MODEL = "gemini-3.8-flash-tts";
+
+const ALLOWED_TTS_VOICES = new Set([
+  "Kore",
+  "Aoede",
+  "Puck",
+  "Charon",
+  "Zephyr",
+  "Fenrir",
+  "Leda",
+  "Orus"
+]);
 
 const SYSTEM_INSTRUCTION =
   "You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and personal tutor " +
@@ -45,6 +59,25 @@ async function callGeminiModel(modelId, apiKey, parts) {
     body: JSON.stringify({
       system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
       contents: [{ role: "user", parts }]
+    })
+  });
+}
+
+async function callGeminiTtsModel(modelId, apiKey, transcript, voiceName) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: transcript }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName }
+          }
+        }
+      }
     })
   });
 }
@@ -90,6 +123,68 @@ export default {
       }
 
       const body = JSON.parse(rawBody);
+
+      // =======================================================================
+      // MODE 1: HUMAN-LIKE GEMINI TTS VOICE (gemini-3.8-flash-lite-tts)
+      // =======================================================================
+      if (body.mode === "tts") {
+        const transcript = String(body.text || "").trim().slice(0, 2600);
+        if (!transcript) {
+          return new Response(JSON.stringify({ error: "Missing text for TTS." }), {
+            status: 400,
+            headers: { ...headers, "Content-Type": "application/json" }
+          });
+        }
+
+        const requestedVoice = String(body.voice || "Kore").trim();
+        const voiceName = ALLOWED_TTS_VOICES.has(requestedVoice) ? requestedVoice : "Kore";
+
+        const primaryTts = (env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL).trim();
+        let usedTtsModel = primaryTts;
+        let ttsRes = await callGeminiTtsModel(primaryTts, env.GEMINI_API_KEY, transcript, voiceName);
+
+        if (!ttsRes.ok && [404, 429, 503].includes(ttsRes.status) && primaryTts !== FALLBACK_TTS_MODEL) {
+          usedTtsModel = FALLBACK_TTS_MODEL;
+          ttsRes = await callGeminiTtsModel(FALLBACK_TTS_MODEL, env.GEMINI_API_KEY, transcript, voiceName);
+        }
+
+        if (!ttsRes.ok) {
+          const errTxt = await ttsRes.text().catch(() => "");
+          return new Response(
+            JSON.stringify({ error: `Gemini TTS error (${ttsRes.status}): ${errTxt.slice(0, 180)}` }),
+            { status: ttsRes.status, headers: { ...headers, "Content-Type": "application/json" } }
+          );
+        }
+
+        const ttsData = await ttsRes.json();
+        const partsList = ttsData?.candidates?.[0]?.content?.parts || [];
+        const audioPart = partsList.find((p) => p?.inlineData?.data || p?.inline_data?.data);
+        const inline = audioPart?.inlineData || audioPart?.inline_data || null;
+
+        if (!inline?.data) {
+          return new Response(JSON.stringify({ error: "No audio returned from Gemini TTS." }), {
+            status: 502,
+            headers: { ...headers, "Content-Type": "application/json" }
+          });
+        }
+
+        return new Response(
+          JSON.stringify({
+            audioBase64: inline.data,
+            mimeType: inline.mimeType || inline.mime_type || "audio/L16;rate=24000",
+            model: usedTtsModel,
+            voice: voiceName
+          }),
+          {
+            status: 200,
+            headers: { ...headers, "Content-Type": "application/json" }
+          }
+        );
+      }
+
+      // =======================================================================
+      // MODE 2: LIVE AI TUTOR & HANDWRITTEN ANSWER VISION EVALUATOR
+      // =======================================================================
       const prompt = String(body.prompt || "").trim();
       const imagePayload = body.imagePayload || null;
 

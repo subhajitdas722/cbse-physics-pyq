@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — Advanced Student Power Tools (v5.3)
+ * CBSE Class XII Physics (042) — Advanced Student Power Tools (v5.4)
  * Includes:
  *  1. 3D Flip Flashcards & 60-Second Formula Blitz
  *  2. Collapsible Scientific Calculator, Physical Constants Bar, SI Converter & Scratchpad Drawer
@@ -7,7 +7,17 @@
  *  4. Hands-Free Audio Revision Mode (Web Speech API)
  */
 
-import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=5.3";
+import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=5.4";
+import {
+  TTS_VOICES,
+  getSelectedTtsVoice,
+  setSelectedTtsVoice,
+  speakWithHumanAiVoice,
+  stopHumanAiVoice,
+  pauseHumanAiVoice,
+  resumeHumanAiVoice,
+  setHumanAiVoiceRate
+} from "./ai-tutor.js?v=5.4";
 
 const BLITZ_BEST_KEY = "cbse_phy_blitz_best_v52";
 const FLASH_MASTERED_KEY = "cbse_phy_flash_mastered_v52";
@@ -627,18 +637,20 @@ export function mountDiagramDrillView({ containerEl, questions, escapeHtml, form
 }
 
 /* ============================================================================
-   4. HANDS-FREE AUDIO REVISION MODE (WEB SPEECH API)
+   4. HANDS-FREE AUDIO REVISION MODE (HUMAN AI VOICE + OFFLINE FALLBACK, v5.4)
    ============================================================================ */
 export function mountAudioRevisionView({ containerEl, questions, chapterFilter = "", escapeHtml, showToast }) {
   if (!containerEl) return;
-  const supported = typeof window !== "undefined" && "speechSynthesis" in window;
 
   let playlistMode = "formulas"; // formulas | ar | viva
+  let voiceEngine = "gemini"; // gemini | offline
+  let selectedVoice = getSelectedTtsVoice();
   let rate = 1.0;
   let autoNext = true;
   let currentIndex = 0;
   let isPlaying = false;
   let isPaused = false;
+  let isLoading = false;
 
   function buildPlaylist() {
     if (playlistMode === "formulas") {
@@ -679,54 +691,56 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
   let items = buildPlaylist();
 
   function stopSpeech() {
-    if (supported) window.speechSynthesis.cancel();
+    stopHumanAiVoice();
     isPlaying = false;
     isPaused = false;
+    isLoading = false;
   }
 
   function speakCurrent() {
-    if (!supported) {
-      showToast("Your browser does not support Web Speech audio playback.");
-      return;
-    }
     if (!items.length) return;
-    window.speechSynthesis.cancel();
     const item = items[currentIndex];
-    const utter = new SpeechSynthesisUtterance(item.speechText);
-    utter.lang = "en-IN";
-    utter.rate = rate;
-    const voices = window.speechSynthesis.getVoices();
-    const preferred =
-      voices.find((v) => /en-IN/i.test(v.lang)) ||
-      voices.find((v) => /en-(GB|US)/i.test(v.lang)) ||
-      voices[0];
-    if (preferred) utter.voice = preferred;
+    let manuallyStopped = false;
 
-    utter.onstart = () => {
-      isPlaying = true;
-      isPaused = false;
-      updateNowPlayingUi();
-    };
-    utter.onend = () => {
-      if (autoNext && isPlaying && currentIndex < items.length - 1 && document.body.contains(containerEl)) {
-        currentIndex++;
-        render();
-        speakCurrent();
-      } else {
+    speakWithHumanAiVoice({
+      text: item.speechText,
+      voiceName: selectedVoice,
+      rate,
+      useHumanAi: voiceEngine === "gemini",
+      showToast,
+      onLoading: () => {
+        isLoading = true;
+        isPlaying = false;
+        isPaused = false;
+        updateNowPlayingUi();
+      },
+      onStart: () => {
+        isLoading = false;
+        isPlaying = true;
+        isPaused = false;
+        updateNowPlayingUi();
+      },
+      onEnd: () => {
+        const wasActive = isPlaying;
+        isLoading = false;
+        isPlaying = false;
+        isPaused = false;
+        if (!manuallyStopped && autoNext && wasActive && currentIndex < items.length - 1 && document.body.contains(containerEl)) {
+          currentIndex++;
+          render();
+          speakCurrent();
+        } else {
+          updateNowPlayingUi();
+        }
+      },
+      onError: () => {
+        manuallyStopped = true;
+        isLoading = false;
         isPlaying = false;
         isPaused = false;
         updateNowPlayingUi();
       }
-    };
-    utter.onerror = () => {
-      isPlaying = false;
-      isPaused = false;
-      updateNowPlayingUi();
-    };
-    isPlaying = true;
-    isPaused = false;
-    window.speechSynthesis.speak(utter);
-    updateNowPlayingUi();
+    });
   }
 
   function updateNowPlayingUi() {
@@ -734,7 +748,15 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
     const playBtn = containerEl.querySelector("#audioPlayPauseBtn");
     if (eq) eq.classList.toggle("playing", isPlaying && !isPaused);
     if (playBtn) {
-      playBtn.innerHTML = isPlaying && !isPaused ? "&#10074;&#10074; Pause" : isPaused ? "&#9654; Resume" : "&#9654; Play";
+      if (isLoading) {
+        playBtn.innerHTML = "&#9203; Generating Voice…";
+      } else if (isPlaying && !isPaused) {
+        playBtn.innerHTML = "&#10074;&#10074; Pause";
+      } else if (isPaused) {
+        playBtn.innerHTML = "&#9654; Resume";
+      } else {
+        playBtn.innerHTML = "&#9654; Play";
+      }
     }
   }
 
@@ -748,12 +770,31 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
         <div class="audio-top-row">
           <div>
             <span class="badge badge-purple">&#127911; HANDS-FREE AUDIO REVISION</span>
-            <h3 style="margin:6px 0 2px;">Listen &amp; Revise On The Go</h3>
-            <p style="margin:0;color:var(--muted);font-size:0.88rem;">Powered by built-in browser speech synthesis — works 100% offline with zero data cost.</p>
+            <h3 style="margin:6px 0 2px;">Listen &amp; Revise With Studio Human AI Voice</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.88rem;">Choose natural <strong>Gemini Human AI Voice</strong> (free studio voices) or switch to <strong>Offline Browser Voice</strong> anytime.</p>
           </div>
           <div class="audio-eq" id="audioEqBars" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span>
           </div>
+        </div>
+
+        <div class="audio-engine-row">
+          <div class="audio-mode-pills" style="margin-bottom:0;">
+            <button type="button" class="v-ch-pill ${voiceEngine === "gemini" ? "active" : ""}" data-aengine="gemini">&#10024; Human AI Voice (Gemini)</button>
+            <button type="button" class="v-ch-pill ${voiceEngine === "offline" ? "active" : ""}" data-aengine="offline">&#9889; Offline Browser Voice</button>
+          </div>
+          ${
+            voiceEngine === "gemini"
+              ? `
+            <label class="audio-opt-label">
+              Voice:
+              <select id="audioVoiceSel">
+                ${TTS_VOICES.map((v) => `<option value="${v.id}" ${v.id === selectedVoice ? "selected" : ""}>${escapeHtml(v.label)}</option>`).join("")}
+              </select>
+            </label>
+          `
+              : ""
+          }
         </div>
 
         <div class="audio-mode-pills">
@@ -804,6 +845,23 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
 
     updateNowPlayingUi();
 
+    containerEl.querySelectorAll("[data-aengine]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopSpeech();
+        voiceEngine = btn.getAttribute("data-aengine");
+        render();
+      });
+    });
+
+    containerEl.querySelector("#audioVoiceSel")?.addEventListener("change", (e) => {
+      selectedVoice = e.target.value;
+      setSelectedTtsVoice(selectedVoice);
+      if (isPlaying || isLoading) {
+        stopSpeech();
+        speakCurrent();
+      }
+    });
+
     containerEl.querySelectorAll("[data-amode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         stopSpeech();
@@ -814,16 +872,17 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
     });
 
     containerEl.querySelector("#audioPlayPauseBtn")?.addEventListener("click", () => {
-      if (!supported) {
-        showToast("Speech synthesis not supported in this browser.");
+      if (isLoading) {
+        stopSpeech();
+        updateNowPlayingUi();
         return;
       }
       if (isPlaying && !isPaused) {
-        window.speechSynthesis.pause();
+        pauseHumanAiVoice();
         isPaused = true;
         updateNowPlayingUi();
       } else if (isPaused) {
-        window.speechSynthesis.resume();
+        resumeHumanAiVoice();
         isPaused = false;
         updateNowPlayingUi();
       } else {
@@ -837,7 +896,7 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
     });
 
     containerEl.querySelector("#audioPrevBtn")?.addEventListener("click", () => {
-      const wasPlaying = isPlaying;
+      const wasPlaying = isPlaying || isLoading;
       stopSpeech();
       currentIndex = (currentIndex - 1 + items.length) % items.length;
       render();
@@ -845,7 +904,7 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
     });
 
     containerEl.querySelector("#audioNextBtn")?.addEventListener("click", () => {
-      const wasPlaying = isPlaying;
+      const wasPlaying = isPlaying || isLoading;
       stopSpeech();
       currentIndex = (currentIndex + 1) % items.length;
       render();
@@ -854,7 +913,14 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
 
     containerEl.querySelector("#audioRateSel")?.addEventListener("change", (e) => {
       rate = Number(e.target.value) || 1.0;
-      if (isPlaying) speakCurrent();
+      if (isPlaying) {
+        if (voiceEngine === "gemini") {
+          setHumanAiVoiceRate(rate);
+        } else {
+          stopSpeech();
+          speakCurrent();
+        }
+      }
     });
 
     containerEl.querySelector("#audioAutoNext")?.addEventListener("change", (e) => {

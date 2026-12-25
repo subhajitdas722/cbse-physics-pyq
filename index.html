@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBSE Class XII Physics PYQ Portal (2023–2026)</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="modeBanner" class="mode-banner hidden">
+    <strong>Local Preview Mode:</strong> Progress &amp; edits are saved in this browser. Paste your Firebase keys in <code>js/firebase-config.js</code> to sync students &amp; live edits across all devices.
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-badge">042</span>
+        <div class="brand-text">
+          <h1>CBSE Class XII Physics PYQ Bank</h1>
+          <span>2023–2026 Main &amp; Compartment · Chapter &amp; Topic-Wise · 300-DPI Diagrams</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <a id="adminLink" href="./admin.html" class="btn btn-outline-light btn-sm" style="display:none;">Teacher Admin CMS</a>
+        <div id="authArea" class="nav-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Student Progress Strip -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total PYQ Entries</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-sub">8 Verified Papers (2023–2026)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Solved</div>
+        <div class="stat-value" id="statSolved" style="color:var(--teal);">0</div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%;"></div></div>
+        <div class="stat-sub" id="progressPct">0% mastered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Marked for Revision</div>
+        <div class="stat-value" id="statRevise" style="color:var(--amber);">0</div>
+        <div class="stat-sub">Focus before board exams</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bookmarked</div>
+        <div class="stat-value" id="statBookmarks" style="color:var(--accent);">0</div>
+        <div class="stat-sub">Quick-access favorites</div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="filter-panel">
+      <div class="filter-grid">
+        <div class="field">
+          <label for="filterChapter">NCERT Chapter</label>
+          <select id="filterChapter"><option value="">All 14 Chapters</option></select>
+        </div>
+        <div class="field">
+          <label for="filterTopic">Topic</label>
+          <select id="filterTopic"><option value="">All Topics</option></select>
+        </div>
+        <div class="field">
+          <label for="filterYear">Exam Year</label>
+          <select id="filterYear"><option value="">All Years</option></select>
+        </div>
+        <div class="field">
+          <label for="filterMarks">Marks</label>
+          <select id="filterMarks">
+            <option value="">All Marks</option>
+            <option value="1">1 Mark (MCQ / A-R)</option>
+            <option value="2">2 Marks (VSA)</option>
+            <option value="3">3 Marks (SA)</option>
+            <option value="4">4 Marks (Case Study)</option>
+            <option value="5">5 Marks (Long Answer)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterStatus">My Progress / Filter</label>
+          <select id="filterStatus">
+            <option value="">All Questions</option>
+            <option value="unattempted">Unattempted Only</option>
+            <option value="solved">Solved</option>
+            <option value="revise">Revise Later</option>
+            <option value="bookmarked">Bookmarked</option>
+            <option value="has_diagram">With Diagram Only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="searchInput">Keyword / Formula Search</label>
+          <input type="text" id="searchInput" placeholder="e.g. Wheatstone, Gauss, Bohr, prism..." />
+        </div>
+      </div>
+    </section>
+
+    <div class="results-toolbar">
+      <div class="results-count" id="resultsCount">Loading verified question bank...</div>
+      <div class="q-action-group">
+        <button class="btn btn-secondary btn-sm" id="toggleAllMsBtn">Show All Solutions</button>
+        <button class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset Filters</button>
+      </div>
+    </div>
+
+    <section class="question-list" id="questionList"></section>
+    <nav class="pagination" id="pagination"></nav>
+  </main>
+
+  <!-- Diagram Zoom Lightbox -->
+  <div id="lightbox" class="modal-backdrop hidden">
+    <img id="lightboxImg" class="lightbox-img" alt="Zoomed physics diagram" />
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

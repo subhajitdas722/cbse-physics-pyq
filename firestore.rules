@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Replace with your exact Google account email used to log into admin.html
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          "your.email@gmail.com"
+        ];
+    }
+
+    // Question bank: anyone can read; ONLY admin can create, edit, or delete
+    match /questions/{questionId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Student profiles: each student manages their own profile; admin can view all
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+
+      // Per-question attempts, bookmarks & personal notes
+      match /attempts/{questionId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read: if isAdmin();
+      }
+    }
+  }
+}

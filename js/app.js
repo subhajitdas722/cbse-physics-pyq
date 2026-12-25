@@ -23,16 +23,34 @@ const state = {
   page: 1,
   authMode: "login",
   timerSeconds: 0,
-  timerInterval: null
+  timerInterval: null,
+  questionsLoaded: false
 };
 
 const els = {
+  authGateScreen: document.getElementById("authGateScreen"),
+  physicsBgCanvas: document.getElementById("physicsBgCanvas"),
+  authCheckingBox: document.getElementById("authCheckingBox"),
+  authFormContainer: document.getElementById("authFormContainer"),
+  authPanelTitle: document.getElementById("authPanelTitle"),
+  authPanelSub: document.getElementById("authPanelSub"),
+  gateGoogleBtn: document.getElementById("gateGoogleBtn"),
+  authEmailForm: document.getElementById("authEmailForm"),
+  signupExtraFields: document.getElementById("signupExtraFields"),
+  authName: document.getElementById("authName"),
+  authBatch: document.getElementById("authBatch"),
+  authEmail: document.getElementById("authEmail"),
+  authPassword: document.getElementById("authPassword"),
+  togglePwdBtn: document.getElementById("togglePwdBtn"),
+  authSubmitBtn: document.getElementById("authSubmitBtn"),
+  forgotWrap: document.getElementById("forgotWrap"),
+  forgotPasswordBtn: document.getElementById("forgotPasswordBtn"),
+  authError: document.getElementById("authError"),
+
+  portalApp: document.getElementById("portalApp"),
   modeBanner: document.getElementById("modeBanner"),
   authArea: document.getElementById("authArea"),
   adminLink: document.getElementById("adminLink"),
-  guestCta: document.getElementById("guestCta"),
-  ctaSignUpBtn: document.getElementById("ctaSignUpBtn"),
-  ctaLoginBtn: document.getElementById("ctaLoginBtn"),
   themeToggleBtn: document.getElementById("themeToggleBtn"),
   printSheetBtn: document.getElementById("printSheetBtn"),
   timerDisplay: document.getElementById("timerDisplay"),
@@ -61,24 +79,11 @@ const els = {
   pagination: document.getElementById("pagination"),
   lightbox: document.getElementById("lightbox"),
   lightboxImg: document.getElementById("lightboxImg"),
-  authModalBackdrop: document.getElementById("authModalBackdrop"),
-  authModalTitle: document.getElementById("authModalTitle"),
-  closeAuthModalBtn: document.getElementById("closeAuthModalBtn"),
-  modalGoogleBtn: document.getElementById("modalGoogleBtn"),
-  authEmailForm: document.getElementById("authEmailForm"),
-  signupExtraFields: document.getElementById("signupExtraFields"),
-  authName: document.getElementById("authName"),
-  authBatch: document.getElementById("authBatch"),
-  authEmail: document.getElementById("authEmail"),
-  authPassword: document.getElementById("authPassword"),
-  authSubmitBtn: document.getElementById("authSubmitBtn"),
-  forgotWrap: document.getElementById("forgotWrap"),
-  forgotPasswordBtn: document.getElementById("forgotPasswordBtn"),
-  authError: document.getElementById("authError"),
   toast: document.getElementById("toast")
 };
 
 let allMsVisible = false;
+let animFrameId = null;
 
 function showToast(msg) {
   els.toast.textContent = msg;
@@ -96,12 +101,6 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-/**
- * Safely renders physics text:
- * - Escapes arbitrary HTML to prevent XSS
- * - Restores safe physics tags: <sup>, </sup>, <sub>, </sub>, <br>
- * - Converts **bold** and *italic* markers from CBSE Marking Schemes
- */
 function formatRichText(raw) {
   let safe = escapeHtml(raw);
   safe = safe
@@ -115,18 +114,9 @@ function formatRichText(raw) {
   return safe;
 }
 
-/**
- * Parses 1-mark MCQs containing (A) ... (B) ... (C) ... (D) ...
- * Returns { stem, options: [{letter, text}], correctLetter } or null.
- */
 function parseMcq(q) {
   const text = q.question_text || "";
-  if (
-    !text.includes("(A)") ||
-    !text.includes("(B)") ||
-    !text.includes("(C)") ||
-    !text.includes("(D)")
-  ) {
+  if (!text.includes("(A)") || !text.includes("(B)") || !text.includes("(C)") || !text.includes("(D)")) {
     return null;
   }
   const idxA = text.indexOf("(A)");
@@ -142,13 +132,208 @@ function parseMcq(q) {
     { letter: "C", text: text.slice(idxC + 3, idxD).trim() },
     { letter: "D", text: text.slice(idxD + 3).trim() }
   ];
-
   const msMatch = (q.marking_scheme || "").match(/\(([A-D])\)/);
-  const correctLetter = msMatch ? msMatch[1] : null;
-  return { stem, options, correctLetter };
+  return { stem, options, correctLetter: msMatch ? msMatch[1] : null };
 }
 
-/* Theme (Dark / Light) */
+/* ==========================================================================
+   ANIMATED PHYSICS PARTICLE / FIELD CANVAS (runs only on Auth Gate)
+   ========================================================================== */
+function startPhysicsCanvas() {
+  const canvas = els.physicsBgCanvas;
+  if (!canvas || animFrameId) return;
+  const ctx = canvas.getContext("2d");
+
+  let w = (canvas.width = window.innerWidth);
+  let h = (canvas.height = window.innerHeight);
+  const mouse = { x: -9999, y: -9999 };
+
+  const count = Math.min(70, Math.floor((w * h) / 18000));
+  const particles = Array.from({ length: count }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 0.65,
+    vy: (Math.random() - 0.5) * 0.65,
+    r: 1.6 + Math.random() * 2.2,
+    charge: Math.random() > 0.5 ? 1 : -1
+  }));
+
+  const onResize = () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  };
+  const onMove = (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  };
+  window.addEventListener("resize", onResize);
+  window.addEventListener("mousemove", onMove);
+
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      // Gentle cursor field interaction
+      const dxm = p.x - mouse.x;
+      const dym = p.y - mouse.y;
+      const distM = Math.hypot(dxm, dym);
+      if (distM < 130 && distM > 1) {
+        p.x += (dxm / distM) * 0.8;
+        p.y += (dym / distM) * 0.8;
+      }
+
+      // Draw field lines between nearby particles
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist < 145) {
+          const alpha = (1 - dist / 145) * 0.28;
+          ctx.strokeStyle = `rgba(94, 234, 212, ${alpha})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.charge > 0 ? "rgba(96, 165, 250, 0.85)" : "rgba(45, 212, 191, 0.85)";
+      ctx.fill();
+    }
+
+    animFrameId = requestAnimationFrame(frame);
+  }
+  frame();
+
+  startPhysicsCanvas._cleanup = () => {
+    cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("mousemove", onMove);
+  };
+}
+
+function stopPhysicsCanvas() {
+  if (startPhysicsCanvas._cleanup) {
+    startPhysicsCanvas._cleanup();
+    startPhysicsCanvas._cleanup = null;
+  }
+}
+
+/* ==========================================================================
+   AUTH GATE SWITCHING & HANDLERS
+   ========================================================================== */
+function setAuthTab(mode) {
+  state.authMode = mode;
+  els.authError.classList.add("hidden");
+  document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.authTab === mode);
+  });
+  const isSignup = mode === "signup";
+  els.authPanelTitle.textContent = isSignup ? "Create your student account" : "Welcome back";
+  els.authPanelSub.textContent = isSignup
+    ? "Start tracking your CBSE Class XII Physics mastery."
+    : "Sign in to continue your CBSE Physics board preparation.";
+  els.signupExtraFields.classList.toggle("hidden", !isSignup);
+  els.authSubmitBtn.textContent = isSignup ? "Create Free Account" : "Log In to Portal";
+  els.forgotWrap.classList.toggle("hidden", isSignup);
+}
+
+function showAuthError(msg) {
+  els.authError.textContent = msg;
+  els.authError.classList.remove("hidden");
+}
+
+function showAuthGate() {
+  els.portalApp.classList.add("hidden");
+  els.authGateScreen.classList.remove("hidden");
+  els.authCheckingBox.classList.add("hidden");
+  els.authFormContainer.classList.remove("hidden");
+  startPhysicsCanvas();
+}
+
+function showPortalWorkspace() {
+  stopPhysicsCanvas();
+  els.authGateScreen.classList.add("hidden");
+  els.portalApp.classList.remove("hidden");
+}
+
+function setupAuthHandlers() {
+  document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
+  });
+
+  els.togglePwdBtn.addEventListener("click", () => {
+    const isPwd = els.authPassword.type === "password";
+    els.authPassword.type = isPwd ? "text" : "password";
+    els.togglePwdBtn.textContent = isPwd ? "Hide" : "Show";
+  });
+
+  els.gateGoogleBtn.addEventListener("click", async () => {
+    els.authError.classList.add("hidden");
+    try {
+      const user = await signInWithGoogle();
+      if (!USE_FIREBASE) await onUserAuthenticated(user);
+      showToast("Signed in with Google!");
+    } catch (err) {
+      showAuthError(err.message);
+    }
+  });
+
+  els.authEmailForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    els.authError.classList.add("hidden");
+    const email = els.authEmail.value.trim();
+    const password = els.authPassword.value;
+    els.authSubmitBtn.disabled = true;
+    try {
+      let user;
+      if (state.authMode === "signup") {
+        user = await signUpWithEmail({
+          name: els.authName.value.trim(),
+          batch: els.authBatch.value.trim(),
+          email,
+          password
+        });
+        showToast("Account created! Welcome to the Physics Portal.");
+      } else {
+        user = await signInWithEmail(email, password);
+        showToast("Welcome back!");
+      }
+      if (!USE_FIREBASE) await onUserAuthenticated(user);
+    } catch (err) {
+      showAuthError(err.message);
+    } finally {
+      els.authSubmitBtn.disabled = false;
+    }
+  });
+
+  els.forgotPasswordBtn.addEventListener("click", async () => {
+    const email = els.authEmail.value.trim();
+    if (!email) {
+      showAuthError("Enter your email address above first, then click Forgot password.");
+      return;
+    }
+    try {
+      await sendPasswordReset(email);
+      showToast("Password reset link sent to " + email);
+    } catch (err) {
+      showAuthError(err.message);
+    }
+  });
+}
+
+/* ==========================================================================
+   PORTAL LOGIC
+   ========================================================================== */
 function initTheme() {
   const saved = localStorage.getItem("cbse_phy_theme") || "light";
   applyTheme(saved);
@@ -169,7 +354,6 @@ function applyTheme(theme) {
   }
 }
 
-/* Study Stopwatch */
 function initTimer() {
   const renderClock = () => {
     const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, "0");
@@ -198,70 +382,30 @@ function initTimer() {
   });
 }
 
-/* Auth Modal */
-function openAuthModal(mode = "login") {
-  state.authMode = mode;
-  els.authError.classList.add("hidden");
-  document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.authTab === mode);
+function renderTopbarAuth() {
+  if (!state.user) return;
+  const initial = (state.user.displayName || state.user.email || "S")[0].toUpperCase();
+  const avatar = state.user.photoURL
+    ? `<img src="${escapeHtml(state.user.photoURL)}" alt="avatar" />`
+    : `<span class="user-avatar-fallback">${escapeHtml(initial)}</span>`;
+
+  els.authArea.innerHTML = `
+    <div class="user-pill">
+      ${avatar}
+      <span>${escapeHtml(state.user.displayName || state.user.email)}</span>
+    </div>
+    <button class="btn btn-outline-light btn-sm" id="signOutBtn" type="button">Sign Out</button>
+  `;
+  document.getElementById("signOutBtn").addEventListener("click", async () => {
+    await signOutUser();
+    state.user = null;
+    state.records = {};
+    showAuthGate();
+    showToast("Signed out.");
   });
-  const isSignup = mode === "signup";
-  els.authModalTitle.textContent = isSignup ? "Create Student Account" : "Student Login";
-  els.signupExtraFields.style.display = isSignup ? "block" : "none";
-  els.authSubmitBtn.textContent = isSignup ? "Create Account" : "Log In";
-  els.forgotWrap.style.display = isSignup ? "none" : "block";
-  els.authModalBackdrop.classList.remove("hidden");
+  els.adminLink.style.display = isAdminUser(state.user) ? "inline-flex" : "none";
 }
 
-function closeAuthModal() {
-  els.authModalBackdrop.classList.add("hidden");
-}
-
-function showAuthError(msg) {
-  els.authError.textContent = msg;
-  els.authError.classList.remove("hidden");
-}
-
-function renderAuth() {
-  if (!state.user) {
-    els.authArea.innerHTML = `
-      <button class="btn btn-outline-light btn-sm" id="openLoginBtn" type="button">Log In</button>
-      <button class="btn btn-primary btn-sm" id="openSignupBtn" type="button">Sign Up</button>
-    `;
-    document.getElementById("openLoginBtn").addEventListener("click", () => openAuthModal("login"));
-    document.getElementById("openSignupBtn").addEventListener("click", () => openAuthModal("signup"));
-    els.guestCta.classList.remove("hidden");
-    els.adminLink.style.display = USE_FIREBASE ? "none" : "inline-flex";
-  } else {
-    const initial = (state.user.displayName || state.user.email || "S")[0].toUpperCase();
-    const avatar = state.user.photoURL
-      ? `<img src="${escapeHtml(state.user.photoURL)}" alt="avatar" />`
-      : `<span class="user-avatar-fallback">${escapeHtml(initial)}</span>`;
-    els.authArea.innerHTML = `
-      <div class="user-pill">
-        ${avatar}
-        <span>${escapeHtml(state.user.displayName || state.user.email)}</span>
-      </div>
-      <button class="btn btn-outline-light btn-sm" id="signOutBtn" type="button">Sign Out</button>
-    `;
-    document.getElementById("signOutBtn").addEventListener("click", async () => {
-      await signOutUser();
-      if (!USE_FIREBASE) {
-        state.user = null;
-        state.records = {};
-        renderAuth();
-        updateStats();
-        renderChapterSidebar();
-        renderQuestions();
-      }
-      showToast("Signed out.");
-    });
-    els.guestCta.classList.add("hidden");
-    els.adminLink.style.display = isAdminUser(state.user) ? "inline-flex" : "none";
-  }
-}
-
-/* Chapter Sidebar */
 function renderChapterSidebar() {
   const chMap = new Map();
   for (const q of state.questions) {
@@ -274,10 +418,9 @@ function renderChapterSidebar() {
   }
   const chapters = [...chMap.values()].sort((a, b) => a.no - b.no);
   const activeCh = els.filterChapter.value;
-
   const totalSolved = chapters.reduce((s, c) => s + c.solved, 0);
-  els.sidebarSolvedBadge.textContent = `${totalSolved} / ${state.questions.length}`;
 
+  els.sidebarSolvedBadge.textContent = `${totalSolved} / ${state.questions.length}`;
   els.chapterSidebarList.innerHTML =
     `
       <button class="chapter-nav-item ${activeCh === "" ? "active" : ""}" data-select-ch="">
@@ -361,8 +504,7 @@ function updateStats() {
   els.progressPct.textContent = `${pct}% complete`;
 
   if (mcqAttempted > 0) {
-    const acc = Math.round((mcqCorrect / mcqAttempted) * 100);
-    els.statMcqAcc.textContent = `${acc}%`;
+    els.statMcqAcc.textContent = `${Math.round((mcqCorrect / mcqAttempted) * 100)}%`;
     els.statMcqSub.textContent = `${mcqCorrect} / ${mcqAttempted} MCQs correct`;
   } else {
     els.statMcqAcc.textContent = "—";
@@ -413,7 +555,6 @@ function renderQuestions() {
 
   const start = (state.page - 1) * PAGE_SIZE;
   const slice = state.filtered.slice(start, start + PAGE_SIZE);
-
   els.resultsCount.textContent = `Showing ${slice.length} of ${total} matching questions`;
 
   if (!slice.length) {
@@ -505,7 +646,6 @@ function renderQuestions() {
           </div>
 
           <div class="q-topic-line">${escapeHtml(q.chapter_name)} &rarr; <strong>${escapeHtml(q.topic)}</strong></div>
-
           ${bodyHtml}
           ${diagramHtml}
 
@@ -529,15 +669,9 @@ function renderQuestions() {
             </div>
 
             <div class="q-action-group">
-              <button class="status-btn ${rec.status === "solved" ? "active-solved" : ""}" data-action="set-status" data-status="solved" data-qid="${escapeHtml(q.id)}">
-                Solved
-              </button>
-              <button class="status-btn ${rec.status === "revise" ? "active-revise" : ""}" data-action="set-status" data-status="revise" data-qid="${escapeHtml(q.id)}">
-                Revise Later
-              </button>
-              <button class="status-btn ${rec.bookmarked ? "active-bookmark" : ""}" data-action="toggle-bookmark" data-qid="${escapeHtml(q.id)}">
-                ${rec.bookmarked ? "Bookmarked" : "Bookmark"}
-              </button>
+              <button class="status-btn ${rec.status === "solved" ? "active-solved" : ""}" data-action="set-status" data-status="solved" data-qid="${escapeHtml(q.id)}">Solved</button>
+              <button class="status-btn ${rec.status === "revise" ? "active-revise" : ""}" data-action="set-status" data-status="revise" data-qid="${escapeHtml(q.id)}">Revise Later</button>
+              <button class="status-btn ${rec.bookmarked ? "active-bookmark" : ""}" data-action="toggle-bookmark" data-qid="${escapeHtml(q.id)}">${rec.bookmarked ? "Bookmarked" : "Bookmark"}</button>
             </div>
           </div>
 
@@ -578,18 +712,6 @@ function renderQuestions() {
   }
 }
 
-async function ensureSignedInForSave() {
-  if (state.user) return true;
-  if (!USE_FIREBASE) {
-    state.user = await signInWithGoogle();
-    renderAuth();
-    return true;
-  }
-  openAuthModal("login");
-  showToast("Please log in or sign up to save your progress.");
-  return false;
-}
-
 async function handleCardClick(e) {
   const zoomSrc = e.target.getAttribute("data-zoom");
   if (zoomSrc) {
@@ -599,7 +721,7 @@ async function handleCardClick(e) {
   }
 
   const btn = e.target.closest("[data-action]");
-  if (!btn) return;
+  if (!btn || !state.user) return;
 
   const action = btn.getAttribute("data-action");
   const qid = btn.getAttribute("data-qid");
@@ -612,45 +734,31 @@ async function handleCardClick(e) {
     }
     return;
   }
-
   if (action === "toggle-note") {
     const box = document.getElementById(`note-box-${qid}`);
     if (box) box.classList.toggle("hidden");
     return;
   }
 
+  const current = state.records[qid] || {};
+
   if (action === "pick-mcq") {
     const choice = btn.getAttribute("data-choice");
     const correct = btn.getAttribute("data-correct");
     const isCorrect = correct ? choice === correct : false;
-    const current = state.records[qid] || {};
     const nextStatus = isCorrect ? "solved" : current.status || "revise";
-    state.records[qid] = {
-      ...current,
-      mcqChoice: choice,
-      mcqCorrect: isCorrect,
-      status: nextStatus
-    };
+    state.records[qid] = { ...current, mcqChoice: choice, mcqCorrect: isCorrect, status: nextStatus };
     updateStats();
     renderChapterSidebar();
     renderQuestions();
-    if (state.user) {
-      await saveUserRecord(
-        state.user.uid,
-        qid,
-        { mcqChoice: choice, mcqCorrect: isCorrect, status: nextStatus },
-        computeSummaryCounts()
-      );
-    }
+    await saveUserRecord(
+      state.user.uid,
+      qid,
+      { mcqChoice: choice, mcqCorrect: isCorrect, status: nextStatus },
+      computeSummaryCounts()
+    );
     showToast(isCorrect ? "Correct answer! Marked as Solved." : `Incorrect — official answer is (${correct}).`);
-    return;
-  }
-
-  if (!(await ensureSignedInForSave())) return;
-
-  const current = state.records[qid] || {};
-
-  if (action === "set-status") {
+  } else if (action === "set-status") {
     const targetStatus = btn.getAttribute("data-status");
     const nextStatus = current.status === targetStatus ? "" : targetStatus;
     state.records[qid] = { ...current, status: nextStatus };
@@ -675,86 +783,41 @@ async function handleCardClick(e) {
   }
 }
 
-function setupAuthModalHandlers() {
-  els.closeAuthModalBtn.addEventListener("click", closeAuthModal);
-  els.ctaLoginBtn.addEventListener("click", () => openAuthModal("login"));
-  els.ctaSignUpBtn.addEventListener("click", () => openAuthModal("signup"));
+async function ensureQuestionsLoaded() {
+  if (state.questionsLoaded) return;
+  const { questions } = await fetchAllQuestions();
+  state.questions = questions;
+  state.questionsLoaded = true;
+  populateChapterFilter();
+  populateTopicFilter();
+  populateYearFilter();
+}
 
-  document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => openAuthModal(btn.dataset.authTab));
-  });
-
-  els.modalGoogleBtn.addEventListener("click", async () => {
-    try {
-      const user = await signInWithGoogle();
-      closeAuthModal();
-      if (!USE_FIREBASE) {
-        state.user = user;
-        state.records = await fetchUserRecords(user.uid);
-        renderAuth();
-        updateStats();
-        renderChapterSidebar();
-        renderQuestions();
-      }
-      showToast("Signed in with Google!");
-    } catch (err) {
-      showAuthError(err.message);
-    }
-  });
-
-  els.authEmailForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    els.authError.classList.add("hidden");
-    const email = els.authEmail.value.trim();
-    const password = els.authPassword.value;
-    try {
-      let user;
-      if (state.authMode === "signup") {
-        user = await signUpWithEmail({
-          name: els.authName.value.trim(),
-          batch: els.authBatch.value.trim(),
-          email,
-          password
-        });
-        showToast("Account created! Welcome to the PYQ Portal.");
-      } else {
-        user = await signInWithEmail(email, password);
-        showToast("Welcome back!");
-      }
-      closeAuthModal();
-      if (!USE_FIREBASE) {
-        state.user = user;
-        state.records = await fetchUserRecords(user.uid);
-        renderAuth();
-        updateStats();
-        renderChapterSidebar();
-        renderQuestions();
-      }
-    } catch (err) {
-      showAuthError(err.message);
-    }
-  });
-
-  els.forgotPasswordBtn.addEventListener("click", async () => {
-    const email = els.authEmail.value.trim();
-    if (!email) {
-      showAuthError("Enter your email address above first, then click Forgot password.");
-      return;
-    }
-    try {
-      await sendPasswordReset(email);
-      showToast("Password reset link sent to " + email);
-    } catch (err) {
-      showAuthError(err.message);
-    }
-  });
+async function onUserAuthenticated(user) {
+  state.user = user;
+  showPortalWorkspace();
+  renderTopbarAuth();
+  try {
+    await ensureQuestionsLoaded();
+    state.records = await fetchUserRecords(user.uid);
+    updateStats();
+    applyFilters(true);
+  } catch (err) {
+    els.questionList.innerHTML = `
+      <div class="empty-state">
+        <h3>Failed to load questions</h3>
+        <p>${escapeHtml(err.message)}</p>
+      </div>
+    `;
+  }
 }
 
 async function init() {
   if (!USE_FIREBASE) els.modeBanner.classList.remove("hidden");
   initTheme();
   initTimer();
-  setupAuthModalHandlers();
+  setupAuthHandlers();
+  startPhysicsCanvas();
 
   els.questionList.addEventListener("click", handleCardClick);
   els.lightbox.addEventListener("click", () => els.lightbox.classList.add("hidden"));
@@ -795,30 +858,14 @@ async function init() {
     renderQuestions();
   });
 
-  try {
-    const { questions } = await fetchAllQuestions();
-    state.questions = questions;
-    populateChapterFilter();
-    populateTopicFilter();
-    populateYearFilter();
-    updateStats();
-    applyFilters(true);
-  } catch (err) {
-    els.questionList.innerHTML = `
-      <div class="empty-state">
-        <h3>Failed to load questions</h3>
-        <p>${escapeHtml(err.message)}</p>
-      </div>
-    `;
-  }
-
   await subscribeAuth(async (user) => {
-    state.user = user;
-    renderAuth();
-    state.records = user ? await fetchUserRecords(user.uid) : {};
-    updateStats();
-    renderChapterSidebar();
-    renderQuestions();
+    if (user) {
+      await onUserAuthenticated(user);
+    } else {
+      state.user = null;
+      state.records = {};
+      showAuthGate();
+    }
   });
 }
 

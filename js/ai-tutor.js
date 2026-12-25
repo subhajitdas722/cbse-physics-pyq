@@ -89,7 +89,7 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
     return proxyData.reply || "No response received from AI Proxy.";
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
   const parts = [
     {
       text: `You are an expert CBSE Class XII Physics (Code 042) board examiner and friendly tutor. Give crisp, exam-ready, step-by-step answers with formulas, SI units, and official CBSE step-marking tips.\n\nStudent request:\n${prompt}`

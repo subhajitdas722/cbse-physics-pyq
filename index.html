@@ -16,7 +16,6 @@
     <div class="orb orb-2" aria-hidden="true"></div>
 
     <div class="auth-gate-shell">
-      <!-- Left Showcase Panel -->
       <div class="auth-showcase">
         <div>
           <div class="auth-brand-row">
@@ -58,7 +57,6 @@
         </div>
       </div>
 
-      <!-- Right Glass Login / Sign Up Panel -->
       <div class="auth-panel">
         <div id="authCheckingBox" class="auth-checking">
           <div class="spinner"></div>
@@ -129,7 +127,7 @@
   </section>
 
   <!-- ====================================================================
-       AUTHENTICATED STUDENT PORTAL
+       AUTHENTICATED PORTAL (DASHBOARD + QUESTION BANK)
        ==================================================================== -->
   <div id="portalApp" class="hidden">
     <div id="modeBanner" class="mode-banner hidden">
@@ -138,13 +136,18 @@
 
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="./index.html">
+        <div class="brand" id="brandHomeBtn">
           <span class="brand-badge">042</span>
           <div class="brand-text">
-            <h1>CBSE Class XII Physics PYQ Portal</h1>
-            <span>2023–2026 Board &amp; Compartment · Interactive MCQs · 300-DPI Diagrams</span>
+            <h1>CBSE Class XII Physics</h1>
+            <span>2023–2026 Verified PYQ Hub</span>
           </div>
-        </a>
+        </div>
+
+        <nav class="view-switcher" aria-label="Portal sections">
+          <button type="button" class="view-tab-btn active" data-view="dashboard">Dashboard</button>
+          <button type="button" class="view-tab-btn" data-view="questions">Question Bank</button>
+        </nav>
 
         <div class="nav-actions">
           <div class="timer-pill" title="Practice Stopwatch">
@@ -153,14 +156,95 @@
             <button id="timerResetBtn" type="button">Reset</button>
           </div>
           <button id="themeToggleBtn" class="btn btn-outline-light btn-sm" type="button">Dark Mode</button>
-          <button id="printSheetBtn" class="btn btn-outline-light btn-sm" type="button">Print Sheet</button>
+          <button id="printSheetBtn" class="btn btn-outline-light btn-sm" type="button">Print</button>
           <a id="adminLink" href="./admin.html" class="btn btn-outline-light btn-sm" style="display:none;">Teacher Admin</a>
           <div id="authArea" class="nav-actions"></div>
         </div>
       </div>
     </header>
 
-    <div class="app-shell">
+    <!-- VIEW 1: ORGANIZED STUDENT DASHBOARD -->
+    <section id="viewDashboard" class="dashboard-wrap">
+      <div class="dash-hero">
+        <div>
+          <div class="dash-greeting-kicker">CBSE Class XII Physics (Code 042) · Board Command Center</div>
+          <h2 id="dashGreeting">Welcome back!</h2>
+          <p id="dashSubtitle">Pick any NCERT chapter below or jump straight into interactive MCQs and high-weightage board questions.</p>
+          <div class="dash-cta-row">
+            <button type="button" class="btn-hero-white" id="dashContinueBtn">Start / Continue Practice &rarr;</button>
+            <button type="button" class="btn-hero-glass" id="dashMcqDrillBtn">Practice 102 Interactive MCQs</button>
+            <button type="button" class="btn-hero-glass" id="dashReviseBtn">Review Marked Questions</button>
+          </div>
+        </div>
+
+        <div class="mastery-ring-box" aria-label="Overall mastery percentage">
+          <svg class="mastery-ring-svg" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+            <circle class="ring-fg" id="masteryRingFg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+          </svg>
+          <div class="ring-center">
+            <strong id="ringPct">0%</strong>
+            <span>Mastered</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clickable KPI Cards -->
+      <div class="dash-kpi-grid">
+        <div class="dash-kpi-card" data-quick-filter="solved">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Solved PYQs</span>
+            <span class="dash-kpi-pill badge-teal">Progress</span>
+          </div>
+          <div class="dash-kpi-val" id="dashSolvedVal">0 / 284</div>
+          <div class="dash-kpi-sub">Click to view solved questions</div>
+        </div>
+
+        <div class="dash-kpi-card" data-quick-filter="mcq_only">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">MCQ Accuracy</span>
+            <span class="dash-kpi-pill badge-blue">Self-Test</span>
+          </div>
+          <div class="dash-kpi-val" id="dashMcqVal">—</div>
+          <div class="dash-kpi-sub" id="dashMcqSub">102 interactive MCQs ready</div>
+        </div>
+
+        <div class="dash-kpi-card" data-quick-filter="revise">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Needs Revision</span>
+            <span class="dash-kpi-pill badge-amber">Priority</span>
+          </div>
+          <div class="dash-kpi-val" id="dashReviseVal">0</div>
+          <div class="dash-kpi-sub">Click to review flagged questions</div>
+        </div>
+
+        <div class="dash-kpi-card" data-quick-filter="bookmarked">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Bookmarks &amp; Notes</span>
+            <span class="dash-kpi-pill badge-purple">Saved</span>
+          </div>
+          <div class="dash-kpi-val" id="dashBookmarkVal">0</div>
+          <div class="dash-kpi-sub" id="dashNotesSub">0 personal notes written</div>
+        </div>
+      </div>
+
+      <!-- 14 NCERT Chapters Visual Grid -->
+      <div class="section-head">
+        <h3>NCERT Chapters &amp; 4-Year Board Weightage</h3>
+        <span>Click any chapter to practice its topic-wise PYQs</span>
+      </div>
+      <div id="dashChapterGrid" class="chapter-cards-grid"></div>
+
+      <!-- Quick Paper Launchers -->
+      <div class="section-head">
+        <h3>Browse by Board &amp; Compartment Paper (2023–2026)</h3>
+        <span>8 complete verified papers · 560 total marks</span>
+      </div>
+      <div id="dashYearGrid" class="year-papers-grid"></div>
+    </section>
+
+    <!-- VIEW 2: ADVANCED QUESTION BANK -->
+    <section id="viewQuestions" class="app-shell hidden">
       <aside class="sidebar">
         <div class="sidebar-title">
           <span>NCERT Chapters</span>
@@ -170,30 +254,6 @@
       </aside>
 
       <main>
-        <section class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Total PYQs</div>
-            <div class="stat-value" id="statTotal">—</div>
-            <div class="stat-sub">8 Verified Papers (2023–2026)</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Mastered / Solved</div>
-            <div class="stat-value" id="statSolved" style="color:var(--teal);">0</div>
-            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%;"></div></div>
-            <div class="stat-sub" id="progressPct">0% complete</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">MCQ Accuracy</div>
-            <div class="stat-value" id="statMcqAcc" style="color:var(--accent);">—</div>
-            <div class="stat-sub" id="statMcqSub">Click any (A)–(D) option to test</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Revise &amp; Bookmarks</div>
-            <div class="stat-value" id="statRevise" style="color:var(--amber);">0</div>
-            <div class="stat-sub"><span id="statBookmarks">0</span> bookmarked</div>
-          </div>
-        </section>
-
         <section class="filter-panel">
           <div class="filter-grid">
             <div class="field">
@@ -233,23 +293,26 @@
             </div>
             <div class="field">
               <label for="searchInput">Keyword / Formula Search</label>
-              <input type="text" id="searchInput" placeholder="e.g. Wheatstone, Gauss, Bohr, prism..." />
+              <input type="text" id="searchInput" placeholder="e.g. Wheatstone, Gauss, Bohr..." />
             </div>
           </div>
         </section>
 
         <div class="results-toolbar">
-          <div class="results-count" id="resultsCount">Loading verified question bank...</div>
           <div class="q-action-group">
-            <button class="btn btn-secondary btn-sm" id="toggleAllMsBtn">Show All Solutions</button>
-            <button class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset Filters</button>
+            <button class="btn btn-secondary btn-sm" id="backToDashBtn" type="button">&larr; Dashboard</button>
+            <div class="results-count" id="resultsCount">Loading verified question bank...</div>
+          </div>
+          <div class="q-action-group">
+            <button class="btn btn-secondary btn-sm" id="toggleAllMsBtn" type="button">Show All Solutions</button>
+            <button class="btn btn-secondary btn-sm" id="resetFiltersBtn" type="button">Reset Filters</button>
           </div>
         </div>
 
         <section class="question-list" id="questionList"></section>
         <nav class="pagination" id="pagination"></nav>
       </main>
-    </div>
+    </section>
   </div>
 
   <!-- Diagram Zoom Lightbox -->

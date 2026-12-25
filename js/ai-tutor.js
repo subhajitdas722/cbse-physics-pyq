@@ -131,7 +131,11 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
   }
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${DIRECT_GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const parts = [{ text: prompt }];
+  const parts = [
+    {
+      text: `You are an expert CBSE Class XII Physics (Code 042) board examiner and friendly tutor. Give crisp, exam-ready, step-by-step answers with formulas, SI units, and official CBSE step-marking tips.\n\nStudent request:\n${prompt}`
+    }
+  ];
   if (imagePayload?.base64 && imagePayload?.mimeType) {
     parts.push({
       inline_data: {

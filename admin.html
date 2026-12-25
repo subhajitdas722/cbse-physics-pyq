@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Teacher Admin CMS — CBSE Class XII Physics PYQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -16,13 +19,13 @@
       <a class="brand" href="./index.html">
         <span class="brand-badge">ADMIN</span>
         <div class="brand-text">
-          <h1>Teacher Admin CMS &amp; Student Records</h1>
-          <span>Live Q&amp;A Editor · Firebase Sync · Google Drive Attachments &amp; Backups</span>
+          <h1>Teacher Admin CMS</h1>
+          <span>Live Q&amp;A Editor · Student Records · Drive Backups</span>
         </div>
       </a>
 
       <div class="nav-actions">
-        <a href="./index.html" class="btn btn-outline-light btn-sm">&larr; Student Portal</a>
+        <a href="./index.html" class="btn btn-outline-light btn-sm">&larr; Portal</a>
         <div id="authArea" class="nav-actions"></div>
       </div>
     </div>
@@ -54,11 +57,11 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="tabQuestions">Manage Questions &amp; Answers</button>
         <button class="tab-btn" data-tab="tabStudents">Student Records</button>
-        <button class="tab-btn" data-tab="tabSync">Firebase Seed &amp; Google Drive Backup</button>
+        <button class="tab-btn" data-tab="tabSync">Firebase Seed &amp; Google Drive</button>
       </div>
 
       <section id="tabQuestions" class="tab-panel active">
-        <div class="filter-panel">
+        <div class="filter-panel" style="display:block;">
           <div class="filter-grid">
             <div class="field">
               <label for="adminChapterFilter">Filter by Chapter</label>
@@ -92,8 +95,8 @@
 
       <section id="tabStudents" class="tab-panel">
         <div class="results-toolbar">
-          <div class="results-count">Live progress synced from Firebase Firestore (<code>users/{uid}</code>)</div>
-          <button class="btn btn-primary btn-sm" id="exportCsvBtn">Export Student Records CSV (for Google Sheets / Drive)</button>
+          <div class="results-count">Live progress synced from Firebase Firestore</div>
+          <button class="btn btn-primary btn-sm" id="exportCsvBtn">Export CSV (Google Sheets / Drive)</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -104,8 +107,8 @@
                 <th>Batch / Class</th>
                 <th>Solved</th>
                 <th>MCQ Accuracy</th>
-                <th>Revise Later</th>
-                <th>Bookmarks</th>
+                <th>Revise</th>
+                <th>Saved</th>
                 <th>Last Active</th>
               </tr>
             </thead>
@@ -117,7 +120,7 @@
       <section id="tabSync" class="tab-panel">
         <div class="tool-card">
           <h3>1. One-Click Seed Firestore from Bundled JSON</h3>
-          <p>Run this once after connecting Firebase to upload all 284 verified 2023–2026 CBSE Class XII Physics questions into your live Cloud Firestore <code>questions</code> collection.</p>
+          <p>Upload all 284 verified 2023–2026 CBSE Class XII Physics entries into your live Cloud Firestore <code>questions</code> collection.</p>
           <div class="q-action-group">
             <button class="btn btn-primary" id="seedBtn">Seed All 284 Questions to Firestore</button>
             <span id="seedStatus" style="font-size:0.86rem;color:var(--muted);"></span>

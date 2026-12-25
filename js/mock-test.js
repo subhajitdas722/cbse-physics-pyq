@@ -1,10 +1,14 @@
 /**
- * CBSE Class XII Physics (042) — Timed Board Mock Test Engine
+ * CBSE Class XII Physics (042) — AI-Powered Timed Board Mock Test Engine (v5.2)
  * Supports:
  * - Full 70-Mark CBSE Board Blueprint (33 Qs · 3 Hours: 16×1M, 5×2M, 7×3M, 2×4M, 3×5M)
- * - Quick 35-Mark Mini-Mock (17 Qs · 90 Min)
- * - Chapter-Specific Timed Drill (15 Qs · 45 Min)
+ * - Quick 35-Mark Mini-Mock (16 Qs · 90 Min)
+ * - AI Weak-Spot Adaptive Mock (14 Qs · 60 Min — targets your lowest-mastery chapters & mistakes!)
+ * - Chapter-Specific Timed Drill (12 Qs · 45 Min)
+ * + Embedded AI Mock Coach & Post-Exam AI Analysis
  */
+
+import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=5.2";
 
 const MOCK_HISTORY_KEY = "cbse_phy_mock_history_v5";
 
@@ -38,10 +42,12 @@ function saveMockHistory(entry) {
 export function createMockTestController({
   containerEl,
   getQuestions,
+  getRecords = () => ({}),
   parseMcq,
   formatRichText,
   escapeHtml,
-  showToast
+  showToast,
+  onAskAiQuestion = null
 }) {
   let session = null;
   let timerId = null;
@@ -64,18 +70,28 @@ export function createMockTestController({
     stopTimer();
     session = null;
     const qs = getQuestions();
+    const recs = getRecords();
     const chapters = [...new Map(qs.map((q) => [q.chapter_no, q.chapter_name])).entries()].sort((a, b) => a[0] - b[0]);
     const hist = getMockHistory();
+    const analysis = analyzeStudentWeakSpots(qs, recs);
+    const weakNames = analysis.weakest.slice(0, 3).map((w) => `Ch ${w.ch}: ${w.name}`).join(" · ");
 
     containerEl.innerHTML = `
       <div class="mock-lobby">
         <div class="mock-hero">
-          <span class="badge badge-teal" style="margin-bottom:8px;">OFFICIAL CBSE BLUEPRINT SIMULATOR</span>
+          <span class="badge badge-teal" style="margin-bottom:8px;">AI-POWERED CBSE BOARD EXAM SIMULATOR</span>
           <h2>Timed Board Mock Test Center</h2>
-          <p>Generate realistic timed CBSE Class XII Physics exams directly from your verified 2023–2026 PYQ bank with live Question Palette, auto-graded Section A MCQs, and self-evaluation rubrics for Sections B–E.</p>
+          <p>Generate realistic CBSE Class XII Physics exams from your verified 2023–2026 PYQ bank—or let our AI pick an adaptive weak-spot paper tailored to your progress.</p>
         </div>
 
         <div class="mock-preset-grid">
+          <div class="mock-preset-card mock-ai-card">
+            <span class="badge badge-purple">&#10024; AI ADAPTIVE PAPER</span>
+            <h3>AI Weak-Spot Smart Mock</h3>
+            <p>Auto-targets your lowest-mastery chapters &amp; mistakes (<strong>${escapeHtml(weakNames || "All high-weightage chapters")}</strong>) — 14 Qs · 60 Min.</p>
+            <button type="button" class="btn btn-primary" data-start-mock="ai_adaptive">Start AI Adaptive Mock &rarr;</button>
+          </div>
+
           <div class="mock-preset-card">
             <span class="badge badge-navy">FULL BOARD EXAM</span>
             <h3>70-Mark CBSE Full Paper</h3>
@@ -84,7 +100,7 @@ export function createMockTestController({
           </div>
 
           <div class="mock-preset-card">
-            <span class="badge badge-purple">HALF-LENGTH SPRINT</span>
+            <span class="badge badge-blue">HALF-LENGTH SPRINT</span>
             <h3>35-Mark Mini-Mock</h3>
             <p>Balanced board sprint: 8×1M, 3×2M, 3×3M, 1×4M Case Study, 1×5M Long Answer (16 Qs · 90 Min).</p>
             <button type="button" class="btn btn-primary" data-start-mock="mini35">Start 35-Mark Sprint &rarr;</button>
@@ -100,6 +116,9 @@ export function createMockTestController({
             <button type="button" class="btn btn-success" data-start-mock="chapter">Start Chapter Test &rarr;</button>
           </div>
         </div>
+
+        <!-- Embedded AI Mock Coach right on the Mock Test Page -->
+        <div id="mockAiCoachRoot" style="margin-top:24px;"></div>
 
         ${
           hist.length
@@ -128,15 +147,48 @@ export function createMockTestController({
     containerEl.querySelectorAll("[data-start-mock]").forEach((btn) => {
       btn.addEventListener("click", () => startMock(btn.getAttribute("data-start-mock")));
     });
+
+    const coachEl = containerEl.querySelector("#mockAiCoachRoot");
+    if (coachEl) {
+      mountAiTutorPanel({
+        containerEl: coachEl,
+        getQuestions,
+        getRecords,
+        escapeHtml,
+        showToast,
+        compact: true
+      });
+    }
   }
 
   function startMock(mode) {
     const qs = getQuestions();
+    const recs = getRecords();
     let paper = [];
     let title = "";
     let durationSec = 10800;
 
-    if (mode === "full70") {
+    if (mode === "ai_adaptive") {
+      title = "AI Weak-Spot Adaptive Mock";
+      durationSec = 60 * 60;
+      const { weakest } = analyzeStudentWeakSpots(qs, recs);
+      const weakChs = new Set(weakest.slice(0, 4).map((w) => w.ch));
+      const priorityPool = qs.filter((q) => {
+        const r = recs[q.id];
+        return weakChs.has(Number(q.chapter_no)) || r?.status === "revise" || r?.mcqCorrect === false;
+      });
+      const pool = priorityPool.length >= 14 ? priorityPool : qs;
+      paper = [
+        ...pickN(pool.filter((q) => Number(q.marks) === 1 && parseMcq(q)), 6),
+        ...pickN(pool.filter((q) => Number(q.marks) === 2), 3),
+        ...pickN(pool.filter((q) => Number(q.marks) === 3), 3),
+        ...pickN(pool.filter((q) => Number(q.marks) === 4), 1),
+        ...pickN(pool.filter((q) => Number(q.marks) === 5), 1)
+      ];
+      if (paper.length < 10) {
+        paper = pickN(pool, Math.min(14, pool.length)).sort((a, b) => Number(a.marks) - Number(b.marks));
+      }
+    } else if (mode === "full70") {
       title = "CBSE 70-Mark Full Board Mock";
       durationSec = 3 * 3600;
       paper = [
@@ -176,11 +228,11 @@ export function createMockTestController({
       maxMarks,
       idx: 0,
       remainingSec: durationSec,
-      answers: {}, // idx -> choice letter or text
+      answers: {},
       review: new Set(),
       visited: new Set([0]),
       submitted: false,
-      selfScores: {} // idx -> marks awarded by self-check for non-MCQ
+      selfScores: {}
     };
 
     timerId = setInterval(() => {
@@ -232,7 +284,7 @@ export function createMockTestController({
 
           ${
             q.diagram_path
-              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=5.0" alt="Exam figure" style="max-height:280px;" /></div>`
+              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=5.2" alt="Exam figure" style="max-height:280px;" /></div>`
               : ""
           }
 
@@ -336,7 +388,6 @@ export function createMockTestController({
   function submitExam() {
     stopTimer();
     session.submitted = true;
-    // Auto-grade Section A MCQs
     session.paper.forEach((q, i) => {
       const mcq = parseMcq(q);
       if (mcq) {
@@ -352,13 +403,26 @@ export function createMockTestController({
     const totalScore = Object.values(session.selfScores).reduce((s, v) => s + Number(v || 0), 0);
     const pct = Math.round((totalScore / session.maxMarks) * 100);
 
+    // AI Chapter-Wise Diagnostic for this mock paper
+    const chBreak = new Map();
+    session.paper.forEach((q, i) => {
+      const key = `Ch ${q.chapter_no}: ${q.chapter_name}`;
+      if (!chBreak.has(key)) chBreak.set(key, { earned: 0, max: 0 });
+      const b = chBreak.get(key);
+      b.earned += Number(session.selfScores[i] || 0);
+      b.max += Number(q.marks || 1);
+    });
+    const weakInMock = [...chBreak.entries()]
+      .map(([name, v]) => ({ name, pct: Math.round((v.earned / Math.max(1, v.max)) * 100), ...v }))
+      .sort((a, b) => a.pct - b.pct);
+
     containerEl.innerHTML = `
       <div class="mock-report">
         <div class="dash-hero" style="margin-bottom:18px;">
           <div>
-            <div class="dash-greeting-kicker">MOCK EXAM EVALUATION REPORT</div>
+            <div class="dash-greeting-kicker">AI MOCK EXAM EVALUATION REPORT</div>
             <h2>${escapeHtml(session.title)}</h2>
-            <p>Section A MCQs are auto-graded. For subjective questions (2M–5M), compare your answer against the Official CBSE Marking Scheme below and award yourself marks to finalize your board score.</p>
+            <p>Section A MCQs are auto-graded. For 2M–5M questions, award marks using the Official CBSE Marking Scheme below, or click <strong>Ask AI to Explain</strong> on any question.</p>
             <div class="dash-cta-row">
               <button type="button" class="btn-hero-white" id="saveMockReportBtn">Save Final Score (${totalScore}/${session.maxMarks})</button>
               <button type="button" class="btn-hero-glass" id="newMockBtn">Take Another Mock</button>
@@ -367,6 +431,22 @@ export function createMockTestController({
           <div class="ring-center" style="position:static;background:rgba(255,255,255,0.12);padding:18px 26px;border-radius:16px;">
             <strong style="font-size:2rem;">${totalScore} / ${session.maxMarks}</strong>
             <span>${pct}% Score</span>
+          </div>
+        </div>
+
+        <div class="tool-card" style="margin-bottom:18px;">
+          <h3>&#10024; AI Chapter-Wise Score Diagnostic</h3>
+          <div class="error-summary-grid" style="margin-top:10px;">
+            ${weakInMock
+              .map(
+                (w) => `
+              <div class="err-stat-row">
+                <div class="err-stat-top"><span>${escapeHtml(w.name)}</span><strong>${w.earned} / ${w.max} (${w.pct}%)</strong></div>
+                <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${w.pct}%"></div></div>
+              </div>
+            `
+              )
+              .join("")}
           </div>
         </div>
 
@@ -386,7 +466,8 @@ export function createMockTestController({
                         <span class="badge badge-blue">${q.marks}M</span>
                         <span class="badge badge-gray">Ch ${q.chapter_no}: ${escapeHtml(q.chapter_name)}</span>
                       </div>
-                      <div>
+                      <div class="q-action-group">
+                        ${onAskAiQuestion ? `<button type="button" class="btn btn-secondary btn-sm" data-mock-ask-ai="${i}">&#10024; Ask AI</button>` : ""}
                         ${
                           mcq
                             ? `<span class="badge ${awarded > 0 ? "badge-teal" : "badge-amber"}">${awarded > 0 ? "Auto-Graded: Correct (+1)" : `Your ans: ${ans || "Skipped"} · Key: (${mcq.correctLetter})`}</span>`
@@ -422,6 +503,13 @@ export function createMockTestController({
       });
     });
 
+    containerEl.querySelectorAll("[data-mock-ask-ai]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = session.paper[Number(btn.getAttribute("data-mock-ask-ai"))];
+        if (q && onAskAiQuestion) onAskAiQuestion(q);
+      });
+    });
+
     containerEl.querySelector("#saveMockReportBtn").addEventListener("click", () => {
       saveMockHistory({
         title: session.title,
@@ -436,5 +524,5 @@ export function createMockTestController({
     containerEl.querySelector("#newMockBtn").addEventListener("click", renderLobby);
   }
 
-  return { renderLobby };
+  return { mount: renderLobby, renderLobby };
 }

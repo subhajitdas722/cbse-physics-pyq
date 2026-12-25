@@ -1,19 +1,20 @@
-const CACHE_NAME = "cbse-physics-042-v5.0";
+const CACHE_NAME = "cbse-phy-pyq-v5-2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
   "./manifest.json",
   "./icon.svg",
-  "./css/styles.css?v=5.0",
-  "./js/app.js?v=5.0",
-  "./js/admin.js?v=5.0",
-  "./js/firebase-service.js?v=5.0",
+  "./css/styles.css?v=5.2",
+  "./js/app.js?v=5.2",
+  "./js/admin.js?v=5.2",
+  "./js/firebase-service.js?v=5.2",
   "./js/firebase-config.js",
-  "./js/drive-utils.js?v=5.0",
-  "./js/physics-vault.js?v=5.0",
-  "./js/mini-labs.js?v=5.0",
-  "./js/mock-test.js?v=5.0",
+  "./js/drive-utils.js?v=5.2",
+  "./js/physics-vault.js?v=5.2",
+  "./js/mock-test.js?v=5.2",
+  "./js/ai-tutor.js?v=5.2",
+  "./js/student-tools.js?v=5.2",
   "./data/cbse_physics_2023_2026_website_data.json"
 ];
 
@@ -34,25 +35,17 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  // Skip Firebase / Google APIs so auth & Firestore always stay live
-  if (
-    url.hostname.includes("googleapis.com") ||
-    url.hostname.includes("firebaseio.com") ||
-    url.hostname.includes("gstatic.com")
-  ) {
-    return;
-  }
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
         .then((res) => {
-          if (res && res.status === 200 && res.type === "basic") {
+          if (res && res.status === 200) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return res;
         })

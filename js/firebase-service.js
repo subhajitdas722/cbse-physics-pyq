@@ -1,5 +1,5 @@
 /**
- * Unified Data & Auth Service v5.0 (Non-blocking Auth + Firestore + Leaderboard + Local Fallback)
+ * Unified Data & Auth Service v5.2 (Non-blocking Auth + Firestore + Leaderboard + Local Fallback)
  */
 
 import {
@@ -419,4 +419,151 @@ function sortQuestions(a, b) {
   if ((a.topic || "") !== (b.topic || "")) return (a.topic || "").localeCompare(b.topic || "");
   if ((b.year || 0) !== (a.year || 0)) return (b.year || 0) - (a.year || 0);
   return (a.q_no || 0) - (b.q_no || 0);
+}
+
+
+/**
+ * Per-Question Doubt Room (Firestore subcollection questions/{qid}/doubts + Local Fallback)
+ */
+const LOCAL_DOUBTS_KEY = "cbse_phy_local_doubts_v52";
+
+function readLocalDoubtsMap() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_DOUBTS_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalDoubtsMap(map) {
+  localStorage.setItem(LOCAL_DOUBTS_KEY, JSON.stringify(map));
+}
+
+function sortDoubts(list) {
+  return [...list].sort((a, b) => {
+    if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+    const upDiff = (b.upvotes?.length || 0) - (a.upvotes?.length || 0);
+    if (upDiff !== 0) return upDiff;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
+}
+
+export async function fetchQuestionDoubts(questionId) {
+  if (!questionId) return [];
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      const snap = await fbFsMod.getDocs(
+        fbFsMod.collection(db, "questions", questionId, "doubts")
+      );
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      return sortDoubts(list);
+    } catch (err) {
+      console.warn("Firestore doubts fallback:", err.message);
+    }
+  }
+  const map = readLocalDoubtsMap();
+  return sortDoubts(map[questionId] || []);
+}
+
+export async function postQuestionDoubt(questionId, { uid, authorName, isAdmin = false, text }) {
+  const cleanText = String(text || "").trim();
+  if (!questionId || !cleanText) return null;
+  const doubtObj = {
+    id: "d_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    questionId,
+    uid: uid || "guest",
+    authorName: authorName || "Student",
+    isAdmin: Boolean(isAdmin),
+    pinned: Boolean(isAdmin),
+    upvotes: [],
+    text: cleanText,
+    createdAt: new Date().toISOString()
+  };
+
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.setDoc(
+        fbFsMod.doc(db, "questions", questionId, "doubts", doubtObj.id),
+        doubtObj
+      );
+      return doubtObj;
+    } catch (err) {
+      console.warn("Firestore doubt write fallback:", err.message);
+    }
+  }
+  const map = readLocalDoubtsMap();
+  map[questionId] = [doubtObj, ...(map[questionId] || [])];
+  writeLocalDoubtsMap(map);
+  return doubtObj;
+}
+
+export async function togglePinDoubt(questionId, doubtId, nextPinned) {
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.setDoc(
+        fbFsMod.doc(db, "questions", questionId, "doubts", doubtId),
+        { pinned: Boolean(nextPinned) },
+        { merge: true }
+      );
+      return true;
+    } catch (err) {
+      console.warn("Firestore doubt pin fallback:", err.message);
+    }
+  }
+  const map = readLocalDoubtsMap();
+  map[questionId] = (map[questionId] || []).map((d) =>
+    d.id === doubtId ? { ...d, pinned: Boolean(nextPinned) } : d
+  );
+  writeLocalDoubtsMap(map);
+  return true;
+}
+
+export async function upvoteDoubt(questionId, doubtId, uid) {
+  if (!uid) return;
+  const list = await fetchQuestionDoubts(questionId);
+  const target = list.find((d) => d.id === doubtId);
+  if (!target) return;
+  const set = new Set(target.upvotes || []);
+  if (set.has(uid)) set.delete(uid);
+  else set.add(uid);
+  const nextUpvotes = [...set];
+
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.setDoc(
+        fbFsMod.doc(db, "questions", questionId, "doubts", doubtId),
+        { upvotes: nextUpvotes },
+        { merge: true }
+      );
+      return nextUpvotes;
+    } catch (err) {
+      console.warn("Firestore doubt upvote fallback:", err.message);
+    }
+  }
+  const map = readLocalDoubtsMap();
+  map[questionId] = (map[questionId] || []).map((d) =>
+    d.id === doubtId ? { ...d, upvotes: nextUpvotes } : d
+  );
+  writeLocalDoubtsMap(map);
+  return nextUpvotes;
+}
+
+export async function deleteQuestionDoubt(questionId, doubtId) {
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.deleteDoc(fbFsMod.doc(db, "questions", questionId, "doubts", doubtId));
+      return true;
+    } catch (err) {
+      console.warn("Firestore doubt delete fallback:", err.message);
+    }
+  }
+  const map = readLocalDoubtsMap();
+  map[questionId] = (map[questionId] || []).filter((d) => d.id !== doubtId);
+  writeLocalDoubtsMap(map);
+  return true;
 }

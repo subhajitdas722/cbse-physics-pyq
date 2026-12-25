@@ -1,8 +1,22 @@
-import * as fbService from "./firebase-service.js?v=5.0";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.0";
-import { CHAPTER_FORMULAS, TOP_DERIVATIONS, PRACTICAL_VIVA, getQuestionHint } from "./physics-vault.js?v=5.0";
-import { mountMiniLab, getRelatedLab } from "./mini-labs.js?v=5.0";
-import { createMockTestController } from "./mock-test.js?v=5.0";
+import * as fbService from "./firebase-service.js?v=5.2";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.2";
+import {
+  CHAPTER_FORMULAS,
+  TOP_DERIVATIONS,
+  PRACTICAL_VIVA,
+  getQuestionHint,
+  getLinkedQuestionsForFormula,
+  getFormulaById
+} from "./physics-vault.js?v=5.2";
+import { createMockTestController } from "./mock-test.js?v=5.2";
+import { mountAiTutorPanel, analyzeStudentWeakSpots } from "./ai-tutor.js?v=5.2";
+import {
+  mountFlashcardsView,
+  mountFormulaBlitzView,
+  mountDiagramDrillView,
+  mountAudioRevisionView,
+  initCalcScratchpadDrawer
+} from "./student-tools.js?v=5.2";
 
 const {
   USE_FIREBASE,
@@ -13,8 +27,16 @@ const {
   fetchAllQuestions,
   fetchUserRecords,
   saveUserRecord,
-  fetchLeaderboard
+  fetchLeaderboard,
+  fetchQuestionDoubts,
+  postQuestionDoubt,
+  togglePinDoubt,
+  upvoteDoubt,
+  deleteQuestionDoubt
 } = fbService;
+
+const EXAM_DATE_KEY = "cbse_phy_exam_date_v52";
+const TODAY_SOLVED_KEY = "cbse_phy_today_solved_v52";
 
 const PAGE_SIZE = 20;
 const STREAK_KEY = "cbse_phy_streak_v5";
@@ -53,9 +75,13 @@ const state = {
   worksheetMode: false,
   worksheetSelected: new Set(),
   activeAssignment: null,
+  activeFormulaFilter: null,
   vaultTab: "formulas",
+  vaultChapter: "",
   vaultSearch: "",
-  activeLabId: "prism",
+  highlightFormulaId: null,
+  aiContextQuestion: null,
+  aiInitialMode: "chat",
   deferredPrompt: null
 };
 
@@ -94,18 +120,18 @@ const els = {
   viewDashboard: document.getElementById("viewDashboard"),
   viewQuestions: document.getElementById("viewQuestions"),
   viewMockTest: document.getElementById("viewMockTest"),
-  viewLabs: document.getElementById("viewLabs"),
   viewVault: document.getElementById("viewVault"),
+  viewAiTutor: document.getElementById("viewAiTutor"),
   mockTestRoot: document.getElementById("mockTestRoot"),
-  miniLabsRoot: document.getElementById("miniLabsRoot"),
   vaultRoot: document.getElementById("vaultRoot"),
+  aiTutorRoot: document.getElementById("aiTutorRoot"),
 
   dashGreeting: document.getElementById("dashGreeting"),
   dashSubtitle: document.getElementById("dashSubtitle"),
   dashContinueBtn: document.getElementById("dashContinueBtn"),
   dashMockBtn: document.getElementById("dashMockBtn"),
   dashMcqDrillBtn: document.getElementById("dashMcqDrillBtn"),
-  dashReviseBtn: document.getElementById("dashReviseBtn"),
+  dashAiBtn: document.getElementById("dashAiBtn"),
   masteryRingFg: document.getElementById("masteryRingFg"),
   ringPct: document.getElementById("ringPct"),
   dashSolvedVal: document.getElementById("dashSolvedVal"),
@@ -128,6 +154,13 @@ const els = {
   assignmentTitle: document.getElementById("assignmentTitle"),
   assignmentMeta: document.getElementById("assignmentMeta"),
   exitAssignmentBtn: document.getElementById("exitAssignmentBtn"),
+
+  formulaFilterBanner: document.getElementById("formulaFilterBanner"),
+  formulaBannerTitle: document.getElementById("formulaBannerTitle"),
+  formulaBannerEq: document.getElementById("formulaBannerEq"),
+  formulaBannerUnits: document.getElementById("formulaBannerUnits"),
+  backToVaultBtn: document.getElementById("backToVaultBtn"),
+  exitFormulaFilterBtn: document.getElementById("exitFormulaFilterBtn"),
 
   sidebarBackdrop: document.getElementById("sidebarBackdrop"),
   chapterSidebar: document.getElementById("chapterSidebar"),
@@ -158,10 +191,25 @@ const els = {
   questionList: document.getElementById("questionList"),
   pagination: document.getElementById("pagination"),
 
+  globalCalcBtn: document.getElementById("globalCalcBtn"),
+  examDateInput: document.getElementById("examDateInput"),
+  cdDays: document.getElementById("cdDays"),
+  cdHours: document.getElementById("cdHours"),
+  cdMins: document.getElementById("cdMins"),
+  cdDailyQuota: document.getElementById("cdDailyQuota"),
+  cdTodayDoneLbl: document.getElementById("cdTodayDoneLbl"),
+  cdTodayBar: document.getElementById("cdTodayBar"),
+  cdFocusHint: document.getElementById("cdFocusHint"),
+  cdFocusChapterBtn: document.getElementById("cdFocusChapterBtn"),
+  cdOpenEvalBtn: document.getElementById("cdOpenEvalBtn"),
+
   lightbox: document.getElementById("lightbox"),
   lightboxImg: document.getElementById("lightboxImg"),
   toast: document.getElementById("toast")
 };
+
+let calcDrawer = null;
+let countdownTimer = null;
 
 let allMsVisible = false;
 let animFrameId = null;
@@ -261,8 +309,7 @@ function computeNextReviewPatch(current, nextStatus) {
 }
 
 /* ==========================================================================
-   FUTURISTIC STRUCTURED PARSERS: MCQ, ASSERTION-REASON, OR-CHOICE, SUB-PARTS
-   (Preserves 100% of v4.1 parser fixes + adds interactive 4M Case Study MCQs)
+   STRUCTURED PARSERS: MCQ, ASSERTION-REASON, OR-CHOICE, SUB-PARTS, CASE STUDY
    ========================================================================== */
 function parseMcq(q) {
   if (Number(q.marks) !== 1) return null;
@@ -310,7 +357,6 @@ function parseCaseStudyAnswers(msText) {
   const map = {};
   if (!msText) return map;
   const clean = String(msText).replace(/\*\*/g, "");
-  // Matches patterns like (i) (B), (ii) (C), (iv)(a) (C), (iv)(b) (B)
   const re = /\((i|ii|iii|iv|v)\)(?:\s*\(([a-b])\))?\s*[:\-–]?\s*\(([A-D])\)/gi;
   let m;
   while ((m = re.exec(clean)) !== null) {
@@ -764,37 +810,96 @@ function stopPhysicsCanvas() {
 }
 
 /* ==========================================================================
-   FORMULA, DERIVATION & PRACTICAL VIVA VAULT VIEW
+   COLOURFUL, MEANINGFUL FORMULA VAULT WITH SMART PYQ LINKING
    ========================================================================== */
+function openFormulaLinkedQuestions(formulaId) {
+  const f = getFormulaById(formulaId);
+  if (!f) return;
+  const linked = getLinkedQuestionsForFormula(f, f.chapterNo, state.questions);
+  if (!linked.length) {
+    showToast(`No direct PYQs found for ${f.label}; opening Chapter ${f.chapterNo} PYQs.`);
+    openFilteredQuestions({ chapter: String(f.chapterNo) });
+    return;
+  }
+  state.activeFormulaFilter = {
+    formula: f,
+    ids: new Set(linked.map((q) => q.id))
+  };
+  els.formulaBannerTitle.textContent = `Ch ${f.chapterNo}: ${f.label} (${linked.length} Matching PYQs)`;
+  els.formulaBannerEq.innerHTML = f.eq;
+  els.formulaBannerUnits.textContent = `${f.units} · ${f.whenToUse}`;
+  els.formulaFilterBanner.classList.remove("hidden");
+
+  els.filterChapter.value = "";
+  populateTopicFilter();
+  els.filterTopic.value = "";
+  els.filterYear.value = "";
+  els.filterMarks.value = "";
+  els.filterStatus.value = "";
+  els.searchInput.value = "";
+  els.mobileSearchInput.value = "";
+  applyFilters(true);
+  switchView("questions");
+}
+
 function renderVaultView() {
   if (!els.vaultRoot) return;
   const q = state.vaultSearch.trim().toLowerCase();
+  const chFilter = state.vaultChapter;
+
+  const totalFormulas = Object.values(CHAPTER_FORMULAS).reduce((s, c) => s + c.formulas.length, 0);
 
   let contentHtml = "";
   if (state.vaultTab === "formulas") {
-    const cards = Object.entries(CHAPTER_FORMULAS)
+    const sections = Object.entries(CHAPTER_FORMULAS)
+      .filter(([no]) => !chFilter || String(no) === String(chFilter))
       .map(([no, ch]) => {
         const filteredFormulas = q
-          ? ch.formulas.filter((f) => `${ch.name} ${f.label} ${f.eq} ${f.note}`.toLowerCase().includes(q))
+          ? ch.formulas.filter((f) =>
+              `${ch.name} ${ch.unit} ${f.label} ${f.eq} ${f.units} ${f.whenToUse} ${(f.keywords || []).join(" ")}`.toLowerCase().includes(q)
+            )
           : ch.formulas;
         if (!filteredFormulas.length) return "";
+
         return `
-          <div class="vault-card">
-            <div class="vault-card-head">
-              <span class="ch-num-tag">CH ${String(no).padStart(2, "0")}</span>
-              <h4>${escapeHtml(ch.name)}</h4>
+          <div class="vault-chapter-section">
+            <div class="vault-chapter-banner" style="--ch-accent:${ch.accent}">
+              <div>
+                <span class="vault-unit-pill">${escapeHtml(ch.unit)}</span>
+                <h3>Ch ${String(no).padStart(2, "0")}: ${escapeHtml(ch.name)}</h3>
+              </div>
+              <button type="button" class="btn btn-outline-light btn-sm" data-vault-open-ch="${no}">All Ch ${no} PYQs &rarr;</button>
             </div>
-            <div class="vault-formula-list">
+
+            <div class="formula-cards-grid">
               ${filteredFormulas
-                .map(
-                  (f) => `
-                <div class="vault-formula-row">
-                  <div class="vf-label">${escapeHtml(f.label)}</div>
-                  <div class="vf-eq">${f.eq}</div>
-                  <div class="vf-note">${escapeHtml(f.note)}</div>
-                </div>
-              `
-                )
+                .map((f) => {
+                  const linked = getLinkedQuestionsForFormula(f, no, state.questions);
+                  const isHi = state.highlightFormulaId === f.id;
+                  return `
+                    <article class="formula-rich-card ${ch.theme} ${isHi ? "formula-pulse" : ""}" id="fcard-${escapeHtml(f.id)}" style="--f-accent:${ch.accent}">
+                      <div class="f-card-top">
+                        <span class="f-ch-pill">Ch ${no}</span>
+                        <h4>${escapeHtml(f.label)}</h4>
+                      </div>
+                      <div class="vf-eq-box">${f.eq}</div>
+                      <div class="vf-units-row">
+                        <span class="vf-meta-tag">Units &amp; Symbols</span>
+                        <span>${escapeHtml(f.units)}</span>
+                      </div>
+                      <div class="vf-tip-row">
+                        <span class="vf-meta-tag tip">Board Tip</span>
+                        <span>${escapeHtml(f.whenToUse)}</span>
+                      </div>
+                      <div class="f-card-footer">
+                        <span class="f-pyq-count">${linked.length} Verified PYQ${linked.length === 1 ? "" : "s"}</span>
+                        <button type="button" class="f-practice-btn" data-practice-formula="${escapeHtml(f.id)}">
+                          ${linked.length ? `Practice ${linked.length} Linked PYQs &rarr;` : `Browse Ch ${no} PYQs &rarr;`}
+                        </button>
+                      </div>
+                    </article>
+                  `;
+                })
                 .join("")}
             </div>
           </div>
@@ -802,24 +907,35 @@ function renderVaultView() {
       })
       .filter(Boolean)
       .join("");
-    contentHtml = `<div class="vault-grid">${cards || `<div class="empty-state">No formulas matched "${escapeHtml(state.vaultSearch)}".</div>`}</div>`;
+
+    contentHtml = sections || `<div class="empty-state">No formulas matched "${escapeHtml(state.vaultSearch)}".</div>`;
   } else if (state.vaultTab === "derivations") {
-    const list = TOP_DERIVATIONS.filter((d) => !q || `${d.title} ${d.steps} ch ${d.ch}`.toLowerCase().includes(q));
+    const list = TOP_DERIVATIONS.filter(
+      (d) => (!chFilter || String(d.ch) === String(chFilter)) && (!q || `${d.title} ${d.steps} ch ${d.ch}`.toLowerCase().includes(q))
+    );
     contentHtml = `
       <div class="vault-grid">
         ${list
-          .map(
-            (d) => `
-          <div class="vault-card">
-            <div class="vault-card-head">
-              <span class="ch-num-tag">CH ${String(d.ch).padStart(2, "0")}</span>
-              <span class="badge badge-amber">${escapeHtml(d.freq)}</span>
-            </div>
-            <h4 style="margin:8px 0 6px;">${escapeHtml(d.title)}</h4>
-            <p class="vf-note" style="font-size:0.92rem;line-height:1.55;">${escapeHtml(d.steps)}</p>
-          </div>
-        `
-          )
+          .map((d) => {
+            const ch = CHAPTER_FORMULAS[d.ch];
+            return `
+              <div class="formula-rich-card" style="--f-accent:${ch?.accent || "#2563eb"}">
+                <div class="f-card-top">
+                  <span class="f-ch-pill">CH ${String(d.ch).padStart(2, "0")}</span>
+                  <span class="badge badge-amber">${escapeHtml(d.freq)}</span>
+                </div>
+                <h4 style="margin:6px 0 8px;font-size:1.03rem;">${escapeHtml(d.title)}</h4>
+                <div class="vf-tip-row">
+                  <span class="vf-meta-tag tip">Derivation Roadmap</span>
+                  <span>${escapeHtml(d.steps)}</span>
+                </div>
+                <div class="f-card-footer">
+                  <span class="f-pyq-count">${escapeHtml(ch?.name || "")}</span>
+                  <button type="button" class="f-practice-btn" data-vault-open-ch="${d.ch}">Practice Ch ${d.ch} PYQs &rarr;</button>
+                </div>
+              </div>
+            `;
+          })
           .join("")}
       </div>
     `;
@@ -830,9 +946,12 @@ function renderVaultView() {
         ${list
           .map(
             (p) => `
-          <div class="vault-card">
-            <h4>${escapeHtml(p.exp)}</h4>
-            <div class="vf-note" style="margin:4px 0 10px;"><strong>Apparatus:</strong> ${escapeHtml(p.apparatus)}</div>
+          <div class="formula-rich-card" style="--f-accent:#0d9488">
+            <h4 style="margin:0 0 8px;font-size:1.04rem;">${escapeHtml(p.exp)}</h4>
+            <div class="vf-units-row" style="margin-bottom:10px;">
+              <span class="vf-meta-tag">Apparatus</span>
+              <span>${escapeHtml(p.apparatus)}</span>
+            </div>
             <ul class="viva-list">
               ${p.viva.map((v) => `<li>${escapeHtml(v)}</li>`).join("")}
             </ul>
@@ -844,23 +963,104 @@ function renderVaultView() {
     `;
   }
 
+  const chPills =
+    `<button type="button" class="v-ch-pill ${chFilter === "" ? "active" : ""}" data-vault-ch="">All 14 Chapters</button>` +
+    Object.entries(CHAPTER_FORMULAS)
+      .map(
+        ([no, ch]) =>
+          `<button type="button" class="v-ch-pill ${String(chFilter) === String(no) ? "active" : ""}" style="--pill-c:${ch.accent}" data-vault-ch="${no}">Ch ${no}</button>`
+      )
+      .join("");
+
+  const interactiveTabs = ["flashcards", "blitz", "diagrams", "audio"];
+  const isInteractive = interactiveTabs.includes(state.vaultTab);
+  const diagCount = state.questions.filter((item) => item.diagram_path).length;
+
   els.vaultRoot.innerHTML = `
     <div class="vault-toolbar">
-      <div class="tabs" style="margin-bottom:0;">
-        <button type="button" class="tab-btn ${state.vaultTab === "formulas" ? "active" : ""}" data-vault-tab="formulas">14-Chapter Formulas</button>
-        <button type="button" class="tab-btn ${state.vaultTab === "derivations" ? "active" : ""}" data-vault-tab="derivations">Top Board Derivations</button>
-        <button type="button" class="tab-btn ${state.vaultTab === "viva" ? "active" : ""}" data-vault-tab="viva">Practical &amp; Viva Voce</button>
+      <div class="tabs" style="margin-bottom:0;flex-wrap:wrap;">
+        <button type="button" class="tab-btn ${state.vaultTab === "formulas" ? "active" : ""}" data-vault-tab="formulas">Formulas (${totalFormulas})</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "flashcards" ? "active" : ""}" data-vault-tab="flashcards">&#127183; Flashcards</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "blitz" ? "active" : ""}" data-vault-tab="blitz">&#9889; 60s Blitz</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "diagrams" ? "active" : ""}" data-vault-tab="diagrams">&#128208; Diagrams (${diagCount})</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "audio" ? "active" : ""}" data-vault-tab="audio">&#127911; Audio Mode</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "derivations" ? "active" : ""}" data-vault-tab="derivations">Derivations (${TOP_DERIVATIONS.length})</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "viva" ? "active" : ""}" data-vault-tab="viva">Viva (${PRACTICAL_VIVA.length})</button>
       </div>
-      <input type="search" id="vaultSearchInput" class="vault-search" placeholder="Filter formulas, derivations, viva..." value="${escapeHtml(state.vaultSearch)}" />
+      ${!isInteractive ? `<input type="search" id="vaultSearchInput" class="vault-search" placeholder="Search formula, symbol, unit, or topic..." value="${escapeHtml(state.vaultSearch)}" />` : ""}
     </div>
-    ${contentHtml}
+    ${!["viva", "diagrams"].includes(state.vaultTab) ? `<div class="vault-ch-pills">${chPills}</div>` : ""}
+    ${isInteractive ? `<div id="vaultInteractiveMount"></div>` : contentHtml}
   `;
+
+  if (isInteractive) {
+    const mountEl = els.vaultRoot.querySelector("#vaultInteractiveMount");
+    if (state.vaultTab === "flashcards") {
+      mountFlashcardsView({
+        containerEl: mountEl,
+        chapterFilter: state.vaultChapter,
+        escapeHtml,
+        showToast,
+        onPracticeFormula: openFormulaLinkedQuestions
+      });
+    } else if (state.vaultTab === "blitz") {
+      mountFormulaBlitzView({
+        containerEl: mountEl,
+        chapterFilter: state.vaultChapter,
+        escapeHtml,
+        showToast
+      });
+    } else if (state.vaultTab === "diagrams") {
+      mountDiagramDrillView({
+        containerEl: mountEl,
+        questions: state.questions,
+        escapeHtml,
+        formatRichText,
+        onOpenQuestion: (targetQ) => {
+          state.activeFormulaFilter = null;
+          els.formulaFilterBanner.classList.add("hidden");
+          els.filterChapter.value = String(targetQ.chapter_no);
+          populateTopicFilter();
+          els.filterYear.value = String(targetQ.year);
+          els.filterMarks.value = "";
+          els.filterStatus.value = "";
+          els.searchInput.value = targetQ.topic || "";
+          els.mobileSearchInput.value = targetQ.topic || "";
+          applyFilters(true);
+          switchView("questions");
+        }
+      });
+    } else if (state.vaultTab === "audio") {
+      mountAudioRevisionView({
+        containerEl: mountEl,
+        questions: state.questions,
+        chapterFilter: state.vaultChapter,
+        escapeHtml,
+        showToast
+      });
+    }
+  }
 
   els.vaultRoot.querySelectorAll("[data-vault-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.vaultTab = btn.getAttribute("data-vault-tab");
       renderVaultView();
     });
+  });
+
+  els.vaultRoot.querySelectorAll("[data-vault-ch]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.vaultChapter = btn.getAttribute("data-vault-ch");
+      renderVaultView();
+    });
+  });
+
+  els.vaultRoot.querySelectorAll("[data-practice-formula]").forEach((btn) => {
+    btn.addEventListener("click", () => openFormulaLinkedQuestions(btn.getAttribute("data-practice-formula")));
+  });
+
+  els.vaultRoot.querySelectorAll("[data-vault-open-ch]").forEach((btn) => {
+    btn.addEventListener("click", () => openFilteredQuestions({ chapter: btn.getAttribute("data-vault-open-ch") }));
   });
 
   const inp = els.vaultRoot.querySelector("#vaultSearchInput");
@@ -874,6 +1074,12 @@ function renderVaultView() {
         restored.setSelectionRange(restored.value.length, restored.value.length);
       }
     });
+  }
+
+  if (state.highlightFormulaId) {
+    const target = document.getElementById(`fcard-${state.highlightFormulaId}`);
+    if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+    state.highlightFormulaId = null;
   }
 }
 
@@ -891,13 +1097,19 @@ function closeMobileDrawer() {
   els.sidebarBackdrop.classList.remove("open");
 }
 
+function openAiForQuestion(q, mode = "chat") {
+  state.aiContextQuestion = q;
+  state.aiInitialMode = mode;
+  switchView("aitutor");
+}
+
 function switchView(viewName, opts = {}) {
   state.activeView = viewName;
   els.viewDashboard.classList.toggle("hidden", viewName !== "dashboard");
   els.viewQuestions.classList.toggle("hidden", viewName !== "questions");
   els.viewMockTest.classList.toggle("hidden", viewName !== "mocktest");
-  els.viewLabs.classList.toggle("hidden", viewName !== "labs");
   els.viewVault.classList.toggle("hidden", viewName !== "vault");
+  els.viewAiTutor.classList.toggle("hidden", viewName !== "aitutor");
 
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === viewName);
@@ -916,23 +1128,45 @@ function switchView(viewName, opts = {}) {
       mockController = createMockTestController({
         containerEl: els.mockTestRoot,
         getQuestions: () => state.questions,
+        getRecords: () => state.records,
         parseMcq,
         formatRichText,
         escapeHtml,
-        showToast
+        showToast,
+        onAskAiQuestion: openAiForQuestion
       });
     }
     mockController.mount();
-  } else if (viewName === "labs") {
-    if (opts.labId) state.activeLabId = opts.labId;
-    mountMiniLab(els.miniLabsRoot, state.activeLabId);
   } else if (viewName === "vault") {
+    if (opts.tab) state.vaultTab = String(opts.tab);
+    if (opts.chapter !== undefined) state.vaultChapter = String(opts.chapter);
+    if (opts.formulaId) {
+      state.vaultTab = "formulas";
+      state.highlightFormulaId = opts.formulaId;
+    }
     renderVaultView();
+  } else if (viewName === "aitutor") {
+    const ctxQ = state.aiContextQuestion;
+    const initMode = opts.mode || state.aiInitialMode || "chat";
+    state.aiContextQuestion = null;
+    state.aiInitialMode = "chat";
+    mountAiTutorPanel({
+      containerEl: els.aiTutorRoot,
+      getQuestions: () => state.questions,
+      getRecords: () => state.records,
+      escapeHtml,
+      showToast,
+      initialQuestion: ctxQ,
+      initialMode: initMode,
+      compact: false
+    });
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function openFilteredQuestions({ chapter = "", year = "", status = "" } = {}) {
+  state.activeFormulaFilter = null;
+  if (els.formulaFilterBanner) els.formulaFilterBanner.classList.add("hidden");
   els.filterChapter.value = chapter;
   populateTopicFilter();
   els.filterTopic.value = "";
@@ -946,7 +1180,7 @@ function openFilteredQuestions({ chapter = "", year = "", status = "" } = {}) {
 }
 
 /* ==========================================================================
-   ORGANIZED STUDENT DASHBOARD (v5.0: Predicted Score, Streak, Spaced Rep, Errors, Leaderboard)
+   ORGANIZED STUDENT DASHBOARD
    ========================================================================== */
 function computePredictedScore() {
   if (!state.questions.length) return 0;
@@ -1031,7 +1265,63 @@ async function renderLeaderboardSection(summary) {
     .join("");
 }
 
+
+function getTodaySolvedCount() {
+  try {
+    const data = JSON.parse(localStorage.getItem(TODAY_SOLVED_KEY) || "{}");
+    return data.date === getTodayKey() ? Number(data.count || 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function incrementTodaySolvedCount() {
+  const today = getTodayKey();
+  const cur = getTodaySolvedCount();
+  localStorage.setItem(TODAY_SOLVED_KEY, JSON.stringify({ date: today, count: cur + 1 }));
+}
+
+function getExamDateStr() {
+  return localStorage.getItem(EXAM_DATE_KEY) || "2027-02-20";
+}
+
+function renderExamCountdownPlanner() {
+  if (!els.examDateInput || !els.cdDays) return;
+  const dateStr = getExamDateStr();
+  els.examDateInput.value = dateStr;
+
+  const target = new Date(`${dateStr}T10:30:00`);
+  const now = new Date();
+  const diffMs = Math.max(0, target.getTime() - now.getTime());
+  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+
+  els.cdDays.textContent = String(days);
+  els.cdHours.textContent = String(hours).padStart(2, "0");
+  els.cdMins.textContent = String(mins).padStart(2, "0");
+
+  const summary = computeSummaryCounts();
+  const remaining = Math.max(0, state.questions.length - summary.solvedCount);
+  const safeDays = Math.max(1, days);
+  const dailyQuota = Math.max(3, Math.min(25, Math.ceil(remaining / safeDays)));
+  const todayDone = getTodaySolvedCount();
+  const pct = Math.min(100, Math.round((todayDone / dailyQuota) * 100));
+
+  els.cdDailyQuota.textContent = `${dailyQuota} PYQs / day`;
+  els.cdTodayDoneLbl.textContent = `${todayDone} / ${dailyQuota} done today`;
+  els.cdTodayBar.style.width = `${pct}%`;
+
+  const weakInfo = analyzeStudentWeakSpots(state.questions, state.records);
+  const topWeak = weakInfo.weakest[0];
+  if (topWeak) {
+    els.cdFocusHint.innerHTML = `Priority Chapter: <strong>Ch ${topWeak.ch}: ${escapeHtml(topWeak.name)}</strong> (${topWeak.solved}/${topWeak.total} solved · ${remaining} PYQs remaining overall)`;
+    els.cdFocusChapterBtn.dataset.focusCh = String(topWeak.ch);
+  }
+}
+
 function renderDashboard() {
+  renderExamCountdownPlanner();
   const total = state.questions.length;
   const summary = computeSummaryCounts();
   const { solvedCount, dueCount, bookmarkCount, notesCount, mcqAttempted, mcqCorrect, streakDays, predictedScore, errorSummary } = summary;
@@ -1041,7 +1331,7 @@ function renderDashboard() {
   els.dashGreeting.textContent = `Welcome back, ${firstName}!`;
   els.dashSubtitle.textContent =
     solvedCount === 0
-      ? "Choose any NCERT chapter below, start a 70-mark timed mock test, or explore live Physics simulations."
+      ? "Choose any NCERT chapter below, start an AI-adaptive mock test, or explore colourful formula cards linked directly to PYQs."
       : `You've mastered ${solvedCount} of ${total} CBSE Physics PYQs (${pct}%). Predicted Board Score: ${predictedScore}/70.`;
 
   const circumference = 314.16;
@@ -1064,7 +1354,6 @@ function renderDashboard() {
     els.dashMcqSub.textContent = "123 MCQs & A–R ready";
   }
 
-  // Error-Leak Summary
   if (els.dashErrorTagsGrid) {
     const totalTags = Object.values(errorSummary).reduce((a, b) => a + b, 0);
     els.dashErrorTagsGrid.innerHTML = ERROR_TAGS.map((tag) => {
@@ -1507,6 +1796,7 @@ function applyFilters(resetPage = true) {
 
   state.filtered = state.questions.filter((q) => {
     if (state.activeAssignment && !state.activeAssignment.ids.includes(q.id)) return false;
+    if (state.activeFormulaFilter && !state.activeFormulaFilter.ids.has(q.id)) return false;
     if (ch && String(q.chapter_no) !== ch) return false;
     if (topic && q.topic !== topic) return false;
     if (year && String(q.year) !== year) return false;
@@ -1655,7 +1945,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=5.0`
+        ? `./${q.diagram_path}?v=5.2`
         : null;
 
       const diagramHtml = imgUrl
@@ -1673,7 +1963,6 @@ function renderQuestions() {
         `
         : "";
 
-      const relatedLab = getRelatedLab(q);
       const ytId = extractYouTubeId(q.youtube_url);
       const hintData = getQuestionHint(q);
 
@@ -1706,11 +1995,9 @@ function renderQuestions() {
               </div>
 
               <div class="q-header-tools">
-                ${
-                  relatedLab
-                    ? `<button type="button" class="icon-pill-btn lab-pill-btn" data-action="open-lab" data-lab-id="${escapeHtml(relatedLab.id)}">&#9883; Lab</button>`
-                    : ""
-                }
+                <button type="button" class="icon-pill-btn ai-pill-btn" data-action="ask-ai-q" data-qid="${escapeHtml(q.id)}">&#10024; Ask AI</button>
+                ${Number(q.marks) >= 2 ? `<button type="button" class="icon-pill-btn eval-pill-btn" data-action="eval-answer-q" data-qid="${escapeHtml(q.id)}">&#128248; Check Answer</button>` : ""}
+                <button type="button" class="icon-pill-btn" data-action="open-calc-q" data-qid="${escapeHtml(q.id)}">&#129518; Calc</button>
                 <button type="button" class="icon-pill-btn" data-action="copy-q" data-qid="${escapeHtml(q.id)}">Copy</button>
                 <button type="button" class="icon-pill-btn ${rec.bookmarked ? "active" : ""}" data-action="toggle-bookmark" data-qid="${escapeHtml(q.id)}">
                   ${rec.bookmarked ? "&#9733; Saved" : "&#9734; Save"}
@@ -1727,12 +2014,23 @@ function renderQuestions() {
             ${bodyHtml}
             ${diagramHtml}
 
-            <!-- Progressive Formula / Hint Box -->
+            <!-- Progressive Smart Formula / Hint Box (linked to Formula Vault) -->
             <div class="hint-box hidden" id="hint-${escapeHtml(q.id)}">
-              <div class="hint-title">Formula &amp; Approach Hint (${escapeHtml(hintData.chapterName)})</div>
+              <div class="hint-title">Smart Formula &amp; Approach Hint (${escapeHtml(hintData.chapterName)})</div>
               <div class="hint-formulas">
                 ${hintData.formulas
-                  .map((f) => `<div class="hint-f-item"><strong>${escapeHtml(f.label)}:</strong> <span>${f.eq}</span></div>`)
+                  .map(
+                    (f) => `
+                  <div class="hint-f-card" style="--f-accent:${f.accent || "#d97706"}">
+                    <div class="hint-f-head">
+                      <strong>${escapeHtml(f.label)}</strong>
+                      <button type="button" class="hint-vault-link" data-action="open-vault-formula" data-formula-id="${escapeHtml(f.id)}" data-ch="${f.chapterNo}">Open in Vault &rarr;</button>
+                    </div>
+                    <div class="hint-f-eq">${f.eq}</div>
+                    <div class="hint-f-tip">${escapeHtml(f.whenToUse)}</div>
+                  </div>
+                `
+                  )
                   .join("")}
               </div>
               ${hintData.tip ? `<div class="hint-tip"><strong>First step:</strong> ${formatRichText(hintData.tip)}</div>` : ""}
@@ -1758,13 +2056,14 @@ function renderQuestions() {
 
           <div class="q-card-footer">
             <div class="q-action-group">
-              <button class="btn btn-secondary btn-sm" data-action="toggle-hint" data-qid="${escapeHtml(q.id)}">&#128161; Hint</button>
+              <button class="btn btn-secondary btn-sm" data-action="toggle-hint" data-qid="${escapeHtml(q.id)}">&#128161; Formula Hint</button>
               <button class="btn btn-primary btn-sm" data-action="toggle-ms" data-qid="${escapeHtml(q.id)}">
                 ${allMsVisible ? "Hide Solution" : "View Marking Scheme"}
               </button>
               <button class="btn btn-secondary btn-sm" data-action="toggle-note" data-qid="${escapeHtml(q.id)}">
                 ${noteVal || errTags.length ? "Edit Note" : "Add Note"}
               </button>
+              <button class="btn btn-secondary btn-sm" data-action="toggle-doubts" data-qid="${escapeHtml(q.id)}">&#128172; Doubt Room</button>
               ${ytId ? `<button class="btn btn-secondary btn-sm" data-action="toggle-video" data-qid="${escapeHtml(q.id)}">&#9654; Video</button>` : ""}
               ${driveResourceHtml}
             </div>
@@ -1786,6 +2085,18 @@ function renderQuestions() {
             <div class="note-box-footer">
               <span>Synced to your personal student record</span>
               <button class="btn btn-primary btn-sm" data-action="save-note" data-qid="${escapeHtml(q.id)}">Save Note</button>
+            </div>
+          </div>
+
+          <div class="doubt-room-box hidden" id="doubt-box-${escapeHtml(q.id)}">
+            <div class="doubt-room-head">
+              <strong>&#128172; Peer &amp; Teacher Doubt Room</strong>
+              <span class="badge badge-teal">Batch Discussion</span>
+            </div>
+            <div class="doubt-list" id="doubt-list-${escapeHtml(q.id)}">Loading doubts...</div>
+            <div class="doubt-compose-row">
+              <input type="text" id="doubt-input-${escapeHtml(q.id)}" class="doubt-input" placeholder="Ask a doubt or share a shortcut for this question..." />
+              <button type="button" class="btn btn-primary btn-sm" data-action="post-doubt" data-qid="${escapeHtml(q.id)}">Post</button>
             </div>
           </div>
         </article>
@@ -1818,6 +2129,46 @@ function renderQuestions() {
   }
 }
 
+
+async function renderDoubtRoom(qid) {
+  const listEl = document.getElementById(`doubt-list-${qid}`);
+  if (!listEl) return;
+  const doubts = await fetchQuestionDoubts(qid);
+  const adminFlag = isAdminUser(state.user);
+  const myUid = state.user?.uid || "guest";
+
+  if (!doubts.length) {
+    listEl.innerHTML = `<div class="doubt-empty">No doubts posted for this question yet. Ask the first doubt or share a helpful tip!</div>`;
+    return;
+  }
+
+  listEl.innerHTML = doubts
+    .map((d) => {
+      const upvoted = (d.upvotes || []).includes(myUid);
+      const canDelete = adminFlag || d.uid === myUid;
+      const dateLbl = d.createdAt ? new Date(d.createdAt).toLocaleDateString() : "";
+      return `
+        <div class="doubt-item ${d.pinned ? "pinned" : ""}">
+          <div class="doubt-item-top">
+            <div class="doubt-author">
+              <strong>${escapeHtml(d.authorName || "Student")}</strong>
+              ${d.isAdmin ? `<span class="badge badge-teal">Teacher</span>` : ""}
+              ${d.pinned ? `<span class="badge badge-amber">&#128204; Pinned Answer</span>` : ""}
+            </div>
+            <span class="doubt-date">${escapeHtml(dateLbl)}</span>
+          </div>
+          <div class="doubt-text">${escapeHtml(d.text)}</div>
+          <div class="doubt-item-actions">
+            <button type="button" class="doubt-act-btn ${upvoted ? "active" : ""}" data-action="upvote-doubt" data-qid="${escapeHtml(qid)}" data-did="${escapeHtml(d.id)}">&#128077; ${(d.upvotes || []).length}</button>
+            ${adminFlag ? `<button type="button" class="doubt-act-btn" data-action="pin-doubt" data-qid="${escapeHtml(qid)}" data-did="${escapeHtml(d.id)}" data-pinned="${d.pinned ? "1" : "0"}">${d.pinned ? "Unpin" : "&#128204; Pin"}</button>` : ""}
+            ${canDelete ? `<button type="button" class="doubt-act-btn danger" data-action="delete-doubt" data-qid="${escapeHtml(qid)}" data-did="${escapeHtml(d.id)}">Delete</button>` : ""}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
 async function handleCardClick(e) {
   const zoomTarget = e.target.closest("[data-zoom]");
   if (zoomTarget) {
@@ -1843,13 +2194,81 @@ async function handleCardClick(e) {
     return;
   }
 
-  if (action === "open-lab") {
-    const labId = btn.getAttribute("data-lab-id") || "prism";
-    switchView("labs", { labId });
+  if (action === "open-vault-formula") {
+    const formulaId = btn.getAttribute("data-formula-id");
+    const ch = btn.getAttribute("data-ch");
+    switchView("vault", { chapter: ch, formulaId });
     return;
   }
 
   const qid = btn.getAttribute("data-qid");
+
+  if (action === "ask-ai-q") {
+    const q = state.questions.find((item) => item.id === qid);
+    if (q) openAiForQuestion(q, "chat");
+    return;
+  }
+
+  if (action === "eval-answer-q") {
+    const q = state.questions.find((item) => item.id === qid);
+    if (q) openAiForQuestion(q, "evaluator");
+    return;
+  }
+
+  if (action === "open-calc-q") {
+    const q = state.questions.find((item) => item.id === qid);
+    calcDrawer?.open(q || null);
+    return;
+  }
+
+  if (action === "toggle-doubts") {
+    const box = document.getElementById(`doubt-box-${qid}`);
+    if (box) {
+      const hidden = box.classList.toggle("hidden");
+      if (!hidden) await renderDoubtRoom(qid);
+    }
+    return;
+  }
+
+  if (action === "post-doubt") {
+    const inp = document.getElementById(`doubt-input-${qid}`);
+    const txt = inp ? inp.value.trim() : "";
+    if (!txt) return;
+    await postQuestionDoubt(qid, {
+      uid: state.user?.uid || "guest",
+      authorName: state.user?.displayName || state.user?.email?.split("@")[0] || "Student",
+      isAdmin: isAdminUser(state.user),
+      text: txt
+    });
+    if (inp) inp.value = "";
+    await renderDoubtRoom(qid);
+    showToast("Posted to Doubt Room!");
+    return;
+  }
+
+  if (action === "upvote-doubt") {
+    const did = btn.getAttribute("data-did");
+    await upvoteDoubt(qid, did, state.user?.uid || "guest");
+    await renderDoubtRoom(qid);
+    return;
+  }
+
+  if (action === "pin-doubt") {
+    const did = btn.getAttribute("data-did");
+    const wasPinned = btn.getAttribute("data-pinned") === "1";
+    await togglePinDoubt(qid, did, !wasPinned);
+    await renderDoubtRoom(qid);
+    showToast(wasPinned ? "Unpinned answer." : "Pinned verified teacher answer!");
+    return;
+  }
+
+  if (action === "delete-doubt") {
+    const did = btn.getAttribute("data-did");
+    await deleteQuestionDoubt(qid, did);
+    await renderDoubtRoom(qid);
+    showToast("Doubt removed.");
+    return;
+  }
 
   if (action === "toggle-ws-select") {
     if (btn.checked) state.worksheetSelected.add(qid);
@@ -1909,6 +2328,7 @@ async function handleCardClick(e) {
     state.records[qid] = { ...current, ...patch };
     renderChapterSidebar();
     renderQuestions();
+    if (isCorrect && current.status !== "solved") incrementTodaySolvedCount();
     await saveUserRecord(state.user.uid, qid, patch, computeSummaryCounts());
     showToast(isCorrect ? "Correct answer! Marked as Solved." : `Incorrect — official answer is (${correct}). Added to Revision Queue.`);
   } else if (action === "pick-case-mcq") {
@@ -1931,6 +2351,7 @@ async function handleCardClick(e) {
     state.records[qid] = { ...current, ...patch };
     renderChapterSidebar();
     renderQuestions();
+    if (nextStatus === "solved" && current.status !== "solved") incrementTodaySolvedCount();
     await saveUserRecord(state.user.uid, qid, patch, computeSummaryCounts());
     showToast(nextStatus === "revise" ? "Scheduled for Spaced-Repetition Review" : nextStatus ? `Marked as ${nextStatus}` : "Status cleared");
   } else if (action === "toggle-bookmark") {
@@ -1994,7 +2415,6 @@ async function init() {
   setupAuthHandlers();
   startPhysicsCanvas();
 
-  // Safety timeout: NEVER leave the user stuck on "Connecting..." for more than 2.5 seconds
   const authFallbackTimer = setTimeout(() => {
     if (!state.user && !els.authCheckingBox.classList.contains("hidden")) {
       showAuthGate();
@@ -2029,7 +2449,43 @@ async function init() {
   els.dashContinueBtn.addEventListener("click", () => openFilteredQuestions({ status: "unattempted" }));
   if (els.dashMockBtn) els.dashMockBtn.addEventListener("click", () => switchView("mocktest"));
   els.dashMcqDrillBtn.addEventListener("click", () => openFilteredQuestions({ status: "mcq_only" }));
-  els.dashReviseBtn.addEventListener("click", () => openFilteredQuestions({ status: "revise" }));
+  if (els.dashAiBtn) els.dashAiBtn.addEventListener("click", () => switchView("aitutor"));
+
+  calcDrawer = initCalcScratchpadDrawer({ showToast });
+  if (els.globalCalcBtn) els.globalCalcBtn.addEventListener("click", () => calcDrawer.toggle());
+
+  if (els.examDateInput) {
+    els.examDateInput.addEventListener("change", () => {
+      if (els.examDateInput.value) {
+        localStorage.setItem(EXAM_DATE_KEY, els.examDateInput.value);
+        renderExamCountdownPlanner();
+        showToast("Board Exam Countdown updated!");
+      }
+    });
+  }
+  if (els.cdFocusChapterBtn) {
+    els.cdFocusChapterBtn.addEventListener("click", () => {
+      const ch = els.cdFocusChapterBtn.dataset.focusCh || "9";
+      openFilteredQuestions({ chapter: ch, status: "unattempted" });
+    });
+  }
+  if (els.cdOpenEvalBtn) {
+    els.cdOpenEvalBtn.addEventListener("click", () => switchView("aitutor", { mode: "evaluator" }));
+  }
+  if (!countdownTimer) {
+    countdownTimer = setInterval(() => {
+      if (state.activeView === "dashboard") renderExamCountdownPlanner();
+    }, 60000);
+  }
+
+  document.querySelectorAll("[data-pt-tool]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tool = btn.getAttribute("data-pt-tool");
+      if (tool === "calc") calcDrawer.open();
+      else if (tool === "evaluator") switchView("aitutor", { mode: "evaluator" });
+      else switchView("vault", { tab: tool });
+    });
+  });
 
   document.querySelectorAll("[data-quick-filter]").forEach((card) => {
     card.addEventListener("click", () => openFilteredQuestions({ status: card.dataset.quickFilter }));
@@ -2044,6 +2500,8 @@ async function init() {
   els.dashYearGrid.addEventListener("click", (e) => {
     const card = e.target.closest("[data-open-year]");
     if (!card) return;
+    state.activeFormulaFilter = null;
+    els.formulaFilterBanner.classList.add("hidden");
     els.filterChapter.value = "";
     populateTopicFilter();
     els.filterYear.value = card.getAttribute("data-open-year");
@@ -2056,7 +2514,6 @@ async function init() {
     switchView("questions");
   });
 
-  // Worksheet Builder controls
   els.worksheetModeBtn.addEventListener("click", () => {
     state.worksheetMode = !state.worksheetMode;
     updateWorksheetBar();
@@ -2079,6 +2536,17 @@ async function init() {
     });
   }
 
+  if (els.exitFormulaFilterBtn) {
+    els.exitFormulaFilterBtn.addEventListener("click", () => {
+      state.activeFormulaFilter = null;
+      els.formulaFilterBanner.classList.add("hidden");
+      applyFilters(true);
+    });
+  }
+  if (els.backToVaultBtn) {
+    els.backToVaultBtn.addEventListener("click", () => switchView("vault"));
+  }
+
   els.questionList.addEventListener("click", handleCardClick);
   els.lightbox.addEventListener("click", () => els.lightbox.classList.add("hidden"));
   els.printSheetBtn.addEventListener("click", () => {
@@ -2089,6 +2557,8 @@ async function init() {
   els.chapterSidebarList.addEventListener("click", (e) => {
     const item = e.target.closest("[data-select-ch]");
     if (!item) return;
+    state.activeFormulaFilter = null;
+    els.formulaFilterBanner.classList.add("hidden");
     els.filterChapter.value = item.getAttribute("data-select-ch");
     populateTopicFilter();
     applyFilters(true);
@@ -2109,6 +2579,8 @@ async function init() {
   });
 
   els.resetFiltersBtn.addEventListener("click", () => {
+    state.activeFormulaFilter = null;
+    els.formulaFilterBanner.classList.add("hidden");
     els.filterChapter.value = "";
     populateTopicFilter();
     els.filterTopic.value = "";

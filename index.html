@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f2547" />
-  <title>CBSE Class XII Physics PYQ Portal (2023–2026) · v5.0</title>
+  <title>CBSE Class XII Physics PYQ Portal (2023–2026) · v5.2 Ultimate Student Edition</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=5.0" />
+  <link rel="stylesheet" href="./css/styles.css?v=5.2" />
 </head>
 <body>
   <!-- ====================================================================
@@ -26,13 +26,13 @@
         <div>
           <div class="auth-brand-row">
             <span class="auth-brand-pill">CBSE 042</span>
-            <span class="auth-brand-label">CLASS XII PHYSICS PORTAL · v5.0</span>
+            <span class="auth-brand-label">CLASS XII PHYSICS PORTAL · v5.2 AI</span>
           </div>
 
           <div class="auth-hero" style="margin-top:22px;">
-            <h2>Master Board Physics PYQs with Precision.</h2>
+            <h2>Master Board Physics PYQs with AI Precision.</h2>
             <p>
-              Practice verified 2023–2026 CBSE Main &amp; Compartment papers with 70-mark timed mock tests, interactive HTML5 physics labs, formula &amp; viva vault, 300-DPI exam diagrams, and official marking schemes.
+              Practice verified 2023–2026 CBSE Main &amp; Compartment papers with AI-adaptive 70-mark mock tests, an AI Physics Tutor, a colourful formula-to-PYQ linked vault, 300-DPI exam diagrams, and official marking schemes.
             </p>
             <div class="formula-pills">
               <span class="formula-pill">F = k q<sub>1</sub>q<sub>2</sub> / r<sup>2</sup></span>
@@ -49,12 +49,12 @@
             <span>8 Verified Papers (2023–2026)</span>
           </div>
           <div class="auth-feature-item">
-            <strong>70M Mock Tests</strong>
-            <span>Timed CBSE Board Simulator</span>
+            <strong>AI Mock Tests</strong>
+            <span>70M Board &amp; Adaptive Weak-Spot</span>
           </div>
           <div class="auth-feature-item">
-            <strong>4 Live Labs</strong>
-            <span>Prism · Photoelectric · LCR · Bridge</span>
+            <strong>Smart Formula Vault</strong>
+            <span>Linked Directly to Matching PYQs</span>
           </div>
           <div class="auth-feature-item">
             <strong>Offline PWA</strong>
@@ -154,8 +154,8 @@
           <button type="button" class="view-tab-btn active" data-view="dashboard">Dashboard</button>
           <button type="button" class="view-tab-btn" data-view="questions">PYQ Bank</button>
           <button type="button" class="view-tab-btn" data-view="mocktest">Mock Test</button>
-          <button type="button" class="view-tab-btn" data-view="labs">Physics Labs</button>
           <button type="button" class="view-tab-btn" data-view="vault">Formula Vault</button>
+          <button type="button" class="view-tab-btn" data-view="aitutor">&#10024; AI Tutor</button>
         </nav>
 
         <div class="nav-actions">
@@ -165,6 +165,7 @@
             <button id="timerResetBtn" type="button">Reset</button>
           </div>
           <button id="installPwaBtn" class="btn btn-outline-light btn-sm hidden" type="button">Install App</button>
+          <button id="globalCalcBtn" class="btn btn-outline-light btn-sm" type="button" title="Scientific Calculator, Constants & Scratchpad">&#129518; Calc</button>
           <button id="themeToggleBtn" class="btn btn-outline-light btn-sm" type="button">Dark Mode</button>
           <button id="printSheetBtn" class="btn btn-outline-light btn-sm" type="button">Print</button>
           <a id="adminLink" href="./admin.html" class="btn btn-outline-light btn-sm" style="display:none;">Admin</a>
@@ -177,14 +178,14 @@
     <section id="viewDashboard" class="dashboard-wrap">
       <div class="dash-hero">
         <div>
-          <div class="dash-greeting-kicker">CBSE Class XII Physics (Code 042) · Board Command Center v5.0</div>
+          <div class="dash-greeting-kicker">CBSE Class XII Physics (Code 042) · AI Command Center v5.2</div>
           <h2 id="dashGreeting">Welcome back!</h2>
-          <p id="dashSubtitle">Pick any NCERT chapter below, launch a 70-mark timed mock test, or explore live Physics simulations.</p>
+          <p id="dashSubtitle">Pick any NCERT chapter below, launch an AI-adaptive 70-mark mock test, or explore colourful formula cards linked to PYQs.</p>
           <div class="dash-cta-row">
             <button type="button" class="btn-hero-white" id="dashContinueBtn">Start / Continue Practice &rarr;</button>
-            <button type="button" class="btn-hero-glass" id="dashMockBtn">70M Board Mock Test</button>
+            <button type="button" class="btn-hero-glass" id="dashMockBtn">AI &amp; 70M Mock Test</button>
             <button type="button" class="btn-hero-glass" id="dashMcqDrillBtn">123 MCQs &amp; A–R</button>
-            <button type="button" class="btn-hero-glass" id="dashReviseBtn">Review Flagged</button>
+            <button type="button" class="btn-hero-glass" id="dashAiBtn">&#10024; Ask AI Tutor</button>
           </div>
         </div>
 
@@ -198,6 +199,48 @@
             <span>Mastered</span>
           </div>
         </div>
+      </div>
+
+            <!-- BOARD EXAM COUNTDOWN & SMART DAILY TARGET PLANNER (v5.2) -->
+      <section class="countdown-planner-card" id="examCountdownCard">
+        <div class="cd-left">
+          <div class="cd-top-row">
+            <span class="badge badge-amber">BOARD EXAM COUNTDOWN &amp; DAILY TARGET</span>
+            <label class="cd-date-picker-label">
+              Exam Date:
+              <input type="date" id="examDateInput" class="cd-date-input" />
+            </label>
+          </div>
+          <div class="cd-clock-row">
+            <div class="cd-unit-box"><strong id="cdDays">—</strong><span>Days</span></div>
+            <div class="cd-unit-box"><strong id="cdHours">—</strong><span>Hours</span></div>
+            <div class="cd-unit-box"><strong id="cdMins">—</strong><span>Mins</span></div>
+            <div class="cd-quota-box">
+              <div class="cd-quota-top">
+                <span>Today's Smart Target: <strong id="cdDailyQuota">8 PYQs</strong></span>
+                <span id="cdTodayDoneLbl">0 done today</span>
+              </div>
+              <div class="progress-bar-wrap" style="margin-top:6px;">
+                <div class="progress-bar-fill" id="cdTodayBar" style="width:0%"></div>
+              </div>
+              <div class="cd-quota-sub" id="cdFocusHint">Loading your priority chapter...</div>
+            </div>
+          </div>
+        </div>
+        <div class="cd-right-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="cdFocusChapterBtn">Practice Priority Chapter &rarr;</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cdOpenEvalBtn">&#128248; Grade Handwritten Answer</button>
+        </div>
+      </section>
+
+      <!-- STUDENT POWER TOOLS QUICK-LAUNCH STRIP (v5.2) -->
+      <div class="power-tools-strip">
+        <button type="button" class="pt-chip" data-pt-tool="flashcards"><span>&#127183;</span><div><strong>Flip Flashcards</strong><small>73 NCERT 3D Cards</small></div></button>
+        <button type="button" class="pt-chip" data-pt-tool="blitz"><span>&#9889;</span><div><strong>60s Formula Blitz</strong><small>Timed Streak Drill</small></div></button>
+        <button type="button" class="pt-chip" data-pt-tool="diagrams"><span>&#128208;</span><div><strong>Diagram Drill</strong><small>35 Exam 300-DPI Figs</small></div></button>
+        <button type="button" class="pt-chip" data-pt-tool="audio"><span>&#127911;</span><div><strong>Audio Revision</strong><small>Hands-Free Voice Mode</small></div></button>
+        <button type="button" class="pt-chip" data-pt-tool="evaluator"><span>&#128248;</span><div><strong>Answer Evaluator</strong><small>CBSE Step-Marking AI</small></div></button>
+        <button type="button" class="pt-chip" data-pt-tool="calc"><span>&#129518;</span><div><strong>Sci Calculator</strong><small>Constants &amp; SI Units</small></div></button>
       </div>
 
       <div class="dash-kpi-grid kpi-6">
@@ -256,7 +299,7 @@
         </div>
       </div>
 
-      <!-- v5.0 INSIGHTS ROW: ERROR-LEAK TRACKER + BATCH LEADERBOARD -->
+      <!-- INSIGHTS ROW: ERROR-LEAK TRACKER + BATCH LEADERBOARD -->
       <div class="dash-insights-grid">
         <div class="insight-card">
           <div class="insight-head">
@@ -308,6 +351,20 @@
             <p id="assignmentMeta"></p>
           </div>
           <button type="button" id="exitAssignmentBtn" class="btn btn-secondary btn-sm">Exit Assignment</button>
+        </div>
+
+        <!-- Smart Formula-to-PYQ Active Link Banner -->
+        <div id="formulaFilterBanner" class="formula-link-banner hidden">
+          <div>
+            <span class="badge badge-purple">SMART FORMULA LINKED PYQS</span>
+            <h3 id="formulaBannerTitle">Formula</h3>
+            <div id="formulaBannerEq" class="formula-banner-eq"></div>
+            <p id="formulaBannerUnits"></p>
+          </div>
+          <div class="q-action-group">
+            <button type="button" id="backToVaultBtn" class="btn btn-secondary btn-sm">&larr; Formula Vault</button>
+            <button type="button" id="exitFormulaFilterBtn" class="btn btn-primary btn-sm">Show All PYQs</button>
+          </div>
         </div>
 
         <!-- Mobile Compact Search + Chapters + Filter Toggle -->
@@ -392,29 +449,24 @@
       </main>
     </section>
 
-    <!-- VIEW 3: TIMED CBSE BOARD MOCK TEST SIMULATOR -->
+    <!-- VIEW 3: AI-POWERED TIMED CBSE BOARD MOCK TEST SIMULATOR -->
     <section id="viewMockTest" class="page-view-wrap hidden">
       <div id="mockTestRoot"></div>
     </section>
 
-    <!-- VIEW 4: INTERACTIVE HTML5 PHYSICS MINI-LABS -->
-    <section id="viewLabs" class="page-view-wrap hidden">
-      <div class="view-page-head">
-        <span class="badge badge-teal">INTERACTIVE HTML5 SIMULATIONS</span>
-        <h2>Class XII Physics Mini-Labs</h2>
-        <p>Experiment with live rays, stopping potential curves, bridge balance, and AC phasors directly in your browser.</p>
-      </div>
-      <div id="miniLabsRoot"></div>
-    </section>
-
-    <!-- VIEW 5: FORMULA, DERIVATION & PRACTICAL VIVA VAULT -->
+    <!-- VIEW 4: COLOURFUL FORMULA, DERIVATION & PRACTICAL VIVA VAULT -->
     <section id="viewVault" class="page-view-wrap hidden">
       <div class="view-page-head">
-        <span class="badge badge-purple">BOARD REVISION VAULT</span>
-        <h2>Formula Sheets, Top Derivations &amp; Practical Viva</h2>
-        <p>Rapid last-minute CBSE Class XII Physics revision sheets across all 14 NCERT chapters.</p>
+        <span class="badge badge-purple">SMART BOARD REVISION VAULT</span>
+        <h2>Formula Vault, 3D Flashcards, 60s Blitz, Diagram Drill &amp; Audio Mode</h2>
+        <p>Colour-coded NCERT Class XII Physics formulas with SI units, board exam tips, and 1-click links to matching 2023–2026 PYQs.</p>
       </div>
       <div id="vaultRoot"></div>
+    </section>
+
+    <!-- VIEW 5: AI PHYSICS TUTOR -->
+    <section id="viewAiTutor" class="page-view-wrap hidden">
+      <div id="aiTutorRoot"></div>
     </section>
 
     <!-- Fixed Mobile Bottom Navigation -->
@@ -431,13 +483,13 @@
         <span class="mb-ico">&#9201;</span>
         <span>Mock</span>
       </button>
-      <button type="button" class="mb-nav-btn" data-mb-nav="labs">
-        <span class="mb-ico">&#9883;</span>
-        <span>Labs</span>
-      </button>
       <button type="button" class="mb-nav-btn" data-mb-nav="vault">
         <span class="mb-ico">&#128214;</span>
         <span>Vault</span>
+      </button>
+      <button type="button" class="mb-nav-btn" data-mb-nav="aitutor">
+        <span class="mb-ico">&#10024;</span>
+        <span>AI</span>
       </button>
     </nav>
   </div>
@@ -449,6 +501,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/app.js?v=5.0"></script>
+  <script type="module" src="./js/app.js?v=5.2"></script>
 </body>
 </html>

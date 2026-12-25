@@ -15,6 +15,15 @@ service cloud.firestore {
     match /questions/{questionId} {
       allow read: if true;
       allow write: if isAdmin();
+
+      // Per-Question Doubt Room: signed-in users can read, post & upvote; admin can pin/delete any
+      match /doubts/{doubtId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.resource.data.uid == request.auth.uid;
+        allow update: if request.auth != null;
+        allow delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      }
     }
 
     // Student profiles: each student manages their own profile; admin can view all

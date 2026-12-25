@@ -9,9 +9,9 @@ import {
   deleteQuestion,
   seedQuestionsFromJson,
   fetchAllStudents
-} from "./firebase-service.js?v=5.0";
+} from "./firebase-service.js?v=5.2";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=5.0";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=5.2";
 
 const state = {
   user: null,

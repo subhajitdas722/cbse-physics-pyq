@@ -7,196 +7,248 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <div id="modeBanner" class="mode-banner hidden">
-    <strong>Local Preview Mode:</strong> Progress &amp; edits are saved in this browser. Paste your Firebase keys in <code>js/firebase-config.js</code> for live cloud sync.
-  </div>
+  <!-- ====================================================================
+       FIRST-VIEW ANIMATED LOGIN / SIGN UP GATE
+       ==================================================================== -->
+  <section id="authGateScreen" class="auth-gate">
+    <canvas id="physicsBgCanvas" aria-hidden="true"></canvas>
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="./index.html">
-        <span class="brand-badge">042</span>
-        <div class="brand-text">
-          <h1>CBSE Class XII Physics PYQ Portal</h1>
-          <span>2023–2026 Board &amp; Compartment · Interactive MCQs · 300-DPI Diagrams</span>
-        </div>
-      </a>
+    <div class="auth-gate-shell">
+      <!-- Left Showcase Panel -->
+      <div class="auth-showcase">
+        <div>
+          <div class="auth-brand-row">
+            <span class="auth-brand-pill">CBSE 042</span>
+            <span class="auth-brand-label">CLASS XII PHYSICS PORTAL</span>
+          </div>
 
-      <div class="nav-actions">
-        <div class="timer-pill" title="Practice Stopwatch">
-          <span id="timerDisplay">00:00</span>
-          <button id="timerToggleBtn" type="button">Start</button>
-          <button id="timerResetBtn" type="button">Reset</button>
+          <div class="auth-hero" style="margin-top:26px;">
+            <h2>Master Board Physics PYQs with Precision.</h2>
+            <p>
+              Practice verified 2023–2026 CBSE Main &amp; Compartment papers organized chapter-wise and topic-wise—with interactive MCQs, 300-DPI exam diagrams, and official marking schemes.
+            </p>
+            <div class="formula-pills">
+              <span class="formula-pill">F = k q<sub>1</sub>q<sub>2</sub> / r<sup>2</sup></span>
+              <span class="formula-pill">&Phi; = B&middot;A cos&theta;</span>
+              <span class="formula-pill">1/f = 1/v &minus; 1/u</span>
+              <span class="formula-pill">E = h&nu; &minus; &phi;<sub>0</sub></span>
+            </div>
+          </div>
         </div>
-        <button id="themeToggleBtn" class="btn btn-outline-light btn-sm" type="button" title="Toggle Dark / Light Mode">Dark Mode</button>
-        <button id="printSheetBtn" class="btn btn-outline-light btn-sm" type="button" title="Print current filtered questions">Print Sheet</button>
-        <a id="adminLink" href="./admin.html" class="btn btn-outline-light btn-sm" style="display:none;">Teacher Admin</a>
-        <div id="authArea" class="nav-actions"></div>
+
+        <div class="auth-feature-grid">
+          <div class="auth-feature-item">
+            <strong>284 PYQs</strong>
+            <span>8 Verified Papers (2023–2026)</span>
+          </div>
+          <div class="auth-feature-item">
+            <strong>102 MCQs</strong>
+            <span>Instant Self-Check &amp; Accuracy</span>
+          </div>
+          <div class="auth-feature-item">
+            <strong>35 Diagrams</strong>
+            <span>300-DPI Exam-Ready Figures</span>
+          </div>
+          <div class="auth-feature-item">
+            <strong>Cloud Sync</strong>
+            <span>Track Progress Across Devices</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Glass Login / Sign Up Panel -->
+      <div class="auth-panel">
+        <div id="authCheckingBox" class="auth-checking">
+          <div class="spinner"></div>
+          <div>Connecting to your Physics Portal...</div>
+        </div>
+
+        <div id="authFormContainer" class="hidden">
+          <div class="auth-switch">
+            <button class="auth-switch-btn active" type="button" data-auth-tab="login">Log In</button>
+            <button class="auth-switch-btn" type="button" data-auth-tab="signup">Sign Up</button>
+          </div>
+
+          <h3 id="authPanelTitle">Welcome back</h3>
+          <p class="auth-panel-sub" id="authPanelSub">Sign in to continue your CBSE Physics board preparation.</p>
+
+          <div id="authError" class="auth-error hidden"></div>
+
+          <button type="button" id="gateGoogleBtn" class="btn-google-hero">
+            <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div class="auth-divider">or continue with email</div>
+
+          <form id="authEmailForm">
+            <div id="signupExtraFields" class="hidden">
+              <div class="field" style="margin-bottom:10px;">
+                <label for="authName">Full Name</label>
+                <input type="text" id="authName" placeholder="e.g. Aarav Sharma" />
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="authBatch">Class / Batch / School (optional)</label>
+                <input type="text" id="authBatch" placeholder="e.g. Class XII Science — Batch A" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:10px;">
+              <label for="authEmail">Email Address</label>
+              <input type="email" id="authEmail" required placeholder="student@example.com" />
+            </div>
+
+            <div class="field" style="margin-bottom:14px;">
+              <label for="authPassword">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="authPassword" required minlength="6" placeholder="At least 6 characters" style="padding-right:58px;" />
+                <button type="button" id="togglePwdBtn" class="password-toggle">Show</button>
+              </div>
+            </div>
+
+            <button type="submit" id="authSubmitBtn" class="btn-gradient">Log In to Portal</button>
+
+            <div id="forgotWrap" style="text-align:right;margin-top:10px;">
+              <button type="button" id="forgotPasswordBtn" class="auth-link">Forgot password?</button>
+            </div>
+          </form>
+
+          <p class="auth-footer-note">
+            Teachers: Sign in with your admin email to unlock the <strong>Teacher Admin CMS</strong>.
+          </p>
+        </div>
       </div>
     </div>
-  </header>
+  </section>
 
-  <div class="app-shell">
-    <!-- Left Chapter Mastery Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-title">
-        <span>NCERT Chapters</span>
-        <span id="sidebarSolvedBadge">0 / 284</span>
-      </div>
-      <div id="chapterSidebarList"></div>
-    </aside>
+  <!-- ====================================================================
+       AUTHENTICATED STUDENT PORTAL
+       ==================================================================== -->
+  <div id="portalApp" class="hidden">
+    <div id="modeBanner" class="mode-banner hidden">
+      <strong>Local Preview Mode:</strong> Progress &amp; edits are saved in this browser. Paste your Firebase keys in <code>js/firebase-config.js</code> for live cloud sync.
+    </div>
 
-    <!-- Main Workspace -->
-    <main>
-      <!-- Guest Sign-Up / Login Prompt -->
-      <section id="guestCta" class="guest-cta hidden">
-        <div>
-          <h3>Track your CBSE Board preparation across devices</h3>
-          <p>Sign up or log in to save solved questions, MCQ accuracy, bookmarks, and revision notes to your personal record.</p>
-        </div>
-        <div class="q-action-group">
-          <button class="btn btn-primary btn-sm" id="ctaSignUpBtn">Create Free Account</button>
-          <button class="btn btn-secondary btn-sm" id="ctaLoginBtn">Log In</button>
-        </div>
-      </section>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./index.html">
+          <span class="brand-badge">042</span>
+          <div class="brand-text">
+            <h1>CBSE Class XII Physics PYQ Portal</h1>
+            <span>2023–2026 Board &amp; Compartment · Interactive MCQs · 300-DPI Diagrams</span>
+          </div>
+        </a>
 
-      <!-- KPI Strip -->
-      <section class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Total PYQs</div>
-          <div class="stat-value" id="statTotal">—</div>
-          <div class="stat-sub">8 Verified Papers (2023–2026)</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Mastered / Solved</div>
-          <div class="stat-value" id="statSolved" style="color:var(--teal);">0</div>
-          <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%;"></div></div>
-          <div class="stat-sub" id="progressPct">0% complete</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">MCQ Accuracy</div>
-          <div class="stat-value" id="statMcqAcc" style="color:var(--accent);">—</div>
-          <div class="stat-sub" id="statMcqSub">Click any (A)–(D) option to test</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Revise &amp; Bookmarks</div>
-          <div class="stat-value" id="statRevise" style="color:var(--amber);">0</div>
-          <div class="stat-sub"><span id="statBookmarks">0</span> bookmarked</div>
-        </div>
-      </section>
-
-      <!-- Filters -->
-      <section class="filter-panel">
-        <div class="filter-grid">
-          <div class="field">
-            <label for="filterChapter">NCERT Chapter</label>
-            <select id="filterChapter"><option value="">All 14 Chapters</option></select>
+        <div class="nav-actions">
+          <div class="timer-pill" title="Practice Stopwatch">
+            <span id="timerDisplay">00:00</span>
+            <button id="timerToggleBtn" type="button">Start</button>
+            <button id="timerResetBtn" type="button">Reset</button>
           </div>
-          <div class="field">
-            <label for="filterTopic">Topic</label>
-            <select id="filterTopic"><option value="">All Topics</option></select>
-          </div>
-          <div class="field">
-            <label for="filterYear">Exam Year</label>
-            <select id="filterYear"><option value="">All Years</option></select>
-          </div>
-          <div class="field">
-            <label for="filterMarks">Marks</label>
-            <select id="filterMarks">
-              <option value="">All Marks</option>
-              <option value="1">1 Mark (MCQ / A-R)</option>
-              <option value="2">2 Marks (VSA)</option>
-              <option value="3">3 Marks (SA)</option>
-              <option value="4">4 Marks (Case Study)</option>
-              <option value="5">5 Marks (Long Answer)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="filterStatus">Progress / Type</label>
-            <select id="filterStatus">
-              <option value="">All Questions</option>
-              <option value="unattempted">Unattempted Only</option>
-              <option value="solved">Solved</option>
-              <option value="revise">Revise Later</option>
-              <option value="bookmarked">Bookmarked</option>
-              <option value="has_diagram">With Diagram Only</option>
-              <option value="mcq_only">Interactive MCQs Only</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="searchInput">Keyword / Formula Search</label>
-            <input type="text" id="searchInput" placeholder="e.g. Wheatstone, Gauss, Bohr, prism..." />
-          </div>
-        </div>
-      </section>
-
-      <div class="results-toolbar">
-        <div class="results-count" id="resultsCount">Loading verified question bank...</div>
-        <div class="q-action-group">
-          <button class="btn btn-secondary btn-sm" id="toggleAllMsBtn">Show All Solutions</button>
-          <button class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset Filters</button>
+          <button id="themeToggleBtn" class="btn btn-outline-light btn-sm" type="button">Dark Mode</button>
+          <button id="printSheetBtn" class="btn btn-outline-light btn-sm" type="button">Print Sheet</button>
+          <a id="adminLink" href="./admin.html" class="btn btn-outline-light btn-sm" style="display:none;">Teacher Admin</a>
+          <div id="authArea" class="nav-actions"></div>
         </div>
       </div>
+    </header>
 
-      <section class="question-list" id="questionList"></section>
-      <nav class="pagination" id="pagination"></nav>
-    </main>
-  </div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-title">
+          <span>NCERT Chapters</span>
+          <span id="sidebarSolvedBadge">0 / 284</span>
+        </div>
+        <div id="chapterSidebarList"></div>
+      </aside>
 
-  <!-- Login / Sign Up Modal -->
-  <div id="authModalBackdrop" class="modal-backdrop hidden">
-    <div class="modal modal-sm">
-      <div class="modal-header">
-        <h2 id="authModalTitle">Student Login</h2>
-        <button class="btn btn-secondary btn-sm" id="closeAuthModalBtn" type="button">Close</button>
-      </div>
-
-      <div class="tabs" style="margin-bottom:14px;">
-        <button class="tab-btn active" type="button" data-auth-tab="login">Log In</button>
-        <button class="tab-btn" type="button" data-auth-tab="signup">Sign Up</button>
-      </div>
-
-      <div id="authError" class="auth-error hidden"></div>
-
-      <button type="button" id="modalGoogleBtn" class="btn btn-google">
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        Continue with Google
-      </button>
-
-      <div class="divider">or use email &amp; password</div>
-
-      <form id="authEmailForm">
-        <div id="signupExtraFields" style="display:none;">
-          <div class="field" style="margin-bottom:10px;">
-            <label for="authName">Full Name</label>
-            <input type="text" id="authName" placeholder="e.g. Aarav Sharma" />
+      <main>
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total PYQs</div>
+            <div class="stat-value" id="statTotal">—</div>
+            <div class="stat-sub">8 Verified Papers (2023–2026)</div>
           </div>
-          <div class="field" style="margin-bottom:10px;">
-            <label for="authBatch">Class / Batch / School (optional)</label>
-            <input type="text" id="authBatch" placeholder="e.g. Class XII Science — Batch A" />
+          <div class="stat-card">
+            <div class="stat-label">Mastered / Solved</div>
+            <div class="stat-value" id="statSolved" style="color:var(--teal);">0</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%;"></div></div>
+            <div class="stat-sub" id="progressPct">0% complete</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">MCQ Accuracy</div>
+            <div class="stat-value" id="statMcqAcc" style="color:var(--accent);">—</div>
+            <div class="stat-sub" id="statMcqSub">Click any (A)–(D) option to test</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Revise &amp; Bookmarks</div>
+            <div class="stat-value" id="statRevise" style="color:var(--amber);">0</div>
+            <div class="stat-sub"><span id="statBookmarks">0</span> bookmarked</div>
+          </div>
+        </section>
+
+        <section class="filter-panel">
+          <div class="filter-grid">
+            <div class="field">
+              <label for="filterChapter">NCERT Chapter</label>
+              <select id="filterChapter"><option value="">All 14 Chapters</option></select>
+            </div>
+            <div class="field">
+              <label for="filterTopic">Topic</label>
+              <select id="filterTopic"><option value="">All Topics</option></select>
+            </div>
+            <div class="field">
+              <label for="filterYear">Exam Year</label>
+              <select id="filterYear"><option value="">All Years</option></select>
+            </div>
+            <div class="field">
+              <label for="filterMarks">Marks</label>
+              <select id="filterMarks">
+                <option value="">All Marks</option>
+                <option value="1">1 Mark (MCQ / A-R)</option>
+                <option value="2">2 Marks (VSA)</option>
+                <option value="3">3 Marks (SA)</option>
+                <option value="4">4 Marks (Case Study)</option>
+                <option value="5">5 Marks (Long Answer)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterStatus">Progress / Type</label>
+              <select id="filterStatus">
+                <option value="">All Questions</option>
+                <option value="unattempted">Unattempted Only</option>
+                <option value="solved">Solved</option>
+                <option value="revise">Revise Later</option>
+                <option value="bookmarked">Bookmarked</option>
+                <option value="has_diagram">With Diagram Only</option>
+                <option value="mcq_only">Interactive MCQs Only</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="searchInput">Keyword / Formula Search</label>
+              <input type="text" id="searchInput" placeholder="e.g. Wheatstone, Gauss, Bohr, prism..." />
+            </div>
+          </div>
+        </section>
+
+        <div class="results-toolbar">
+          <div class="results-count" id="resultsCount">Loading verified question bank...</div>
+          <div class="q-action-group">
+            <button class="btn btn-secondary btn-sm" id="toggleAllMsBtn">Show All Solutions</button>
+            <button class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset Filters</button>
           </div>
         </div>
 
-        <div class="field" style="margin-bottom:10px;">
-          <label for="authEmail">Email Address</label>
-          <input type="email" id="authEmail" required placeholder="student@example.com" />
-        </div>
-
-        <div class="field" style="margin-bottom:12px;">
-          <label for="authPassword">Password</label>
-          <input type="password" id="authPassword" required minlength="6" placeholder="At least 6 characters" />
-        </div>
-
-        <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-full">Log In</button>
-
-        <div id="forgotWrap" style="text-align:right;margin-top:10px;">
-          <button type="button" id="forgotPasswordBtn" class="auth-link">Forgot password?</button>
-        </div>
-      </form>
+        <section class="question-list" id="questionList"></section>
+        <nav class="pagination" id="pagination"></nav>
+      </main>
     </div>
   </div>
 

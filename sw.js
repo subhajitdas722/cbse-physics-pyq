@@ -1,4 +1,4 @@
-const CACHE_NAME = "cbse-phy-pyq-v5-2-1";
+const CACHE_NAME = "cbse-phy-pyq-v5-2-3";
 const CORE_ASSETS = [
   "./",
   "./index.html",

@@ -16,7 +16,7 @@ import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vaul
  * + Handwritten Photo Step-Marking automatically without entering any API key!
  * Example: export const AI_PROXY_URL = "https://cbse-physics-ai.yourname.workers.dev";
  */
-export const AI_PROXY_URL = "";
+export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 
 const GEMINI_KEY_STORAGE = "cbse_phy_gemini_api_key_v5";
 

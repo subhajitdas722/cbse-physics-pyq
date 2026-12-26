@@ -9,7 +9,7 @@
  */
 
 const DEFAULT_PRIMARY_MODEL = "gemini-helium";
-const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
 const DEFAULT_TTS_MODEL = "gemini-3.8-flash-lite-tts";
 const FALLBACK_TTS_MODEL = "gemini-3.8-flash-tts";
 
@@ -76,6 +76,39 @@ async function callGeminiModel(modelId, apiKey, parts, jsonMode = false, customS
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
+}
+
+async function callGeminiWithFailover(primaryModel, apiKey, parts, jsonMode = false, customSystemInstruction = "") {
+  const chain = [primaryModel, ...FALLBACK_MODELS].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+  let lastRes = null;
+  let usedModel = chain[0];
+  for (const modelId of chain) {
+    usedModel = modelId;
+    const res = await callGeminiModel(modelId, apiKey, parts, jsonMode, customSystemInstruction);
+    if (res.ok) {
+      return { res, model: modelId };
+    }
+    lastRes = res;
+    if (![404, 429, 500, 502, 503, 504].includes(res.status)) {
+      break;
+    }
+  }
+  return { res: lastRes, model: usedModel };
+}
+
+function cleanUpstreamError(status, errTxt = "") {
+  let msg = "";
+  try {
+    const parsed = JSON.parse(errTxt);
+    msg = parsed?.error?.message || "";
+  } catch {
+    msg = String(errTxt || "");
+  }
+  msg = String(msg).replace(/\s+/g, " ").trim().slice(0, 140);
+  if (status === 503 || status === 429) {
+    return `AI servers experiencing high demand (${status}). Please try again in a moment.`;
+  }
+  return msg ? `Gemini error (${status}): ${msg}` : `Gemini error (${status})`;
 }
 
 async function callGeminiTtsModel(modelId, apiKey, transcript, voiceName) {
@@ -217,8 +250,7 @@ export default {
           `Return ONLY valid JSON with keys: title, caption, svg.`;
 
         const primaryModel = (env.GEMINI_MODEL || DEFAULT_PRIMARY_MODEL).trim();
-        let usedModel = primaryModel;
-        let diagRes = await callGeminiModel(
+        const { res: diagRes, model: usedModel } = await callGeminiWithFailover(
           primaryModel,
           env.GEMINI_API_KEY,
           [{ text: diagramUserPrompt }],
@@ -226,22 +258,12 @@ export default {
           DIAGRAM_SYSTEM_INSTRUCTION
         );
 
-        if (!diagRes.ok && [404, 429, 503].includes(diagRes.status) && primaryModel !== FALLBACK_MODEL) {
-          usedModel = FALLBACK_MODEL;
-          diagRes = await callGeminiModel(
-            FALLBACK_MODEL,
-            env.GEMINI_API_KEY,
-            [{ text: diagramUserPrompt }],
-            true,
-            DIAGRAM_SYSTEM_INSTRUCTION
-          );
-        }
-
-        if (!diagRes.ok) {
-          const errTxt = await diagRes.text().catch(() => "");
+        if (!diagRes || !diagRes.ok) {
+          const errTxt = diagRes ? await diagRes.text().catch(() => "") : "";
+          const st = diagRes?.status || 503;
           return new Response(
-            JSON.stringify({ error: `Diagram generator error (${diagRes.status}): ${errTxt.slice(0, 180)}` }),
-            { status: diagRes.status, headers: { ...headers, "Content-Type": "application/json" } }
+            JSON.stringify({ error: cleanUpstreamError(st, errTxt) }),
+            { status: st, headers: { ...headers, "Content-Type": "application/json" } }
           );
         }
 
@@ -312,19 +334,19 @@ export default {
       }
 
       const primaryModel = (env.GEMINI_MODEL || DEFAULT_PRIMARY_MODEL).trim();
-      let usedModel = primaryModel;
-      let geminiRes = await callGeminiModel(primaryModel, env.GEMINI_API_KEY, parts, jsonMode);
+      const { res: geminiRes, model: usedModel } = await callGeminiWithFailover(
+        primaryModel,
+        env.GEMINI_API_KEY,
+        parts,
+        jsonMode
+      );
 
-      if (!geminiRes.ok && [404, 429, 503].includes(geminiRes.status) && primaryModel !== FALLBACK_MODEL) {
-        usedModel = FALLBACK_MODEL;
-        geminiRes = await callGeminiModel(FALLBACK_MODEL, env.GEMINI_API_KEY, parts, jsonMode);
-      }
-
-      if (!geminiRes.ok) {
-        const errTxt = await geminiRes.text().catch(() => "");
+      if (!geminiRes || !geminiRes.ok) {
+        const errTxt = geminiRes ? await geminiRes.text().catch(() => "") : "";
+        const st = geminiRes?.status || 503;
         return new Response(
-          JSON.stringify({ error: `Gemini upstream error (${geminiRes.status}): ${errTxt.slice(0, 180)}` }),
-          { status: geminiRes.status, headers: { ...headers, "Content-Type": "application/json" } }
+          JSON.stringify({ error: cleanUpstreamError(st, errTxt) }),
+          { status: st, headers: { ...headers, "Content-Type": "application/json" } }
         );
       }
 

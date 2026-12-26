@@ -10,12 +10,13 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=7.5";
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, TEXTBOOK_DIAGRAM_LEGENDS, detectTextbookDiagramKey, resolveRelevantDiagramKey, getLockedDiagramSpec } from "./textbook-diagrams.js?v=7.5";
-import { fetchCustomDiagrams } from "./firebase-service.js?v=7.5";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=7.6";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, TEXTBOOK_DIAGRAM_LEGENDS, detectTextbookDiagramKey, resolveRelevantDiagramKey, getLockedDiagramSpec } from "./textbook-diagrams.js?v=7.6";
+import { fetchCustomDiagrams } from "./firebase-service.js?v=7.6";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 const DIRECT_GEMINI_MODEL = "gemini-helium";
+const DIRECT_MODEL_CHAIN = ["gemini-helium", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
 const GEMINI_KEY_STORAGE = "cbse_phy_gemini_api_key_v5";
 
 export const CREATOR_INFO = {
@@ -514,9 +515,29 @@ async function fetchWithTimeout(url, options, timeoutMs = 28000) {
   }
 }
 
+function formatCleanApiError(status, rawText = "") {
+  let detail = "";
+  try {
+    const parsed = JSON.parse(rawText);
+    detail = parsed?.error?.message || parsed?.error || "";
+  } catch {
+    detail = String(rawText || "");
+  }
+  detail = String(detail).replace(/\s+/g, " ").trim().slice(0, 110);
+  if (status === 503 || status === 429) {
+    return "High demand on AI servers (temporary " + status + " spike)";
+  }
+  if (status === 401 || status === 403) {
+    return "AI authorization error (" + status + ")";
+  }
+  return detail ? `AI server error (${status}): ${detail}` : `AI server error (${status})`;
+}
+
 async function askGeminiLive(prompt, apiKey, imagePayload = null) {
-  if (AI_PROXY_URL && !apiKey) {
-    let lastErr = null;
+  let lastErr = null;
+
+  // 1) Always prefer the Cloudflare Worker Proxy first (built-in 3-model 503 failover)
+  if (AI_PROXY_URL) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const proxyRes = await fetchWithTimeout(
@@ -526,16 +547,18 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ prompt, imagePayload })
           },
-          28000
+          30000
         );
         const proxyData = await proxyRes.json().catch(() => ({}));
         if (!proxyRes.ok) {
-          const msg = proxyData.error || `AI Proxy error (${proxyRes.status})`;
+          const cleanMsg = proxyData.error
+            ? String(proxyData.error).replace(/\s+/g, " ").trim().slice(0, 140)
+            : formatCleanApiError(proxyRes.status);
           if (attempt === 0 && [429, 500, 502, 503, 504].includes(proxyRes.status)) {
             await new Promise((r) => setTimeout(r, 900));
             continue;
           }
-          throw new Error(msg);
+          throw new Error(cleanMsg);
         }
         const replyText = String(proxyData.reply || "").trim();
         if (!replyText) throw new Error("Empty response from AI Proxy.");
@@ -551,10 +574,12 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
         }
       }
     }
-    throw lastErr || new Error("AI Proxy unavailable.");
+    if (!apiKey) {
+      throw lastErr || new Error("AI Proxy temporarily busy.");
+    }
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${DIRECT_GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  // 2) Direct Gemini API fallback with automatic 3-model failover on 503/429
   const parts = [{ text: prompt }];
   if (imagePayload?.base64 && imagePayload?.mimeType) {
     parts.push({
@@ -565,23 +590,42 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
     });
   }
 
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-      contents: [{ role: "user", parts }]
-    })
-  });
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(`Gemini API error (${res.status}). Check your API key. ${errText.slice(0, 120)}`);
+  for (const modelId of DIRECT_MODEL_CHAIN) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetchWithTimeout(
+        url,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+            contents: [{ role: "user", parts }]
+          })
+        },
+        26000
+      );
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        lastErr = new Error(formatCleanApiError(res.status, errText));
+        if ([404, 429, 500, 502, 503, 504].includes(res.status)) {
+          continue;
+        }
+        throw lastErr;
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!text.trim()) {
+        lastErr = new Error("Empty response from Gemini.");
+        continue;
+      }
+      return { reply: text, model: modelId };
+    } catch (err) {
+      lastErr = err?.name === "AbortError" ? new Error("AI request timed out.") : err;
+    }
   }
-  const data = await res.json();
-  return {
-    reply: data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received from Gemini.",
-    model: DIRECT_GEMINI_MODEL
-  };
+
+  throw lastErr || new Error("High demand on AI servers. Please click Retry Live AI.");
 }
 
 /* ============================================================================
@@ -1481,7 +1525,7 @@ export function mountAiTutorPanel({
       } catch {
         fallback = "Please check your internet connection and click **Retry Live AI** below.";
       }
-      appendMsg("bot", `*Live API temporarily busy (${err?.message || "network error"}). Showing Smart Built-in AI answer:*\n\n${fallback}`, "Offline Fallback", promptText, promptText);
+      appendMsg("bot", `*Live API temporarily busy (${String(err?.message || "high demand").replace(/\s+/g, " ").trim().slice(0, 120)}). Showing Smart Built-in AI answer:*\n\n${fallback}`, "Offline Fallback", promptText, promptText);
     } finally {
       isAsking = false;
       sendBtn.disabled = false;

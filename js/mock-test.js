@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — AI-Powered Timed Board Mock Test Engine (v5.4)
+ * CBSE Class XII Physics (042) — AI-Powered Timed Board Mock Test Engine (v5.6)
  * Supports:
  * - Full 70-Mark CBSE Board Blueprint (33 Qs · 3 Hours: 16×1M, 5×2M, 7×3M, 2×4M, 3×5M)
  * - Quick 35-Mark Mini-Mock (16 Qs · 90 Min)
@@ -8,7 +8,7 @@
  * + Embedded AI Mock Coach & Post-Exam AI Analysis
  */
 
-import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=5.4";
+import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=5.6";
 
 const MOCK_HISTORY_KEY = "cbse_phy_mock_history_v5";
 
@@ -284,7 +284,7 @@ export function createMockTestController({
 
           ${
             q.diagram_path
-              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=5.4" alt="Exam figure" style="max-height:280px;" /></div>`
+              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=5.6" alt="Exam figure" style="max-height:280px;" /></div>`
               : ""
           }
 

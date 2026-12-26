@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=5.4";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.4";
+import * as fbService from "./firebase-service.js?v=5.6";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.6";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,16 +7,27 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=5.4";
-import { createMockTestController } from "./mock-test.js?v=5.4";
-import { mountAiTutorPanel, analyzeStudentWeakSpots } from "./ai-tutor.js?v=5.4";
+} from "./physics-vault.js?v=5.6";
+import { createMockTestController } from "./mock-test.js?v=5.6";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=5.6";
+import {
+  mountAiTutorPanel,
+  analyzeStudentWeakSpots,
+  renderRichAiOutput,
+  getCachedAiSolution,
+  saveCachedAiSolution,
+  generateAndCacheQuestionAiSolution,
+  speakWithHumanAiVoice,
+  stopHumanAiVoice,
+  getSelectedTtsVoice
+} from "./ai-tutor.js?v=5.6";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=5.4";
+} from "./student-tools.js?v=5.6";
 
 const {
   USE_FIREBASE,
@@ -32,7 +43,9 @@ const {
   postQuestionDoubt,
   togglePinDoubt,
   upvoteDoubt,
-  deleteQuestionDoubt
+  deleteQuestionDoubt,
+  fetchCloudAiSolution,
+  saveCloudAiSolution
 } = fbService;
 
 const EXAM_DATE_KEY = "cbse_phy_exam_date_v52";
@@ -1368,6 +1381,75 @@ function renderDashboard() {
     }).join("");
   }
 
+  renderDashboardCommandCenter({
+    containerEl: document.getElementById("dashCommandCenter"),
+    questions: state.questions,
+    records: state.records,
+    errorTagsList: ERROR_TAGS,
+    errorSummary,
+    escapeHtml,
+    showToast,
+    onOpenChapterRescue: (chNo) => {
+      state.filters.chapter = String(chNo || "");
+      state.filters.year = "";
+      state.filters.marks = "";
+      state.filters.search = "";
+      state.filters.status = chNo ? "unattempted" : "";
+      state.page = 1;
+      if (els.fChapter) els.fChapter.value = state.filters.chapter;
+      if (els.fStatus) els.fStatus.value = state.filters.status;
+      if (els.fSearch) els.fSearch.value = "";
+      switchView("questions");
+      renderQuestions();
+      showToast(chNo ? `Rescue Drill loaded for Chapter ${chNo}!` : "PYQ Bank ready for practice!");
+    },
+    onOpenErrorTagDrill: (tag) => {
+      const taggedIds = new Set(
+        Object.entries(state.records)
+          .filter(([, r]) => Array.isArray(r?.errorTags) && r.errorTags.includes(tag))
+          .map(([id]) => id)
+      );
+      if (!taggedIds.size) {
+        showToast(`No questions tagged with "${tag}" yet.`);
+        return;
+      }
+      state.filters.chapter = "";
+      state.filters.year = "";
+      state.filters.marks = "";
+      state.filters.status = "";
+      state.filters.search = "";
+      state.page = 1;
+      switchView("questions");
+      const firstQ = state.questions.find((q) => taggedIds.has(q.id));
+      if (firstQ) {
+        state.filters.chapter = String(firstQ.chapter_no);
+        if (els.fChapter) els.fChapter.value = state.filters.chapter;
+      }
+      renderQuestions();
+      showToast(`Drilling "${tag}" questions (${taggedIds.size} tagged)!`);
+    },
+    onOpenQuestionDirect: (q) => {
+      state.filters.chapter = String(q.chapter_no);
+      state.filters.year = String(q.year);
+      state.filters.marks = "";
+      state.filters.status = "";
+      state.filters.search = q.topic || "";
+      state.page = 1;
+      if (els.fChapter) els.fChapter.value = state.filters.chapter;
+      if (els.fYear) els.fYear.value = state.filters.year;
+      if (els.fSearch) els.fSearch.value = state.filters.search;
+      switchView("questions");
+      renderQuestions();
+      showToast(`Opened Daily Diagram Trap: ${q.year} Q${q.q_no}`);
+    },
+    onOpenDiagramDrill: () => {
+      switchView("vault");
+      setTimeout(() => {
+        document.querySelector('[data-vtab="diagrams"]')?.click();
+      }, 60);
+    }
+  });
+
   renderLeaderboardSection(summary);
 
   const chMap = new Map();
@@ -1945,7 +2027,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=5.4`
+        ? `./${q.diagram_path}?v=5.6`
         : null;
 
       const diagramHtml = imgUrl
@@ -2052,6 +2134,21 @@ function renderQuestions() {
               </div>
               <div class="ms-content">${formatRichText(q.marking_scheme)}</div>
             </div>
+
+            <div class="ai-sol-box hidden" id="ai-sol-${escapeHtml(q.id)}">
+              <div class="ai-sol-head">
+                <div class="ai-sol-title">
+                  <strong>&#10024; AI Solution</strong>
+                  <span class="ai-sol-status" id="ai-sol-status-${escapeHtml(q.id)}"></span>
+                </div>
+                <div class="ai-sol-head-actions">
+                  <button type="button" class="ai-mini-act" data-action="speak-ai-sol" data-qid="${escapeHtml(q.id)}">&#128266; Listen</button>
+                  <button type="button" class="ai-mini-act" data-action="copy-ai-sol" data-qid="${escapeHtml(q.id)}">&#128203; Copy</button>
+                  <button type="button" class="ai-mini-act" data-action="refresh-ai-sol" data-qid="${escapeHtml(q.id)}">&#128260; Refresh</button>
+                </div>
+              </div>
+              <div class="ai-sol-body" id="ai-sol-body-${escapeHtml(q.id)}"></div>
+            </div>
           </div>
 
           <div class="q-card-footer">
@@ -2059,6 +2156,9 @@ function renderQuestions() {
               <button class="btn btn-secondary btn-sm" data-action="toggle-hint" data-qid="${escapeHtml(q.id)}">&#128161; Formula Hint</button>
               <button class="btn btn-primary btn-sm" data-action="toggle-ms" data-qid="${escapeHtml(q.id)}">
                 ${allMsVisible ? "Hide Solution" : "View Marking Scheme"}
+              </button>
+              <button class="btn btn-secondary btn-sm ai-sol-trigger-btn ${getCachedAiSolution(q.id) ? "has-saved" : ""}" data-action="toggle-ai-sol" data-qid="${escapeHtml(q.id)}">
+                &#10024; AI Solution
               </button>
               <button class="btn btn-secondary btn-sm" data-action="toggle-note" data-qid="${escapeHtml(q.id)}">
                 ${noteVal || errTags.length ? "Edit Note" : "Add Note"}
@@ -2295,6 +2395,126 @@ async function handleCardClick(e) {
       const hidden = box.classList.toggle("hidden");
       btn.textContent = hidden ? "View Marking Scheme" : "Hide Solution";
     }
+    return;
+  }
+
+  if (action === "toggle-ai-sol") {
+    const box = document.getElementById(`ai-sol-${qid}`);
+    const bodyEl = document.getElementById(`ai-sol-body-${qid}`);
+    const statusEl = document.getElementById(`ai-sol-status-${qid}`);
+    const q = state.questions.find((item) => item.id === qid);
+    if (!box || !bodyEl || !q) return;
+
+    const isNowHidden = box.classList.toggle("hidden");
+    btn.innerHTML = isNowHidden ? "&#10024; AI Solution" : "&#10024; Hide AI Solution";
+    if (isNowHidden) return;
+
+    // 1. Instant open from localStorage cache
+    const localCached = getCachedAiSolution(qid);
+    if (localCached?.text) {
+      bodyEl.innerHTML = renderRichAiOutput(localCached.text, escapeHtml);
+      if (statusEl) statusEl.textContent = "Saved · Instant";
+      btn.classList.add("has-saved");
+      return;
+    }
+
+    // 2. Check shared cloud cache or generate fresh solution
+    bodyEl.innerHTML = `<div class="ai-sol-loading"><span class="ai-sol-spinner"></span><span>Generating concise CBSE solution…</span></div>`;
+    if (statusEl) statusEl.textContent = "Loading…";
+
+    const cloudCached = await fetchCloudAiSolution(qid);
+    if (cloudCached?.text) {
+      saveCachedAiSolution(qid, cloudCached.text);
+      bodyEl.innerHTML = renderRichAiOutput(cloudCached.text, escapeHtml);
+      if (statusEl) statusEl.textContent = "Saved · Instant";
+      btn.classList.add("has-saved");
+      return;
+    }
+
+    try {
+      const res = await generateAndCacheQuestionAiSolution(q);
+      bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml);
+      if (statusEl) statusEl.textContent = "Saved for instant access";
+      btn.classList.add("has-saved");
+      saveCloudAiSolution(qid, res.text);
+    } catch {
+      bodyEl.innerHTML = `<p style="color:#dc2626;margin:0;">Could not load AI solution right now. Click Refresh to try again.</p>`;
+      if (statusEl) statusEl.textContent = "";
+    }
+    return;
+  }
+
+  if (action === "refresh-ai-sol") {
+    const bodyEl = document.getElementById(`ai-sol-body-${qid}`);
+    const statusEl = document.getElementById(`ai-sol-status-${qid}`);
+    const q = state.questions.find((item) => item.id === qid);
+    if (!bodyEl || !q || btn.dataset.refreshing === "1") return;
+
+    // Background refresh: keep existing saved solution visible while updating!
+    btn.dataset.refreshing = "1";
+    btn.classList.add("is-loading");
+    btn.innerHTML = "&#9203; Refreshing…";
+    if (statusEl) statusEl.textContent = "Refreshing in background…";
+
+    generateAndCacheQuestionAiSolution(q, { forceRefresh: true })
+      .then((res) => {
+        if (document.body.contains(bodyEl)) {
+          bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml);
+          if (statusEl) statusEl.textContent = "Updated just now";
+        }
+        saveCloudAiSolution(qid, res.text);
+        showToast("AI Solution refreshed & saved!");
+      })
+      .catch(() => {
+        if (statusEl && document.body.contains(statusEl)) statusEl.textContent = "Refresh failed";
+        showToast("Could not refresh AI solution right now.");
+      })
+      .finally(() => {
+        btn.dataset.refreshing = "0";
+        btn.classList.remove("is-loading");
+        btn.innerHTML = "&#128260; Refresh";
+      });
+    return;
+  }
+
+  if (action === "copy-ai-sol") {
+    const cached = getCachedAiSolution(qid);
+    if (cached?.text) {
+      navigator.clipboard?.writeText(cached.text);
+      showToast("AI Solution copied!");
+    }
+    return;
+  }
+
+  if (action === "speak-ai-sol") {
+    if (btn.dataset.playing === "1") {
+      stopHumanAiVoice();
+      return;
+    }
+    const cached = getCachedAiSolution(qid);
+    if (!cached?.text) return;
+    speakWithHumanAiVoice({
+      text: cached.text,
+      voiceName: getSelectedTtsVoice(),
+      useHumanAi: true,
+      showToast,
+      onLoading: () => {
+        btn.dataset.playing = "1";
+        btn.classList.add("is-loading");
+        btn.innerHTML = "&#9203; Loading…";
+      },
+      onStart: () => {
+        btn.dataset.playing = "1";
+        btn.classList.remove("is-loading");
+        btn.classList.add("is-playing");
+        btn.innerHTML = "&#9209; Stop";
+      },
+      onEnd: () => {
+        btn.dataset.playing = "0";
+        btn.classList.remove("is-loading", "is-playing");
+        btn.innerHTML = "&#128266; Listen";
+      }
+    });
     return;
   }
 

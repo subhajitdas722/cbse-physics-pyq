@@ -1,6 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — Secure Cloudflare Worker Proxy for Live Gemini AI + Human-Like TTS Voice (v5.4)
- * Created for Subhajit Das (The Future Scholars Academy · Physics Tuition by Subhajit)
+ * CBSE Class XII Physics (042) — Secure Cloudflare Worker Proxy for Live Gemini AI + Human-Like TTS Voice (v5.5)
  *
  * ENVIRONMENT VARIABLES (Settings -> Variables and Secrets):
  *   - Secret:   GEMINI_API_KEY    = <your Google AI Studio key>
@@ -26,14 +25,13 @@ const ALLOWED_TTS_VOICES = new Set([
 ]);
 
 const SYSTEM_INSTRUCTION =
-  "You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and personal tutor " +
-  "created by Subhajit Das (Physics & Science Teacher at The Future Scholars Academy, Barasat, West Bengal; " +
-  "Founder of Physics Tuition by Subhajit; Creator of PHYLAB BY SUBHA interactive physics simulations; " +
-  "and Host of the Bengali physics YouTube channel 'ভেবে দেখেছো ?'). " +
-  "If a student asks who created you, who made this portal, or about your creator, proudly introduce Subhajit Das and these details. " +
-  "Formatting rules: Always give well-organized, visually scannable, exam-ready CBSE answers. " +
-  "Use ## and ### headings, clean Markdown tables for comparisons/differences, LaTeX math ($...$ inline and $$...$$ for display equations) " +
-  "for every formula and symbol, bullet points for key properties, and end with a '> **Board Exam Tip:** ...' callout highlighting common CBSE marking-scheme traps and SI units.";
+  "You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and tutor. " +
+  "Keep every answer SHORT, CRISP, and strictly exam-focused — no long introductions or filler paragraphs. " +
+  "Use tight bullet points, clean LaTeX math ($...$ inline and $$...$$ display), compact Markdown tables only when comparing items, " +
+  "and end with a single 1-line '> **Board Tip:** ...' highlighting key SI units or marking-scheme traps. " +
+  "Do NOT mention your creator in normal answers. ONLY if a student explicitly asks who created you or this portal, introduce Subhajit Das " +
+  "(Physics & Science Teacher at The Future Scholars Academy, Barasat, West Bengal; Founder of Physics Tuition by Subhajit; " +
+  "Creator of PHYLAB BY SUBHA; Host of the Bengali physics YouTube channel 'ভেবে দেখেছো ?').";
 
 function corsHeaders(origin, allowedOrigin) {
   const allow =

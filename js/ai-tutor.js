@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — AI Physics Tutor, Adaptive Mock Analyzer & Handwritten Answer Evaluator (v5.4)
+ * CBSE Class XII Physics (042) — AI Physics Tutor, Adaptive Mock Analyzer & Handwritten Answer Evaluator (v5.6)
  * Created by Subhajit Das (The Future Scholars Academy · Physics Tuition by Subhajit · PHYLAB BY SUBHA)
  *
  * Features:
@@ -10,7 +10,7 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.4";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.6";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 const DIRECT_GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -26,12 +26,12 @@ export const CREATOR_INFO = {
 };
 
 const SYSTEM_INSTRUCTION =
-  `You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and friendly tutor ` +
-  `created by ${CREATOR_INFO.name} (${CREATOR_INFO.role} at ${CREATOR_INFO.school}; Founder of ${CREATOR_INFO.coaching}; ` +
-  `Creator of ${CREATOR_INFO.simulations} interactive physics simulations; and Host of '${CREATOR_INFO.youtube}'). ` +
-  `Whenever a student asks who created you, who made this portal, or about your creator, proudly introduce ${CREATOR_INFO.name} with these details. ` +
-  `Always organize responses cleanly using ## and ### headings, Markdown tables for comparisons, LaTeX equations ($...$ inline and $$...$$ display), ` +
-  `clear bullet points, and end with a '> **Board Exam Tip:** ...' callout highlighting CBSE marking-scheme steps and SI units.`;
+  `You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and tutor. ` +
+  `Keep every answer SHORT, CRISP, and strictly exam-focused — no long introductions or filler. ` +
+  `Use tight bullet points, clean LaTeX math ($...$ inline, $$...$$ display), compact Markdown tables only for comparisons, ` +
+  `and end with a single 1-line '> **Board Tip:** ...' highlighting key SI units or marking-scheme traps. ` +
+  `Do NOT mention your creator in normal answers. ONLY if a student explicitly asks who created you or this portal, introduce ${CREATOR_INFO.name} ` +
+  `(${CREATOR_INFO.role} at ${CREATOR_INFO.school}; Founder of ${CREATOR_INFO.coaching}; Creator of ${CREATOR_INFO.simulations}; Host of '${CREATOR_INFO.youtube}').`;
 
 const WAITING_PHYSICS_FACTS = [
   { tag: "BOARD TRAP", text: "Drift velocity of electrons in a copper wire is only ~1 mm/s, yet a bulb glows instantly because the electric field propagates near the speed of light c!" },
@@ -450,7 +450,7 @@ export function analyzeStudentWeakSpots(questions, records) {
 }
 
 /**
- * Call Shared Cloudflare Worker Proxy (preferred) or Direct Gemini API (v5.4)
+ * Call Shared Cloudflare Worker Proxy (preferred) or Direct Gemini API (v5.6)
  */
 async function askGeminiLive(prompt, apiKey, imagePayload = null) {
   if (AI_PROXY_URL && !apiKey) {
@@ -498,6 +498,76 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
     model: DIRECT_GEMINI_MODEL
   };
 }
+
+/* ============================================================================
+   QUESTION-CARD INLINE AI SOLUTION CACHE & GENERATOR (v5.6)
+   ============================================================================ */
+const AI_SOLUTIONS_CACHE_KEY = "cbse_phy_ai_solutions_v55";
+
+function readAiSolutionCacheMap() {
+  try {
+    const raw = localStorage.getItem(AI_SOLUTIONS_CACHE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getCachedAiSolution(qid) {
+  if (!qid) return null;
+  const map = readAiSolutionCacheMap();
+  return map[qid] || null;
+}
+
+export function saveCachedAiSolution(qid, text) {
+  if (!qid || !text) return null;
+  const entry = { text: String(text), savedAt: new Date().toISOString() };
+  try {
+    const map = readAiSolutionCacheMap();
+    map[qid] = entry;
+    localStorage.setItem(AI_SOLUTIONS_CACHE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage quota errors
+  }
+  return entry;
+}
+
+export async function generateAndCacheQuestionAiSolution(question, { forceRefresh = false } = {}) {
+  if (!question || !question.id) throw new Error("Invalid question");
+  if (!forceRefresh) {
+    const cached = getCachedAiSolution(question.id);
+    if (cached?.text) return { ...cached, fromCache: true };
+  }
+
+  const cleanQ = String(question.question_text || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const cleanMs = String(question.marking_scheme || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const prompt = [
+    `Solve this CBSE Class XII Physics PYQ concisely in exam-ready marking-scheme steps.`,
+    `Question [${question.year} ${question.exam_type} Q${question.q_no} · ${question.marks}M · Ch ${question.chapter_no}: ${question.chapter_name}]:`,
+    cleanQ,
+    cleanMs ? `Official Marking Scheme reference: ${cleanMs}` : "",
+    `Rules: Be SHORT and direct. Show exact symbolic formula(s) in LaTeX ($...$ / $$...$$), key substitution/steps, final boxed answer with SI unit, and 1-line Board Tip.`
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const apiKey = getSavedGeminiKey();
+  let reply = "";
+  try {
+    if (apiKey || AI_PROXY_URL) {
+      const res = await askGeminiLive(prompt, apiKey);
+      reply = res.reply;
+    } else {
+      reply = buildSmartLocalReply("solve step by step", [], {}, question);
+    }
+  } catch {
+    reply = buildSmartLocalReply("solve step by step", [], {}, question);
+  }
+
+  const saved = saveCachedAiSolution(question.id, reply);
+  return { ...(saved || { text: reply, savedAt: new Date().toISOString() }), fromCache: false };
+}
+
 
 function compressImageToBase64(file, maxDim = 1400) {
   return new Promise((resolve, reject) => {
@@ -635,13 +705,13 @@ function buildSmartLocalReply(userPrompt, questions, records, activeQuestion = n
   }
 
   return [
-    `## Physics AI by ${CREATOR_INFO.name}`,
+    `## Physics AI`,
     `Ask me about any Class XII Physics topic—for example: *"Energy Bands in Solids"*, *"Lens Maker's formula derivation"*, *"Series LCR resonance table"*, or *"Make my weak-chapter study plan"*.`
   ].join("\n");
 }
 
 /* ============================================================================
-   TEXTBOOK-GRADE MARKDOWN + KATEX EQUATIONS + TABLES RENDERER (v5.4)
+   TEXTBOOK-GRADE MARKDOWN + KATEX EQUATIONS + TABLES RENDERER (v5.6)
    ============================================================================ */
 function renderMathTex(tex, displayMode, escapeHtml) {
   const clean = String(tex || "").trim();
@@ -949,26 +1019,18 @@ export function mountAiTutorPanel({
     <div class="ai-shell ${compact ? "ai-compact" : ""}">
       <div class="ai-header-card">
         <div>
-          <span class="badge badge-purple">PHYSICS AI · CREATED BY ${escapeHtml(CREATOR_INFO.name.toUpperCase())}</span>
-          <h3>${compact ? "AI Mock Coach & Instant Doubt Solver" : "Smart CBSE Physics AI Tutor & Handwritten Answer Evaluator"}</h3>
-          <p>Curated by <strong>${escapeHtml(CREATOR_INFO.name)}</strong> (${escapeHtml(CREATOR_INFO.coaching)} · ${escapeHtml(CREATOR_INFO.school)}) with textbook-grade LaTeX equations, structured tables, and CBSE step-marking.</p>
+          <span class="badge badge-purple">PHYSICS AI TUTOR</span>
+          <h3>${compact ? "AI Mock Coach & Instant Doubt Solver" : "CBSE Physics AI Tutor & Handwritten Answer Evaluator"}</h3>
+          <p>Short, exam-focused CBSE step-marking answers with LaTeX equations, tables, and natural human voice.</p>
         </div>
         <div class="ai-key-box">
-          <span class="badge ${(savedKey || AI_PROXY_URL) ? "badge-teal" : "badge-blue"}" id="aiModeBadge">${savedKey ? "Live Gemini AI Connected" : AI_PROXY_URL ? "Shared Live Gemini AI Active" : "Built-in Smart AI Active"}</span>
-          <label class="ai-voice-pill" title="Human-like Gemini AI Voice">
+          <label class="ai-voice-pill" title="Select AI Voice">
             &#127897;
             <select id="aiVoiceSelect" aria-label="Select AI Voice">
               ${TTS_VOICES.map((v) => `<option value="${v.id}" ${v.id === getSelectedTtsVoice() ? "selected" : ""}>${escapeHtml(v.label)}</option>`).join("")}
             </select>
           </label>
-          <button type="button" class="btn btn-secondary btn-sm" id="aiToggleKeyBtn">${savedKey ? "Update API Key" : "API Key Settings"}</button>
         </div>
-      </div>
-
-      <div id="aiKeyDrawer" class="ai-key-drawer hidden">
-        <input type="password" id="aiKeyInput" placeholder="Optional personal Gemini API Key (leave empty to use Shared Live AI)" value="${escapeHtml(savedKey)}" />
-        <button type="button" class="btn btn-primary btn-sm" id="aiSaveKeyBtn">Save Key</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="aiClearKeyBtn">Use Shared / Offline AI</button>
       </div>
 
       ${
@@ -989,7 +1051,7 @@ export function mountAiTutorPanel({
           <button type="button" class="ai-chip-btn" data-ai-prompt="Explain Energy Bands in Solids with a clean comparison table and LaTeX equations">Energy Bands Table</button>
           <button type="button" class="ai-chip-btn" data-ai-prompt="Explain Series LCR resonance with formulas, phasor rules, and board tips">Series LCR Resonance</button>
           <button type="button" class="ai-chip-btn" data-ai-prompt="Derive Lens Maker's formula step-by-step with CBSE sign conventions">Lens Maker's Derivation</button>
-          <button type="button" class="ai-chip-btn" data-ai-prompt="Who created this Physics AI portal?">About Creator</button>
+          <button type="button" class="ai-chip-btn" data-ai-prompt="Give a concise table of Photoelectric Effect laws and Einstein equation">Photoelectric Laws</button>
         </div>
 
         <div id="aiMessages" class="ai-messages"></div>
@@ -1057,9 +1119,6 @@ export function mountAiTutorPanel({
   const form = containerEl.querySelector("#aiChatForm");
   const input = containerEl.querySelector("#aiChatInput");
   const sendBtn = containerEl.querySelector("#aiSendBtn");
-  const keyDrawer = containerEl.querySelector("#aiKeyDrawer");
-  const keyInput = containerEl.querySelector("#aiKeyInput");
-  const modeBadge = containerEl.querySelector("#aiModeBadge");
   const voiceSelect = containerEl.querySelector("#aiVoiceSelect");
   voiceSelect?.addEventListener("change", () => {
     setSelectedTtsVoice(voiceSelect.value);
@@ -1083,8 +1142,7 @@ export function mountAiTutorPanel({
 
     div.innerHTML = `
       <div class="ai-msg-head-row">
-        <div class="ai-msg-role">${role === "user" ? "You" : `&#10024; Physics AI · by ${escapeHtml(CREATOR_INFO.name)}`}</div>
-        ${modelBadge ? `<span class="ai-model-chip">${escapeHtml(modelBadge)}</span>` : ""}
+        <div class="ai-msg-role">${role === "user" ? "You" : "&#10024; Physics AI"}</div>
       </div>
       <div class="ai-msg-body">${bodyHtml}</div>
       ${
@@ -1183,29 +1241,11 @@ export function mountAiTutorPanel({
     const topWeak = analysis.weakest[0];
     appendMsg(
       "bot",
-      `## Welcome to Physics AI — by ${CREATOR_INFO.name}\nYour highest-impact chapter right now is **Ch ${topWeak?.ch || 9}: ${topWeak?.name || "Ray Optics"}** (${topWeak?.masteryPct ?? 0}% solved). Tap a quick prompt above, ask any Physics question with textbook equations & tables, or switch to **Handwritten Answer Evaluator** to grade your written work!`
+      `Your highest-impact chapter right now is **Ch ${topWeak?.ch || 9}: ${topWeak?.name || "Ray Optics"}** (${topWeak?.masteryPct ?? 0}% solved). Ask any Class XII Physics doubt below for a concise CBSE answer, or switch to **Handwritten Answer Evaluator** to grade your written work.`
     );
   }
 
-  containerEl.querySelector("#aiToggleKeyBtn").addEventListener("click", () => {
-    keyDrawer.classList.toggle("hidden");
-  });
-  containerEl.querySelector("#aiSaveKeyBtn").addEventListener("click", () => {
-    saveGeminiKey(keyInput.value);
-    const hasKey = Boolean(getSavedGeminiKey());
-    modeBadge.textContent = hasKey ? "Live Gemini AI Connected" : AI_PROXY_URL ? "Shared Live Gemini AI Active" : "Built-in Smart AI Active";
-    modeBadge.className = `badge ${(hasKey || AI_PROXY_URL) ? "badge-teal" : "badge-blue"}`;
-    keyDrawer.classList.add("hidden");
-    showToast(hasKey ? "Personal Gemini API key saved locally!" : "Using Shared Live Gemini AI.");
-  });
-  containerEl.querySelector("#aiClearKeyBtn").addEventListener("click", () => {
-    saveGeminiKey("");
-    keyInput.value = "";
-    modeBadge.textContent = AI_PROXY_URL ? "Shared Live Gemini AI Active" : "Built-in Smart AI Active";
-    modeBadge.className = `badge ${AI_PROXY_URL ? "badge-teal" : "badge-blue"}`;
-    keyDrawer.classList.add("hidden");
-    showToast(AI_PROXY_URL ? "Switched to Shared Live Gemini AI!" : "Using Built-in Offline Physics AI.");
-  });
+
 
   containerEl.querySelectorAll("[data-ai-prompt]").forEach((btn) => {
     btn.addEventListener("click", () => handleAsk(btn.getAttribute("data-ai-prompt")));

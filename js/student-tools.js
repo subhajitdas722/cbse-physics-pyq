@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — Advanced Student Power Tools (v5.4)
+ * CBSE Class XII Physics (042) — Advanced Student Power Tools (v5.6)
  * Includes:
  *  1. 3D Flip Flashcards & 60-Second Formula Blitz
  *  2. Collapsible Scientific Calculator, Physical Constants Bar, SI Converter & Scratchpad Drawer
@@ -7,7 +7,7 @@
  *  4. Hands-Free Audio Revision Mode (Web Speech API)
  */
 
-import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=5.4";
+import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=5.6";
 import {
   TTS_VOICES,
   getSelectedTtsVoice,
@@ -17,7 +17,7 @@ import {
   pauseHumanAiVoice,
   resumeHumanAiVoice,
   setHumanAiVoiceRate
-} from "./ai-tutor.js?v=5.4";
+} from "./ai-tutor.js?v=5.6";
 
 const BLITZ_BEST_KEY = "cbse_phy_blitz_best_v52";
 const FLASH_MASTERED_KEY = "cbse_phy_flash_mastered_v52";
@@ -637,7 +637,7 @@ export function mountDiagramDrillView({ containerEl, questions, escapeHtml, form
 }
 
 /* ============================================================================
-   4. HANDS-FREE AUDIO REVISION MODE (HUMAN AI VOICE + OFFLINE FALLBACK, v5.4)
+   4. HANDS-FREE AUDIO REVISION MODE (HUMAN AI VOICE + OFFLINE FALLBACK, v5.6)
    ============================================================================ */
 export function mountAudioRevisionView({ containerEl, questions, chapterFilter = "", escapeHtml, showToast }) {
   if (!containerEl) return;

@@ -567,3 +567,40 @@ export async function deleteQuestionDoubt(questionId, doubtId) {
   writeLocalDoubtsMap(map);
   return true;
 }
+
+
+/**
+ * Shared Cloud Cache for Per-Question AI Solutions (v5.5)
+ * Fails silently if Firestore rules are not yet updated, letting localStorage handle instant cache.
+ */
+export async function fetchCloudAiSolution(questionId) {
+  if (!USE_FIREBASE || !questionId) return null;
+  try {
+    await ensureFirebase();
+    const snap = await fbFsMod.getDoc(fbFsMod.doc(db, "ai_solutions", String(questionId)));
+    if (snap.exists()) {
+      const data = snap.data();
+      if (data?.text) return { text: data.text, savedAt: data.savedAt || "" };
+    }
+  } catch {
+    // ignore permission or offline errors
+  }
+  return null;
+}
+
+export async function saveCloudAiSolution(questionId, text) {
+  if (!USE_FIREBASE || !questionId || !text) return;
+  try {
+    await ensureFirebase();
+    await fbFsMod.setDoc(
+      fbFsMod.doc(db, "ai_solutions", String(questionId)),
+      {
+        text: String(text),
+        savedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
+  } catch {
+    // ignore permission or offline errors
+  }
+}

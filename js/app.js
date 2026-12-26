@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=6.4";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=6.4";
+import * as fbService from "./firebase-service.js?v=6.7";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=6.7";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,11 +7,11 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=6.4";
-import { createMockTestController } from "./mock-test.js?v=6.4";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=6.4";
-import { mountTheoryHub } from "./theory-hub.js?v=6.4";
-import { mountBoardBoosters } from "./board-boosters.js?v=6.4";
+} from "./physics-vault.js?v=6.7";
+import { createMockTestController } from "./mock-test.js?v=6.7";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=6.7";
+import { mountTheoryHub } from "./theory-hub.js?v=6.7";
+import { mountBoardBoosters } from "./board-boosters.js?v=6.7";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -22,14 +22,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=6.4";
+} from "./ai-tutor.js?v=6.7";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=6.4";
+} from "./student-tools.js?v=6.7";
 
 const {
   USE_FIREBASE,
@@ -194,6 +194,8 @@ const els = {
   filterChapter: document.getElementById("filterChapter"),
   filterTopic: document.getElementById("filterTopic"),
   filterYear: document.getElementById("filterYear"),
+  filterExamType: document.getElementById("filterExamType"),
+  filterSet: document.getElementById("filterSet"),
   filterMarks: document.getElementById("filterMarks"),
   filterStatus: document.getElementById("filterStatus"),
   searchInput: document.getElementById("searchInput"),
@@ -853,6 +855,8 @@ function openFormulaLinkedQuestions(formulaId) {
   populateTopicFilter();
   els.filterTopic.value = "";
   els.filterYear.value = "";
+  if (els.filterExamType) els.filterExamType.value = "";
+  if (els.filterSet) els.filterSet.value = "";
   els.filterMarks.value = "";
   els.filterStatus.value = "";
   els.searchInput.value = "";
@@ -1041,6 +1045,9 @@ function renderVaultView() {
           els.filterChapter.value = String(targetQ.chapter_no);
           populateTopicFilter();
           els.filterYear.value = String(targetQ.year);
+          populateSetFilter();
+          if (els.filterExamType) els.filterExamType.value = "";
+  if (els.filterSet) els.filterSet.value = "";
           els.filterMarks.value = "";
           els.filterStatus.value = "";
           els.searchInput.value = targetQ.topic || "";
@@ -1213,6 +1220,9 @@ function openFilteredQuestions({ chapter = "", year = "", status = "" } = {}) {
   populateTopicFilter();
   els.filterTopic.value = "";
   els.filterYear.value = year;
+  populateSetFilter();
+  if (els.filterExamType) els.filterExamType.value = "";
+  if (els.filterSet) els.filterSet.value = "";
   els.filterMarks.value = "";
   els.filterStatus.value = status;
   els.searchInput.value = "";
@@ -1522,17 +1532,25 @@ function renderDashboard() {
 
   const paperMap = new Map();
   for (const q of state.questions) {
-    const key = `${q.year}|${q.exam_type}`;
-    if (!paperMap.has(key)) paperMap.set(key, { year: q.year, exam_type: q.exam_type, set_code: q.set_code, count: 0 });
-    paperMap.get(key).count++;
+    const sets = Array.isArray(q.all_sets) && q.all_sets.length ? q.all_sets : [q.set_code];
+    for (const sc of sets) {
+      if (!sc) continue;
+      const key = `${q.year}|${q.exam_type}|${sc}`;
+      if (!paperMap.has(key)) paperMap.set(key, { key, year: q.year, exam_type: q.exam_type, set_code: sc, count: 0 });
+      paperMap.get(key).count++;
+    }
   }
   const papers = [...paperMap.values()].sort((a, b) =>
-    b.year !== a.year ? b.year - a.year : a.exam_type.localeCompare(b.exam_type)
+    b.year !== a.year
+      ? b.year - a.year
+      : a.exam_type !== b.exam_type
+      ? (a.exam_type === "Main" ? -1 : 1)
+      : a.set_code.localeCompare(b.set_code)
   );
   els.dashYearGrid.innerHTML = papers
     .map(
       (p) => `
-      <button type="button" class="paper-chip-card" data-open-year="${p.year}" data-open-search="${escapeHtml(p.exam_type)}">
+      <button type="button" class="paper-chip-card" data-open-year="${p.year}" data-open-set="${escapeHtml(p.key)}">
         <strong>${p.year} ${escapeHtml(p.exam_type)}</strong>
         <span>Set ${escapeHtml(p.set_code)} · ${p.count} Qs</span>
       </button>
@@ -1880,6 +1898,38 @@ function populateYearFilter() {
     years.map((y) => `<option value="${y}">${y}</option>`).join("");
 }
 
+function populateSetFilter() {
+  if (!els.filterSet) return;
+  const selYear = els.filterYear.value;
+  const selExam = els.filterExamType ? els.filterExamType.value : "";
+  const prev = els.filterSet.value;
+  const setMap = new Map();
+  for (const q of state.questions) {
+    if (selYear && String(q.year) !== selYear) continue;
+    if (selExam && q.exam_type !== selExam) continue;
+    const sets = Array.isArray(q.all_sets) && q.all_sets.length ? q.all_sets : [q.set_code];
+    for (const sc of sets) {
+      if (!sc) continue;
+      const key = `${q.year}|${q.exam_type}|${sc}`;
+      if (!setMap.has(key)) setMap.set(key, { key, year: q.year, exam_type: q.exam_type, set_code: sc, count: 0 });
+      setMap.get(key).count++;
+    }
+  }
+  const items = [...setMap.values()].sort((a, b) =>
+    b.year !== a.year
+      ? b.year - a.year
+      : a.exam_type !== b.exam_type
+      ? (a.exam_type === "Main" ? -1 : 1)
+      : a.set_code.localeCompare(b.set_code)
+  );
+  els.filterSet.innerHTML =
+    `<option value="">All Sets (${items.length})</option>` +
+    items
+      .map((p) => `<option value="${escapeHtml(p.key)}">${p.year} ${escapeHtml(p.exam_type)} · ${escapeHtml(p.set_code)} (${p.count} Qs)</option>`)
+      .join("");
+  if (setMap.has(prev)) els.filterSet.value = prev;
+}
+
 function checkUrlAssignment() {
   const params = new URLSearchParams(window.location.search);
   const raw = params.get("assignment");
@@ -1901,6 +1951,8 @@ function applyFilters(resetPage = true) {
   const ch = els.filterChapter.value;
   const topic = els.filterTopic.value;
   const year = els.filterYear.value;
+  const setVal = els.filterSet ? els.filterSet.value : "";
+  const [setYr, setEt, setCode] = setVal ? setVal.split("|") : ["", "", ""];
   const marks = els.filterMarks.value;
   const status = els.filterStatus.value;
   const qText = els.searchInput.value.trim().toLowerCase();
@@ -1911,6 +1963,12 @@ function applyFilters(resetPage = true) {
     if (ch && String(q.chapter_no) !== ch) return false;
     if (topic && q.topic !== topic) return false;
     if (year && String(q.year) !== year) return false;
+    const examType = els.filterExamType ? els.filterExamType.value : "";
+    if (examType && q.exam_type !== examType) return false;
+    if (setVal) {
+      const qSets = Array.isArray(q.all_sets) && q.all_sets.length ? q.all_sets : [q.set_code];
+      if (String(q.year) !== setYr || q.exam_type !== setEt || !qSets.includes(setCode)) return false;
+    }
     if (marks && String(q.marks) !== marks) return false;
 
     const rec = state.records[q.id] || {};
@@ -1923,13 +1981,21 @@ function applyFilters(resetPage = true) {
     if (status === "mcq_only" && !parseMcq(q)) return false;
 
     if (qText) {
-      const hay = [q.id, q.question_text, q.marking_scheme, q.chapter_name, q.topic, q.set_code, q.exam_type]
+      const hay = [q.id, q.question_text, q.marking_scheme, q.chapter_name, q.topic, q.set_code, ...(q.all_sets || []), q.exam_type]
         .join(" ")
         .toLowerCase();
       if (!hay.includes(qText)) return false;
     }
     return true;
   });
+
+  if (setVal && setCode) {
+    state.filtered.sort((a, b) => {
+      const qa = (a.set_q_map && a.set_q_map[setCode]) || Number(a.q_no) || 999;
+      const qb = (b.set_q_map && b.set_q_map[setCode]) || Number(b.q_no) || 999;
+      return qa - qb;
+    });
+  }
 
   if (resetPage) state.page = 1;
   renderChapterSidebar();
@@ -2056,7 +2122,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=6.4`
+        ? `./${q.diagram_path}?v=6.7`
         : null;
 
       const diagramHtml = imgUrl
@@ -2099,7 +2165,15 @@ function renderQuestions() {
                     : ""
                 }
                 <span class="badge badge-navy">${escapeHtml(q.year)} ${escapeHtml(q.exam_type)}</span>
-                <span class="badge badge-gray badge-mono">Set ${escapeHtml(q.set_code)} · Q${escapeHtml(q.q_no)}${escapeHtml(q.q_sub || "")}</span>
+                ${(() => {
+                  const activeSetVal = els.filterSet ? els.filterSet.value : "";
+                  const activeSc = activeSetVal ? activeSetVal.split("|")[2] : "";
+                  const dispSc = activeSc && q.set_q_map && q.set_q_map[activeSc] ? activeSc : q.set_code;
+                  const dispQno = activeSc && q.set_q_map && q.set_q_map[activeSc] ? q.set_q_map[activeSc] : q.q_no;
+                  const otherSets = (Array.isArray(q.all_sets) ? q.all_sets : []).filter((s) => s && s !== dispSc);
+                  return `<span class="badge badge-gray badge-mono">Set ${escapeHtml(dispSc)} · Q${escapeHtml(dispQno)}${escapeHtml(q.q_sub || "")}</span>` +
+                    (otherSets.length ? `<span class="badge badge-teal badge-mono" title="Shared across multiple CBSE sets in this series">Also in ${escapeHtml(otherSets.join(", "))}</span>` : "");
+                })()}
                 <span class="badge ${getMarksBadgeClass(q.marks)}">${escapeHtml(q.marks_label || q.marks + "M")}</span>
                 ${qTypeMeta ? `<span class="badge qtype-badge ${qTypeMeta.cls}">${qTypeMeta.label}</span>` : ""}
                 ${q.is_cross_chapter_or ? `<span class="badge badge-amber">Cross-Chapter OR</span>` : ""}
@@ -2635,6 +2709,7 @@ async function ensureQuestionsLoaded() {
   populateChapterFilter();
   populateTopicFilter();
   populateYearFilter();
+  populateSetFilter();
 }
 
 async function onUserAuthenticated(user) {
@@ -2754,11 +2829,12 @@ async function init() {
     els.filterChapter.value = "";
     populateTopicFilter();
     els.filterYear.value = card.getAttribute("data-open-year");
+    populateSetFilter();
+    if (els.filterSet) els.filterSet.value = card.getAttribute("data-open-set") || "";
     els.filterMarks.value = "";
     els.filterStatus.value = "";
-    const srch = card.getAttribute("data-open-search") || "";
-    els.searchInput.value = srch;
-    els.mobileSearchInput.value = srch;
+    els.searchInput.value = "";
+    els.mobileSearchInput.value = "";
     applyFilters(true);
     switchView("questions");
   });
@@ -2819,7 +2895,19 @@ async function init() {
     applyFilters(true);
   });
   els.filterTopic.addEventListener("change", () => applyFilters(true));
-  els.filterYear.addEventListener("change", () => applyFilters(true));
+  els.filterYear.addEventListener("change", () => {
+    populateSetFilter();
+    applyFilters(true);
+  });
+  if (els.filterExamType) {
+    els.filterExamType.addEventListener("change", () => {
+      populateSetFilter();
+      applyFilters(true);
+    });
+  }
+  if (els.filterSet) {
+    els.filterSet.addEventListener("change", () => applyFilters(true));
+  }
   els.filterMarks.addEventListener("change", () => applyFilters(true));
   els.filterStatus.addEventListener("change", () => applyFilters(true));
   els.searchInput.addEventListener("input", () => {

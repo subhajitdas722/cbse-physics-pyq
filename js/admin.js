@@ -14,10 +14,10 @@ import {
   fetchAllAiBankQuestions,
   deleteAiBankQuestion,
   normalizeQuestionFingerprint
-} from "./firebase-service.js?v=6.4";
-import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=6.4";
+} from "./firebase-service.js?v=6.7";
+import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=6.7";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=6.4";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=6.7";
 
 const state = {
   user: null,

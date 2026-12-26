@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./css/styles.css?v=6.4" />
+  <link rel="stylesheet" href="./css/styles.css?v=6.7" />
 </head>
 <body>
   <!-- ====================================================================
@@ -28,7 +28,7 @@
         <div>
           <div class="auth-brand-row">
             <span class="auth-brand-pill">CBSE 042</span>
-            <span class="auth-brand-label">CLASS XII PHYSICS PORTAL · v6.4 AI</span>
+            <span class="auth-brand-label">CLASS XII PHYSICS PORTAL · v6.7 AI</span>
           </div>
 
           <div class="auth-hero" style="margin-top:22px;">
@@ -47,8 +47,8 @@
 
         <div class="auth-feature-grid">
           <div class="auth-feature-item">
-            <strong>268 / 268 Qs</strong>
-            <span>8 Verified Papers (2023–2026)</span>
+            <strong>1,150 Unique Qs</strong>
+            <span>58 Sets (Main + Comp) · 132 Diagrams</span>
           </div>
           <div class="auth-feature-item">
             <strong>AI Mock Tests</strong>
@@ -396,6 +396,18 @@
               <select id="filterYear"><option value="">All Years</option></select>
             </div>
             <div class="field">
+              <label for="filterExamType">Exam Type</label>
+              <select id="filterExamType">
+                <option value="">All Exams (Main + Comp)</option>
+                <option value="Main">Main Board (46 Sets)</option>
+                <option value="Compartment">Compartment (12 Sets)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterSet">Set Code</label>
+              <select id="filterSet"><option value="">All Sets (58)</option></select>
+            </div>
+            <div class="field">
               <label for="filterMarks">Marks</label>
               <select id="filterMarks">
                 <option value="">All Marks</option>
@@ -522,6 +534,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/app.js?v=6.4"></script>
+  <script type="module" src="./js/app.js?v=6.7"></script>
 </body>
 </html>

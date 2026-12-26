@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=7.0";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=7.0";
+import * as fbService from "./firebase-service.js?v=7.1";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=7.1";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,11 +7,11 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=7.0";
-import { createMockTestController } from "./mock-test.js?v=7.0";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=7.0";
-import { mountTheoryHub } from "./theory-hub.js?v=7.0";
-import { mountBoardBoosters } from "./board-boosters.js?v=7.0";
+} from "./physics-vault.js?v=7.1";
+import { createMockTestController } from "./mock-test.js?v=7.1";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=7.1";
+import { mountTheoryHub } from "./theory-hub.js?v=7.1";
+import { mountBoardBoosters } from "./board-boosters.js?v=7.1";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -22,18 +22,20 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=7.0";
+} from "./ai-tutor.js?v=7.1";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=7.0";
+} from "./student-tools.js?v=7.1";
 
 const {
   USE_FIREBASE,
   subscribeAuth,
+  enterOfflineStudyMode,
+  resetFirebaseRetry,
   signInWithGoogle,
   signOutUser,
   isAdminUser,
@@ -2130,7 +2132,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=7.0`
+        ? `./${q.diagram_path}?v=7.1`
         : null;
 
       const diagramHtml = imgUrl
@@ -2957,7 +2959,32 @@ async function init() {
   } catch (err) {
     clearTimeout(authFallbackTimer);
     showAuthGate();
-    showAuthError("Firebase connection issue: " + err.message);
+    const errEl = document.getElementById("authError");
+    if (errEl) {
+      errEl.hidden = false;
+      errEl.innerHTML = `
+        <div style="margin-bottom:10px;">
+          <strong>Cloud login temporarily unreachable</strong> (network/CDN blocked: ${escapeHtml(err?.message || "Connection failed")}).
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="retryCloudAuthBtn" class="btn btn-secondary btn-sm" style="background:#fff;color:#0f172a;border:none;font-weight:700;">&#128260; Retry Cloud Login</button>
+          <button type="button" id="enterOfflineModeBtn" class="btn btn-primary btn-sm" style="font-weight:700;">&#128214; Continue in Offline Study Mode</button>
+        </div>
+      `;
+      errEl.querySelector("#retryCloudAuthBtn")?.addEventListener("click", () => {
+        resetFirebaseRetry();
+        errEl.hidden = true;
+        init();
+      });
+      errEl.querySelector("#enterOfflineModeBtn")?.addEventListener("click", async () => {
+        const guest = enterOfflineStudyMode();
+        errEl.hidden = true;
+        await onUserAuthenticated(guest);
+        showToast("Opened in Offline Study Mode — all 1,150 PYQs, 26 Theory Notes & Diagrams are ready!");
+      });
+    } else {
+      showAuthError("Firebase connection issue: " + err.message);
+    }
   }
 }
 

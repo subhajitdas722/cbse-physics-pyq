@@ -19,23 +19,86 @@ let fbAuthMod = null;
 let fbFsMod = null;
 
 export const USE_FIREBASE = isFirebaseConfigured();
+let offlineFallbackActive = false;
+
+function isCloudReady() {
+  return USE_FIREBASE && !offlineFallbackActive;
+}
+
+export function enterOfflineStudyMode() {
+  offlineFallbackActive = true;
+  const guest = {
+    uid: "offline-guest-student",
+    displayName: "Offline Study Mode",
+    email: "offline@cbse-physics.local",
+    batch: "Class XII Physics",
+    photoURL: "",
+    isOfflineGuest: true
+  };
+  localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(guest));
+  return guest;
+}
+
+export function resetFirebaseRetry() {
+  offlineFallbackActive = false;
+  app = null;
+  auth = null;
+  db = null;
+}
+
+const FIREBASE_CDN_SOURCES = [
+  {
+    name: "Google gstatic CDN",
+    app: "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js",
+    auth: "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js",
+    fs: "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
+  },
+  {
+    name: "Google gstatic CDN (Retry)",
+    app: "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js?retry=1",
+    auth: "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js?retry=1",
+    fs: "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js?retry=1"
+  },
+  {
+    name: "jsDelivr ESM Mirror",
+    app: "https://cdn.jsdelivr.net/npm/firebase@10.12.5/app/+esm",
+    auth: "https://cdn.jsdelivr.net/npm/firebase@10.12.5/auth/+esm",
+    fs: "https://cdn.jsdelivr.net/npm/firebase@10.12.5/firestore/+esm"
+  },
+  {
+    name: "esm.sh Mirror",
+    app: "https://esm.sh/firebase@10.12.5/app",
+    auth: "https://esm.sh/firebase@10.12.5/auth",
+    fs: "https://esm.sh/firebase@10.12.5/firestore"
+  }
+];
 
 async function ensureFirebase() {
-  if (!USE_FIREBASE) return false;
+  if (!isCloudReady()) return false;
   if (app) return true;
 
-  const [appMod, authMod, fsMod] = await Promise.all([
-    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
-    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
-  ]);
-
-  fbAuthMod = authMod;
-  fbFsMod = fsMod;
-  app = appMod.initializeApp(firebaseConfig);
-  auth = authMod.getAuth(app);
-  db = fsMod.getFirestore(app);
-  return true;
+  let lastErr = null;
+  for (let i = 0; i < FIREBASE_CDN_SOURCES.length; i++) {
+    const cdn = FIREBASE_CDN_SOURCES[i];
+    try {
+      if (i === 1) await new Promise((r) => setTimeout(r, 450));
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import(cdn.app),
+        import(cdn.auth),
+        import(cdn.fs)
+      ]);
+      fbAuthMod = authMod;
+      fbFsMod = fsMod;
+      app = appMod.initializeApp(firebaseConfig);
+      auth = authMod.getAuth(app);
+      db = fsMod.getFirestore(app);
+      return true;
+    } catch (err) {
+      lastErr = err;
+      console.warn(`[Firebase Loader] ${cdn.name} failed:`, err?.message || err);
+    }
+  }
+  throw lastErr || new Error("Could not reach Firebase authentication servers.");
 }
 
 export async function loadStaticJsonQuestions() {
@@ -66,7 +129,7 @@ export async function loadStaticJsonQuestions() {
  * Auth Subscriptions (NON-BLOCKING: immediately invokes callback(user) and syncs profile in background)
  */
 export async function subscribeAuth(callback) {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     return fbAuthMod.onAuthStateChanged(auth, (user) => {
       callback(user);
@@ -96,7 +159,7 @@ export async function subscribeAuth(callback) {
 }
 
 export async function signInWithGoogle() {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     const provider = new fbAuthMod.GoogleAuthProvider();
     const result = await fbAuthMod.signInWithPopup(auth, provider);
@@ -115,7 +178,7 @@ export async function signInWithGoogle() {
 }
 
 export async function signUpWithEmail({ name, batch = "", email, password }) {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     const cred = await fbAuthMod.createUserWithEmailAndPassword(auth, email, password);
     if (name) {
@@ -151,7 +214,7 @@ export async function signUpWithEmail({ name, batch = "", email, password }) {
 }
 
 export async function signInWithEmail(email, password) {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     const cred = await fbAuthMod.signInWithEmailAndPassword(auth, email, password);
     return cred.user;
@@ -168,14 +231,14 @@ export async function signInWithEmail(email, password) {
 }
 
 export async function sendPasswordReset(email) {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     await fbAuthMod.sendPasswordResetEmail(auth, email);
   }
 }
 
 export async function signOutUser() {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     await fbAuthMod.signOut(auth);
   } else {
@@ -184,7 +247,7 @@ export async function signOutUser() {
 }
 
 export function isAdminUser(user) {
-  if (!USE_FIREBASE) return true;
+  if (!isCloudReady()) return true;
   if (!user || !user.email) return false;
   return ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(user.email.toLowerCase());
 }
@@ -193,7 +256,7 @@ export function isAdminUser(user) {
  * Questions CRUD
  */
 export async function fetchAllQuestions() {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     try {
       const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "questions"));
@@ -231,7 +294,7 @@ export async function saveQuestion(questionObj, editorEmail = "") {
     updatedAt: new Date().toISOString()
   };
 
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     await fbFsMod.setDoc(fbFsMod.doc(db, "questions", clean.id), clean, { merge: true });
   } else {
@@ -245,7 +308,7 @@ export async function saveQuestion(questionObj, editorEmail = "") {
 }
 
 export async function deleteQuestion(questionId) {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     await fbFsMod.deleteDoc(fbFsMod.doc(db, "questions", questionId));
   } else {
@@ -259,7 +322,7 @@ export async function deleteQuestion(questionId) {
 
 export async function seedQuestionsFromJson(onProgress = () => {}) {
   const { questions } = await loadStaticJsonQuestions();
-  if (!USE_FIREBASE) {
+  if (!isCloudReady()) {
     localStorage.setItem(LOCAL_QUESTIONS_KEY, JSON.stringify(questions));
     onProgress(questions.length, questions.length);
     return questions.length;
@@ -289,7 +352,7 @@ export async function seedQuestionsFromJson(onProgress = () => {}) {
  */
 export async function fetchUserRecords(uid) {
   if (!uid) return {};
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     try {
       const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "users", uid, "attempts"));
@@ -312,7 +375,7 @@ export async function saveUserRecord(uid, questionId, patch, summaryCounts = nul
   if (!uid) return;
   const payload = { questionId, ...patch, updatedAt: new Date().toISOString() };
 
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     await fbFsMod.setDoc(
       fbFsMod.doc(db, "users", uid, "attempts", questionId),
@@ -344,7 +407,7 @@ export async function saveUserRecord(uid, questionId, patch, summaryCounts = nul
 }
 
 export async function fetchAllStudents() {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "users"));
     return snap.docs.map((d) => {
@@ -390,7 +453,7 @@ export async function fetchAllStudents() {
 }
 
 export async function fetchLeaderboard(currentUserSummary = null) {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       const all = await fetchAllStudents();
       return all
@@ -450,7 +513,7 @@ function sortDoubts(list) {
 
 export async function fetchQuestionDoubts(questionId) {
   if (!questionId) return [];
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       const snap = await fbFsMod.getDocs(
@@ -481,7 +544,7 @@ export async function postQuestionDoubt(questionId, { uid, authorName, isAdmin =
     createdAt: new Date().toISOString()
   };
 
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       await fbFsMod.setDoc(
@@ -500,7 +563,7 @@ export async function postQuestionDoubt(questionId, { uid, authorName, isAdmin =
 }
 
 export async function togglePinDoubt(questionId, doubtId, nextPinned) {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       await fbFsMod.setDoc(
@@ -531,7 +594,7 @@ export async function upvoteDoubt(questionId, doubtId, uid) {
   else set.add(uid);
   const nextUpvotes = [...set];
 
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       await fbFsMod.setDoc(
@@ -553,7 +616,7 @@ export async function upvoteDoubt(questionId, doubtId, uid) {
 }
 
 export async function deleteQuestionDoubt(questionId, doubtId) {
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       await fbFsMod.deleteDoc(fbFsMod.doc(db, "questions", questionId, "doubts", doubtId));
@@ -649,7 +712,7 @@ export async function saveExamSubmission(submissionObj) {
   localList.unshift(clean);
   writeLocalExamSubmissions(localList);
 
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       await fbFsMod.setDoc(fbFsMod.doc(db, "exam_submissions", id), clean, { merge: true });
@@ -689,7 +752,7 @@ export async function fetchStudentExamSubmissions(uid) {
 
 export async function fetchAllExamSubmissions() {
   const localList = readLocalExamSubmissions();
-  if (!USE_FIREBASE) {
+  if (!isCloudReady()) {
     return localList.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
   }
   try {
@@ -724,7 +787,7 @@ export async function verifyAndReleaseExamSubmission(submissionId, verifiedPatch
     writeLocalExamSubmissions(localList);
   }
 
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     await ensureFirebase();
     await fbFsMod.setDoc(fbFsMod.doc(db, "exam_submissions", submissionId), patch, { merge: true });
   }
@@ -810,7 +873,7 @@ export async function saveGeneratedQuestionsToBank(questionsList = [], meta = {}
 
   if (toSave.length) {
     writeLocalAiBank(localBank);
-    if (USE_FIREBASE) {
+    if (isCloudReady()) {
       try {
         await ensureFirebase();
         await Promise.all(
@@ -828,7 +891,7 @@ export async function saveGeneratedQuestionsToBank(questionsList = [], meta = {}
 
 export async function fetchAllAiBankQuestions() {
   const localList = readLocalAiBank();
-  if (!USE_FIREBASE) return localList;
+  if (!isCloudReady()) return localList;
   try {
     await ensureFirebase();
     const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "ai_question_bank"));
@@ -847,7 +910,7 @@ export async function deleteAiBankQuestion(qId) {
   if (!qId) return;
   const next = readLocalAiBank().filter((q) => q.id !== qId);
   writeLocalAiBank(next);
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       await fbFsMod.deleteDoc(fbFsMod.doc(db, "ai_question_bank", qId));
@@ -896,7 +959,7 @@ export async function saveGeneratedPaper(paperObj, user = null) {
   localList.unshift(payload);
   writeLocalSavedPapers(localList);
 
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       await fbFsMod.setDoc(fbFsMod.doc(db, "generated_papers", qpCode), payload, { merge: true });
@@ -911,7 +974,7 @@ export async function fetchGeneratedPaperByCode(qpCode) {
   const code = String(qpCode || "").trim().toUpperCase();
   if (!code) return null;
   const localMatch = readLocalSavedPapers().find((p) => String(p.qpCode || "").toUpperCase() === code) || null;
-  if (!USE_FIREBASE) return localMatch;
+  if (!isCloudReady()) return localMatch;
   try {
     await ensureFirebase();
     const snap = await fbFsMod.getDoc(fbFsMod.doc(db, "generated_papers", code));
@@ -966,7 +1029,7 @@ function writeLocalCloudTheory(list) {
 
 export async function fetchCloudTheoryTopics() {
   const localList = readLocalCloudTheory();
-  if (!USE_FIREBASE) return localList;
+  if (!isCloudReady()) return localList;
   try {
     await ensureFirebase();
     const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "theory_topics"));
@@ -1015,7 +1078,7 @@ export async function saveTheoryTopicsBatch(topicsArray = [], adminEmail = "") {
 
   writeLocalCloudTheory([...localMap.values()]);
 
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       for (const item of prepared) {
@@ -1032,7 +1095,7 @@ export async function deleteTheoryTopic(topicId) {
   if (!topicId) return;
   const next = readLocalCloudTheory().filter((t) => t.id !== topicId);
   writeLocalCloudTheory(next);
-  if (USE_FIREBASE) {
+  if (isCloudReady()) {
     try {
       await ensureFirebase();
       await fbFsMod.deleteDoc(fbFsMod.doc(db, "theory_topics", topicId));

@@ -1,23 +1,23 @@
-const CACHE_NAME = "cbse-phy-pyq-v7-0";
+const CACHE_NAME = "cbse-phy-pyq-v7-1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
   "./manifest.json",
   "./icon.svg",
-  "./css/styles.css?v=7.0",
-  "./js/app.js?v=7.0",
-  "./js/admin.js?v=7.0",
-  "./js/firebase-service.js?v=7.0",
+  "./css/styles.css?v=7.1",
+  "./js/app.js?v=7.1",
+  "./js/admin.js?v=7.1",
+  "./js/firebase-service.js?v=7.1",
   "./js/firebase-config.js",
-  "./js/drive-utils.js?v=7.0",
-  "./js/physics-vault.js?v=7.0",
-  "./js/mock-test.js?v=7.0",
-  "./js/ai-tutor.js?v=7.0",
-  "./js/student-tools.js?v=7.0",
-  "./js/textbook-diagrams.js?v=7.0",
-  "./js/theory-data.js?v=7.0",
-  "./js/theory-hub.js?v=7.0",
+  "./js/drive-utils.js?v=7.1",
+  "./js/physics-vault.js?v=7.1",
+  "./js/mock-test.js?v=7.1",
+  "./js/ai-tutor.js?v=7.1",
+  "./js/student-tools.js?v=7.1",
+  "./js/textbook-diagrams.js?v=7.1",
+  "./js/theory-data.js?v=7.1",
+  "./js/theory-hub.js?v=7.1",
   "./data/cbse_physics_2023_2026_website_data.json"
 ];
 
@@ -40,6 +40,26 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+  const isFirebaseSdk =
+    (url.origin === "https://www.gstatic.com" && url.pathname.startsWith("/firebasejs/10.12.5/")) ||
+    (url.origin === "https://cdn.jsdelivr.net" && url.pathname.startsWith("/npm/firebase@10.12.5/"));
+
+  if (isFirebaseSdk) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   const isCodeOrDoc =

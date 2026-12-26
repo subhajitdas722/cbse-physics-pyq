@@ -8,8 +8,8 @@
  * + Embedded AI Mock Coach & Post-Exam AI Analysis
  */
 
-import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=6.2";
-import { mountCustomExamHub } from "./custom-exam.js?v=6.2";
+import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=6.3";
+import { mountCustomExamHub } from "./custom-exam.js?v=6.3";
 
 const MOCK_HISTORY_KEY = "cbse_phy_mock_history_v5";
 
@@ -325,7 +325,7 @@ export function createMockTestController({
 
           ${
             q.diagram_path
-              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=6.2" alt="Exam figure" style="max-height:280px;" /></div>`
+              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=6.3" alt="Exam figure" style="max-height:280px;" /></div>`
               : ""
           }
 

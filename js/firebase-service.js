@@ -1104,3 +1104,84 @@ export async function deleteTheoryTopic(topicId) {
     }
   }
 }
+
+
+/* ============================================================================
+   TEACHER CUSTOM VERIFIED DIAGRAMS (AI LABEL-LOCK CMS · v7.5)
+   ============================================================================ */
+const LOCAL_CUSTOM_DIAGS_KEY = "cbse_phy_custom_diagrams_v1";
+
+function readLocalCustomDiagrams() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_CUSTOM_DIAGS_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalCustomDiagrams(list) {
+  try {
+    localStorage.setItem(LOCAL_CUSTOM_DIAGS_KEY, JSON.stringify(list || []));
+  } catch {
+    // ignore quota error
+  }
+}
+
+export async function fetchCustomDiagrams() {
+  if (isCloudReady()) {
+    try {
+      await ensureFirebase();
+      const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "custom_diagrams"));
+      const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (items.length) {
+        writeLocalCustomDiagrams(items);
+        return items;
+      }
+    } catch {
+      // fall back to local
+    }
+  }
+  return readLocalCustomDiagrams();
+}
+
+export async function saveCustomDiagram(item) {
+  const id = String(item.id || `cdiag_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+  const docObj = {
+    id,
+    title: String(item.title || "Teacher Diagram").trim(),
+    keywords: Array.isArray(item.keywords)
+      ? item.keywords
+      : String(item.keywords || "").split(",").map((k) => k.trim().toLowerCase()).filter(Boolean),
+    labels: String(item.labels || "").trim(),
+    caption: String(item.caption || "").trim(),
+    imageUrl: String(item.imageUrl || "").trim(),
+    updatedAt: new Date().toISOString()
+  };
+
+  const localList = readLocalCustomDiagrams().filter((x) => x.id !== id);
+  localList.unshift(docObj);
+  writeLocalCustomDiagrams(localList);
+
+  if (isCloudReady()) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.setDoc(fbFsMod.doc(db, "custom_diagrams", id), docObj, { merge: true });
+    } catch {
+      // local saved
+    }
+  }
+  return docObj;
+}
+
+export async function deleteCustomDiagram(id) {
+  if (!id) return;
+  writeLocalCustomDiagrams(readLocalCustomDiagrams().filter((x) => x.id !== id));
+  if (isCloudReady()) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.deleteDoc(fbFsMod.doc(db, "custom_diagrams", id));
+    } catch {
+      // ignore
+    }
+  }
+}

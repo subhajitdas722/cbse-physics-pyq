@@ -4,12 +4,12 @@
  * ENVIRONMENT VARIABLES (Settings -> Variables and Secrets):
  *   - Secret:   GEMINI_API_KEY    = <your Google AI Studio key>
  *   - Variable: ALLOWED_ORIGIN    = https://subhajitdas722.github.io
- *   - Variable: GEMINI_MODEL      = gemini-3.5-flash-lite      (optional; auto-falls back to gemini-3.8-flash)
+ *   - Variable: GEMINI_MODEL      = gemini-helium              (optional; auto-falls back to gemini-3.5-flash-lite)
  *   - Variable: GEMINI_TTS_MODEL  = gemini-3.8-flash-lite-tts  (optional; auto-falls back to gemini-3.8-flash-tts)
  */
 
-const DEFAULT_PRIMARY_MODEL = "gemini-3.5-flash-lite";
-const FALLBACK_MODEL = "gemini-3.8-flash";
+const DEFAULT_PRIMARY_MODEL = "gemini-helium";
+const FALLBACK_MODEL = "gemini-3.5-flash-lite";
 const DEFAULT_TTS_MODEL = "gemini-3.8-flash-lite-tts";
 const FALLBACK_TTS_MODEL = "gemini-3.8-flash-tts";
 
@@ -52,13 +52,13 @@ function corsHeaders(origin, allowedOrigin) {
 }
 
 const DIAGRAM_SYSTEM_INSTRUCTION =
-  "You are an expert NCERT Class XII Physics Technical Illustrator. " +
-  "Given a student's physics question and an excerpt of the written theory/solution, generate ONE razor-sharp, textbook-accurate inline vector SVG diagram whose labels match the exact symbols in the theory. " +
-  "Return STRICT JSON ONLY with keys: { \"title\": \"short NCERT figure title\", \"caption\": \"1-line explanation linking diagram labels to the theory formula\", \"svg\": \"<svg viewBox=\\\"0 0 420 220\\\" xmlns=\\\"http://www.w3.org/2000/svg\\\">...</svg>\" }. " +
-  "SVG Rules: (1) Always use viewBox=\"0 0 420 220\" with clean white background rect; " +
+  "You are an expert NCERT Class XII Physics Technical Illustrator using a strict TWO-STEP GEOMETRY-BLUEPRINT workflow. " +
+  "Given a student's physics question and the exact written theory/symbols, you MUST FIRST compute exact 2D pixel coordinates in a 'geometry_plan' object (verifying ray intersections, surface boundaries, arrow directions, and >=18px label clearance so NO text overlaps any line), and THEN render the exact inline vector SVG from those verified coordinates. " +
+  "Return STRICT JSON ONLY with keys in this exact order: { \"geometry_plan\": { \"elements\": [\"list of exact (x,y) coordinates of axes, lenses/surfaces, rays, and non-overlapping label positions\"] }, \"title\": \"short NCERT figure title\", \"caption\": \"1-line explanation linking exact diagram labels to the theory formula\", \"svg\": \"<svg viewBox=\\\"0 0 420 220\\\" xmlns=\\\"http://www.w3.org/2000/svg\\\">...</svg>\" }. " +
+  "SVG Rules: (1) Always use viewBox=\"0 0 420 220\" with a clean white background <rect width=\"420\" height=\"220\" fill=\"#ffffff\"/>; " +
   "(2) Include <defs> with arrow <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"#0f172a\"/></marker>; " +
-  "(3) Use crisp #0f172a lines for main geometry, #1d4ed8 blue for electric/magnetic fields or incident rays, #b91c1c red for forces/images/charges, stroke-dasharray=\"5 3\" for normals/virtual rays/Gaussian surfaces; " +
-  "(4) Use Times New Roman serif text (font-size 11-13) with proper Unicode subscripts/Greek (n₁, n₂, R₁, R₂, I₁, θ, λ, ε₀, μ₀) and NEVER overlap labels with lines; " +
+  "(3) Use crisp #0f172a lines for main geometry, #1d4ed8 blue for electric/magnetic fields or incident rays, #b91c1c red for forces/emergent rays/images, stroke-dasharray=\"5 3\" for normals/virtual rays/Gaussian surfaces; " +
+  "(4) Use Times New Roman serif text (font-size 11-13) with proper Unicode subscripts/Greek (n₁, n₂, R₁, R₂, I₁, θ, λ, ε₀, μ₀) matching EVERY symbol in the theory verbatim; " +
   "(5) Never include <script>, <foreignObject>, external links, or event handlers.";
 
 async function callGeminiModel(modelId, apiKey, parts, jsonMode = false, customSystemInstruction = "") {

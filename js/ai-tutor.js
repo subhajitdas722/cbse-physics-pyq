@@ -10,11 +10,12 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=7.3";
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, TEXTBOOK_DIAGRAM_LEGENDS, detectTextbookDiagramKey, resolveRelevantDiagramKey } from "./textbook-diagrams.js?v=7.3";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=7.5";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, TEXTBOOK_DIAGRAM_LEGENDS, detectTextbookDiagramKey, resolveRelevantDiagramKey, getLockedDiagramSpec } from "./textbook-diagrams.js?v=7.5";
+import { fetchCustomDiagrams } from "./firebase-service.js?v=7.5";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
-const DIRECT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+const DIRECT_GEMINI_MODEL = "gemini-helium";
 const GEMINI_KEY_STORAGE = "cbse_phy_gemini_api_key_v5";
 
 export const CREATOR_INFO = {
@@ -616,6 +617,21 @@ export function saveCachedAiSolution(qid, text) {
   return entry;
 }
 
+function buildDiagramLabelLockContext(lockedSpec) {
+  if (!lockedSpec || !lockedSpec.labels) return "";
+  const note = lockedSpec.caption || lockedSpec.legend || "";
+  return [
+    "",
+    "[DIAGRAM-FIRST LABEL CONTRACT — STRICT REQUIREMENT]",
+    `The portal is already displaying the verified diagram "${lockedSpec.title}" directly above your solution.`,
+    `Every vertex, pole, radius, refractive index, angle, distance, and symbol in your written derivation MUST match these exact printed diagram labels verbatim: ${lockedSpec.labels}`,
+    note ? `Diagram Reference: ${note}` : "",
+    "Do NOT invent conflicting letters or substitute different notation, and do NOT emit a conflicting [DIAGRAM:...] tag."
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 export async function generateAndCacheQuestionAiSolution(question, { forceRefresh = false } = {}) {
   if (!question || !question.id) throw new Error("Invalid question");
   if (!forceRefresh) {
@@ -630,7 +646,8 @@ export async function generateAndCacheQuestionAiSolution(question, { forceRefres
     `Question [${question.year} ${question.exam_type} Q${question.q_no} · ${question.marks}M · Ch ${question.chapter_no}: ${question.chapter_name}]:`,
     cleanQ,
     cleanMs ? `Official Marking Scheme reference: ${cleanMs}` : "",
-    `Rules: Be SHORT and direct. Show exact symbolic formula(s) in LaTeX ($...$ / $$...$$), key substitution/steps, final boxed answer with SI unit, and 1-line Board Tip.`
+    `Rules: Be SHORT and direct. Show exact symbolic formula(s) in LaTeX ($...$ / $$...$$), key substitution/steps, final boxed answer with SI unit, and 1-line Board Tip.`,
+    buildDiagramLabelLockContext(getLockedDiagramSpec(`${cleanQ} ${question.chapter_name || ""}`, []))
   ]
     .filter(Boolean)
     .join("\n");
@@ -1123,6 +1140,16 @@ export function mountAiTutorPanel({
 
   const history = [];
   const savedKey = getSavedGeminiKey();
+  let customDiagrams = [];
+  let customDiagramsLoaded = false;
+  fetchCustomDiagrams()
+    .then((list) => {
+      customDiagrams = Array.isArray(list) ? list : [];
+      customDiagramsLoaded = true;
+    })
+    .catch(() => {
+      customDiagramsLoaded = true;
+    });
   const qs = getQuestions();
   const recs = getRecords();
   const analysis = analyzeStudentWeakSpots(qs, recs);
@@ -1250,18 +1277,31 @@ export function mountAiTutorPanel({
     });
   });
 
-  function appendMsg(role, content, modelBadge = "", contextPrompt = "", retryPrompt = "") {
+  function appendMsg(role, content, modelBadge = "", contextPrompt = "", retryPrompt = "", lockedSpec = null) {
     history.push({ role, content });
     const div = document.createElement("div");
     div.className = `ai-msg ai-msg-${role}`;
+    const hasTeacherDiagram = role === "bot" && lockedSpec?.source === "teacher" && Boolean(lockedSpec.imageUrl);
+    let teacherFigHtml = "";
+    if (hasTeacherDiagram) {
+      teacherFigHtml = `
+        <figure class="ai-textbook-fig ai-teacher-fig">
+          <div class="ai-fig-badge ai-fig-badge-teacher">&#128208; TEACHER VERIFIED DIAGRAM &middot; LABEL-LOCKED TO THEORY</div>
+          <img class="ai-teacher-diag-img" src="${escapeHtml(lockedSpec.imageUrl)}" alt="${escapeHtml(lockedSpec.title || "Teacher Diagram")}" loading="lazy" />
+          <figcaption><strong>${escapeHtml(lockedSpec.title || "Teacher Verified Diagram")}</strong></figcaption>
+          ${lockedSpec.caption ? `<div class="ai-fig-legend">${escapeHtml(lockedSpec.caption)}</div>` : ""}
+          ${lockedSpec.labels ? `<div class="ai-fig-legend"><strong>Locked Symbols:</strong> ${escapeHtml(lockedSpec.labels)}</div>` : ""}
+        </figure>
+      `;
+    }
     let bodyHtml = "";
     try {
       bodyHtml =
         role === "user"
           ? escapeHtml(content).replace(/\n/g, "<br>")
-          : renderRichAiOutput(content, escapeHtml, { autoDiagram: true, contextText: contextPrompt });
+          : teacherFigHtml + renderRichAiOutput(content, escapeHtml, { autoDiagram: !hasTeacherDiagram, contextText: contextPrompt });
     } catch {
-      bodyHtml = `<p class="ai-p">${escapeHtml(content).replace(/\n/g, "<br>")}</p>`;
+      bodyHtml = teacherFigHtml + `<p class="ai-p">${escapeHtml(content).replace(/\n/g, "<br>")}</p>`;
     }
 
     div.innerHTML = `
@@ -1381,7 +1421,7 @@ export function mountAiTutorPanel({
     msgBox.scrollTop = msgBox.scrollHeight;
 
     // Stage 2 Auto-Trigger: if live AI answer has no pre-built exact NCERT SVG yet, draw one in the background!
-    if (role === "bot" && !retryPrompt && contextPrompt && !bodyHtml.includes("ai-textbook-fig") && shouldAutoGenerateDiagram(contextPrompt, content)) {
+    if (role === "bot" && !retryPrompt && !hasTeacherDiagram && contextPrompt && !bodyHtml.includes("ai-textbook-fig") && shouldAutoGenerateDiagram(contextPrompt, content)) {
       runBackgroundDiagramGen(false);
     }
   }
@@ -1405,11 +1445,26 @@ export function mountAiTutorPanel({
       const apiKey = getSavedGeminiKey();
       let reply = "";
       let usedModel = "";
+      if (!customDiagramsLoaded) {
+        try {
+          const loaded = await fetchCustomDiagrams();
+          customDiagrams = Array.isArray(loaded) ? loaded : [];
+        } catch {
+          // ignore
+        }
+        customDiagramsLoaded = true;
+      }
+      const matchInput = contextQuestion
+        ? `${promptText} ${contextQuestion.question_text || ""} ${contextQuestion.chapter_name || ""}`
+        : promptText;
+      const lockedSpec = getLockedDiagramSpec(matchInput, customDiagrams);
+      const labelLockCtx = buildDiagramLabelLockContext(lockedSpec);
+
       if (apiKey || AI_PROXY_URL) {
         const extraCtx = contextQuestion
           ? `\nQuestion Context: [${contextQuestion.year} ${contextQuestion.exam_type} Q${contextQuestion.q_no}, ${contextQuestion.marks}M, Ch ${contextQuestion.chapter_no}: ${contextQuestion.chapter_name}]\n${contextQuestion.question_text}\nOfficial Marking Scheme: ${contextQuestion.marking_scheme}`
           : "";
-        const res = await askGeminiLive(promptText + extraCtx, apiKey);
+        const res = await askGeminiLive(promptText + extraCtx + labelLockCtx, apiKey);
         reply = res.reply;
         usedModel = res.model;
       } else {
@@ -1417,7 +1472,7 @@ export function mountAiTutorPanel({
         usedModel = "Built-in Smart AI";
       }
       thinking.stop();
-      appendMsg("bot", reply, usedModel, promptText);
+      appendMsg("bot", reply, usedModel, promptText, "", lockedSpec);
     } catch (err) {
       thinking.stop();
       let fallback = "";

@@ -1112,3 +1112,77 @@ ${String(replyText || "").toLowerCase()}`;
   // Otherwise try to find the exact matching diagram from the user's prompt alone
   return detectTextbookDiagramKey(ctx);
 }
+
+/**
+ * Exact printed vertex, symbol, and axis labels inside each of the 28 verified NCERT SVGs.
+ * Injected into Gemini Helium BEFORE generating a derivation so theory and diagram match 100% verbatim.
+ */
+export const TEXTBOOK_DIAGRAM_LABELS = {
+  coulomb_vector: "Origin O, position vectors r₁ and r₂, point charges q₁ and q₂, displacement vector r₂₁ = r₂ − r₁, equal & opposite forces F₁₂ and F₂₁",
+  dipole: "Charges −q and +q separated by distance 2a, midpoint O, dipole moment p (−q → +q), axial point P at distance r from O, fields E₊q and E₋q",
+  dipole_torque: "Uniform horizontal electric field E, dipole charges −q and +q separated by 2a at angle θ to E, couple forces +qE and −qE, perpendicular lever arm 2a sinθ",
+  magnetic_dipole: "Bar magnet with South (S) and North (N) poles (M from S → N) at angle θ in uniform magnetic field B; equivalent current loop with current I, area A, M = NIA",
+  gauss_sphere: "Point charge +q at center, concentric spherical Gaussian surface of radius r, area element dS parallel to outward electric field E (θ = 0°)",
+  gauss_cylinder: "Infinitely long straight wire with linear charge density +λ, coaxial cylindrical Gaussian surface of radius r and length l, E ∥ dS on curved wall and dS ⊥ E (Φ = 0) on flat caps",
+  gauss_sheet: "Uniformly charged infinite plane sheet (+σ), cylindrical Gaussian pillbox of cross-section A piercing the sheet, E and dS parallel on both flat ends, dS ⊥ E on curved wall",
+  capacitor_dielectric: "Parallel conducting plates (+σ, −σ) separated by distance d, electric field E₀ in air gap, dielectric slab of thickness t and constant K with reduced internal field E = E₀/K",
+  wheatstone: "Four resistor arms P (AB), Q (BC), R (AD), S (DC), central galvanometer G between nodes B and D, external battery E across A and C",
+  biot_savart_loop: "Circular current loop of radius R carrying current I, center O, current element Idl, axial point P at distance x from O, hypotenuse r = √(R² + x²), magnetic field element dB with axial component dB_x = dB sinθ",
+  parallel_wires: "Two long parallel conductors carrying currents I₁ and I₂ in the same direction separated by distance d, magnetic fields B₁ (into page ×) and B₂ (out of page •), attractive forces F₁₂ and F₂₁",
+  galvanometer: "Concave N and S magnetic poles, cylindrical soft iron core, rectangular coil carrying current I in radial magnetic field B, pointer and calibrated scale",
+  faraday_lenz: "Stationary coil connected to galvanometer G, bar magnet (N–S) approaching with velocity v, induced anticlockwise current creating opposing North (N) pole on coil face",
+  lcr_circuit: "Series resistor R (voltage V_R), helical inductor L (V_L), parallel-plate capacitor C (V_C), sinusoidal AC source V = V₀ sin(ωt), current I",
+  ac_generator: "Magnetic poles N and S, rotating rectangular armature coil ABCD at angular speed ω, slip rings R₁ and R₂, carbon brushes, external load resistor",
+  transformer: "Laminated soft-iron core, primary coil (N_p turns, input AC V_p) on left limb, secondary coil (N_s turns, output V_s across load R_L) on right limb",
+  em_wave: "3D axes x (propagation c), y (electric field E_y), z (magnetic field B_z), orthogonal in-phase waves with wavelength λ",
+  lens_maker: "Point object O at −u on principal axis in medium n₁ (μ₁), biconvex lens of medium n₂ (μ₂) with vertices X, Y, poles P₁, P₂, radii R₁ (+) and R₂ (−), dashed ray to intermediate image I₁ at +v₁, emergent ray to final real image I at +v",
+  ray_lens: "Principal axis, thin biconvex lens with optical center O, foci F₁, 2F₁, F₂, 2F₂, extended object AB at −u, real inverted image A'B' at +v",
+  prism: "Glass prism ABC (prism angle A), incident ray PQ (angle i), refracted ray QR inside prism (angles r₁, r₂), emergent ray RS (angle e), normals N₁, N₂, angle of deviation δ",
+  microscope: "Objective lens (small f_o), Eyepiece lens (larger f_e), object AB, real inverted intermediate image A'B', final virtual magnified image A''B''",
+  telescope: "Large-aperture Objective lens (f_o), Eyepiece lens (f_e), parallel rays from distant object focusing at F_o = F_e (normal adjustment), parallel emergent rays to eye",
+  ydse: "Coherent source S illuminating slits S₁ and S₂ separated by d, screen at distance D, central point O, fringe point P at distance y, path difference Δx = d sinθ",
+  photoelectric: "Stopping potential V₀ (y-axis) vs incident frequency ν (x-axis) for two parallel metal lines (Metal A and Metal B) with threshold frequencies ν₀₁, ν₀₂, y-intercept −φ₀/e, and common slope h/e",
+  bohr_spectrum: "Quantized Hydrogen energy levels n = 1 (−13.6 eV), n = 2 (−3.4 eV), n = 3 (−1.51 eV), n = 4 (−0.85 eV), n = ∞ (0 eV), showing Lyman (UV), Balmer (Visible), and Paschen (IR) transitions",
+  binding_energy: "Binding energy per nucleon BE/A (MeV) vs Mass number A, highlighting ⁴He, ¹²C, ¹⁶O peaks, maximum stability at ⁵⁶Fe (8.75 MeV), and ²³⁸U (7.6 MeV)",
+  pn_diode: "Forward bias (+V in V, +I in mA) rising sharply after knee voltage V_k (0.7 V), and reverse bias (−V, −I in μA) with sharp breakdown at V_br",
+  rectifier: "Center-tap transformer with primary AC input, center tap T, two diodes D₁ and D₂, and load resistor R_L carrying unidirectional pulsating DC"
+};
+
+export function findMatchingCustomDiagram(promptText = "", customDiagrams = []) {
+  const s = String(promptText || "").toLowerCase();
+  if (!s || !Array.isArray(customDiagrams) || !customDiagrams.length) return null;
+  for (const item of customDiagrams) {
+    const kws = Array.isArray(item.keywords)
+      ? item.keywords
+      : String(item.keywords || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+    if (kws.some((kw) => kw.length >= 3 && s.includes(kw))) {
+      return item;
+    }
+  }
+  return null;
+}
+
+export function getLockedDiagramSpec(promptText = "", customDiagrams = []) {
+  const custom = findMatchingCustomDiagram(promptText, customDiagrams);
+  if (custom) {
+    return {
+      source: "teacher",
+      id: custom.id,
+      title: custom.title || "Teacher Verified Diagram",
+      imageUrl: custom.imageUrl || "",
+      labels: custom.labels || "",
+      caption: custom.caption || ""
+    };
+  }
+  const key = detectTextbookDiagramKey(promptText);
+  if (key && TEXTBOOK_DIAGRAM_META[key]) {
+    return {
+      source: "ncert",
+      key,
+      title: TEXTBOOK_DIAGRAM_META[key],
+      labels: TEXTBOOK_DIAGRAM_LABELS[key] || "",
+      legend: TEXTBOOK_DIAGRAM_LEGENDS[key] || ""
+    };
+  }
+  return null;
+}

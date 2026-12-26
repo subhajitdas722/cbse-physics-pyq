@@ -13,16 +13,20 @@ import {
   verifyAndReleaseExamSubmission,
   fetchAllAiBankQuestions,
   deleteAiBankQuestion,
-  normalizeQuestionFingerprint
-} from "./firebase-service.js?v=7.3";
-import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=7.3";
+  normalizeQuestionFingerprint,
+  fetchCustomDiagrams,
+  saveCustomDiagram,
+  deleteCustomDiagram
+} from "./firebase-service.js?v=7.5";
+import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=7.5";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=7.3";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=7.5";
 
 const state = {
   user: null,
   questions: [],
   students: [],
+  customDiagrams: [],
   examSubmissions: [],
   aiBankQuestions: [],
   cloudTheoryTopics: [],
@@ -156,16 +160,18 @@ async function checkAccessAndLoad() {
 
 async function refreshAllData() {
   try {
-    const [{ questions }, students, examSubs, aiBank] = await Promise.all([
+    const [{ questions }, students, examSubs, aiBank, customDiags] = await Promise.all([
       fetchAllQuestions(),
       fetchAllStudents(),
       fetchAllExamSubmissions(),
-      fetchAllAiBankQuestions()
+      fetchAllAiBankQuestions(),
+      fetchCustomDiagrams()
     ]);
     state.questions = questions;
     state.students = students;
     state.examSubmissions = examSubs || [];
     state.aiBankQuestions = aiBank || [];
+    state.customDiagrams = customDiags || [];
     populateChapterFilters();
     renderStats();
     renderQuestionsTable();
@@ -175,6 +181,7 @@ async function refreshAllData() {
     renderExamVerificationQueue();
     renderBankMatrixAndDuplicates();
   renderTheoryPublisher();
+    renderCustomDiagramsTab();
   } catch (err) {
     showToast("Error loading data: " + err.message);
   }
@@ -1254,6 +1261,168 @@ function renderTheoryPublisher() {
     btn.addEventListener("click", async () => {
       await deleteTheoryTopic(btn.getAttribute("data-del-theory"));
       showToast("Theory topic removed.");
+      await refreshAllData();
+    });
+  });
+}
+
+/* ============================================================================
+ * TEACHER CUSTOM DIAGRAMS — AI LABEL-LOCK MANAGER (v7.5)
+ * ============================================================================ */
+function compressDiagramFile(file, maxDim = 900) {
+  return new Promise((resolve, reject) => {
+    if (!file) return reject(new Error("No file selected."));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name)) {
+        return resolve(dataUrl);
+      }
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.86));
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderCustomDiagramsTab() {
+  const rootEl = document.getElementById("customDiagramsRoot");
+  if (!rootEl) return;
+  const items = state.customDiagrams || [];
+
+  rootEl.innerHTML = `
+    <div class="card" style="margin-bottom:18px;">
+      <h3 style="margin-top:0;">&#128208; Upload Teacher Verified Diagram (AI Label-Lock)</h3>
+      <p style="color:var(--muted);margin-top:0;">
+        Upload your own preferred classroom diagram (PNG, JPG, or SVG). When any student asks Physics AI about matching keywords,
+        the portal will display <strong>your exact diagram</strong> and automatically lock Gemini Helium to use <strong>your exact printed labels</strong> in the derivation!
+      </p>
+      <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px;">
+        <div>
+          <label class="field-label">Diagram Title *</label>
+          <input id="cdTitle" type="text" placeholder="e.g., Lens Maker's Formula (Exact Board Figure)" />
+        </div>
+        <div>
+          <label class="field-label">Trigger Keywords (comma-separated) *</label>
+          <input id="cdKeywords" type="text" placeholder="e.g., lens maker, lensmaker, 1/f = (n-1)" />
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">Exact Printed Labels to Lock in AI Theory *</label>
+        <input id="cdLabels" type="text" placeholder="e.g., Object A, Image B, Intermediate Image C, Poles P & Q, Radii R1 & R2, Medium μ1, Lens μ2, u, v, v1" />
+      </div>
+      <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px;">
+        <div>
+          <label class="field-label">Short Caption / Exam Note (optional)</label>
+          <input id="cdCaption" type="text" placeholder="e.g., Refraction at spherical surfaces XPY and XQY" />
+        </div>
+        <div>
+          <label class="field-label">Diagram Image (PNG / JPG / SVG, auto-compressed &le; 900px) *</label>
+          <input id="cdFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+        </div>
+      </div>
+      <div id="cdPreviewWrap" class="hidden" style="margin-bottom:12px;padding:10px;border:1px dashed var(--border);border-radius:10px;background:#fff;text-align:center;">
+        <img id="cdPreviewImg" alt="Diagram Preview" style="max-height:220px;max-width:100%;object-fit:contain;" />
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button id="cdSaveBtn" class="btn btn-primary" type="button">&#128190; Save &amp; Activate Diagram</button>
+        <button id="cdClearBtn" class="btn btn-secondary" type="button">Clear Form</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Active Teacher Custom Diagrams (${items.length})</h3>
+      ${
+        items.length
+          ? `<div class="adm-diag-grid">
+              ${items
+                .map(
+                  (d) => `
+                <div class="adm-diag-card">
+                  <div class="adm-diag-thumb">
+                    <img src="${escapeHtml(d.imageUrl || "")}" alt="${escapeHtml(d.title || "Diagram")}" loading="lazy" />
+                  </div>
+                  <div class="adm-diag-meta">
+                    <strong>${escapeHtml(d.title || "Untitled Diagram")}</strong>
+                    <div class="adm-diag-line"><span>Keywords:</span> ${escapeHtml(Array.isArray(d.keywords) ? d.keywords.join(", ") : d.keywords || "")}</div>
+                    <div class="adm-diag-line"><span>Locked Labels:</span> ${escapeHtml(d.labels || "—")}</div>
+                    ${d.caption ? `<div class="adm-diag-line"><span>Note:</span> ${escapeHtml(d.caption)}</div>` : ""}
+                    <button type="button" class="btn btn-danger btn-sm" data-del-cdiag="${escapeHtml(d.id)}" style="margin-top:8px;">Delete</button>
+                  </div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>`
+          : `<p style="color:var(--muted);margin:0;">No custom teacher diagrams uploaded yet. All 28 built-in NCERT vector diagrams are already active with automatic AI label-locking.</p>`
+      }
+    </div>
+  `;
+
+  let pendingImageUrl = "";
+  const fileInput = rootEl.querySelector("#cdFile");
+  const prevWrap = rootEl.querySelector("#cdPreviewWrap");
+  const prevImg = rootEl.querySelector("#cdPreviewImg");
+
+  fileInput?.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      pendingImageUrl = await compressDiagramFile(file, 900);
+      if (prevImg) prevImg.src = pendingImageUrl;
+      prevWrap?.classList.remove("hidden");
+    } catch (e) {
+      showToast(e.message || "Could not process image.");
+    }
+  });
+
+  rootEl.querySelector("#cdClearBtn")?.addEventListener("click", () => {
+    ["#cdTitle", "#cdKeywords", "#cdLabels", "#cdCaption"].forEach((sel) => {
+      const el = rootEl.querySelector(sel);
+      if (el) el.value = "";
+    });
+    if (fileInput) fileInput.value = "";
+    pendingImageUrl = "";
+    prevWrap?.classList.add("hidden");
+  });
+
+  rootEl.querySelector("#cdSaveBtn")?.addEventListener("click", async () => {
+    const title = rootEl.querySelector("#cdTitle")?.value?.trim();
+    const keywords = rootEl.querySelector("#cdKeywords")?.value?.trim();
+    const labels = rootEl.querySelector("#cdLabels")?.value?.trim();
+    const caption = rootEl.querySelector("#cdCaption")?.value?.trim();
+    if (!title || !keywords || !labels || !pendingImageUrl) {
+      showToast("Please fill Title, Keywords, Locked Labels, and select a diagram image.");
+      return;
+    }
+    try {
+      await saveCustomDiagram({ title, keywords, labels, caption, imageUrl: pendingImageUrl });
+      showToast("Teacher diagram saved & AI label-lock activated!");
+      await refreshAllData();
+    } catch (e) {
+      showToast("Save failed: " + (e.message || "unknown error"));
+    }
+  });
+
+  rootEl.querySelectorAll("[data-del-cdiag]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await deleteCustomDiagram(btn.getAttribute("data-del-cdiag"));
+      showToast("Custom diagram deleted.");
       await refreshAllData();
     });
   });

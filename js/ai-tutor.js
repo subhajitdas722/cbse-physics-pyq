@@ -10,7 +10,8 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.8";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=6.1";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, detectTextbookDiagramKey } from "./textbook-diagrams.js?v=6.1";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 const DIRECT_GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -778,7 +779,15 @@ function splitTableRow(line) {
   return t.split("|").map((c) => c.trim());
 }
 
-export function renderRichAiOutput(md, escapeHtml) {
+
+function renderAiTextbookFigureHtml(diagramKey, escapeHtml) {
+  const key = String(diagramKey || "").trim().toLowerCase();
+  if (!key || key === "none" || !TEXTBOOK_DIAGRAM_META[key]) return "";
+  const caption = TEXTBOOK_DIAGRAM_META[key];
+  return `<figure class="ai-textbook-fig"><div class="ai-textbook-svg">${renderTextbookDiagramSvg(key)}</div><figcaption class="ai-textbook-cap">${escapeHtml(caption)}</figcaption></figure>`;
+}
+
+export function renderRichAiOutput(md, escapeHtml, opts = {}) {
   const mathTokens = [];
   let src = String(md || "").replace(/\r\n/g, "\n");
 
@@ -815,6 +824,15 @@ export function renderRichAiOutput(md, escapeHtml) {
     const trimmed = line.trim();
 
     if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Inline NCERT Textbook Diagram tag [[DIAGRAM:key]]
+    const diagTagMatch = trimmed.match(/^\[\[DIAGRAM:([a-z0-9_]+)\]\]$/i);
+    if (diagTagMatch) {
+      const figHtml = renderAiTextbookFigureHtml(diagTagMatch[1], escapeHtml);
+      if (figHtml) blocks.push(figHtml);
       i++;
       continue;
     }
@@ -912,7 +930,7 @@ export function renderRichAiOutput(md, escapeHtml) {
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !/^(#{1,4}\s+|[-*•]\s+|\d+[.)]\s+|>\s?|-{3,}$|\*{3,}$)/.test(lines[i].trim()) &&
+      !/^(#{1,4}\s+|[-*•]\s+|\d+[.)]\s+|>\s?|-{3,}$|\*{3,}$|\[\[DIAGRAM:[a-z0-9_]+\]\]$)/i.test(lines[i].trim()) &&
       !(lines[i].trim().includes("|") && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1]))
     ) {
       pLines.push(lines[i].trim());
@@ -921,7 +939,21 @@ export function renderRichAiOutput(md, escapeHtml) {
     blocks.push(`<p class="ai-p">${pLines.map((l) => renderInlineFormatted(l, escapeHtml, mathTokens)).join("<br>")}</p>`);
   }
 
-  return blocks.join("");
+  let outHtml = blocks.join("");
+  if (opts && opts.autoDiagram && !outHtml.includes("ai-textbook-fig")) {
+    const detected = detectTextbookDiagramKey(`${opts.contextText || ""}
+${md || ""}`);
+    if (detected) {
+      const figHtml = renderAiTextbookFigureHtml(detected, escapeHtml);
+      if (figHtml) {
+        // Place neatly before Board Tip blockquote if present, otherwise at the top of the solution
+        const tipIdx = outHtml.lastIndexOf("<blockquote");
+        if (tipIdx > 0) outHtml = outHtml.slice(0, tipIdx) + figHtml + outHtml.slice(tipIdx);
+        else outHtml = figHtml + outHtml;
+      }
+    }
+  }
+  return outHtml;
 }
 
 /* ============================================================================
@@ -1138,7 +1170,7 @@ export function mountAiTutorPanel({
     history.push({ role, content });
     const div = document.createElement("div");
     div.className = `ai-msg ai-msg-${role}`;
-    const bodyHtml = role === "user" ? escapeHtml(content).replace(/\n/g, "<br>") : renderRichAiOutput(content, escapeHtml);
+    const bodyHtml = role === "user" ? escapeHtml(content).replace(/\n/g, "<br>") : renderRichAiOutput(content, escapeHtml, { autoDiagram: true });
 
     div.innerHTML = `
       <div class="ai-msg-head-row">
@@ -1405,7 +1437,7 @@ export function mountAiTutorPanel({
             <span class="badge badge-teal">GEMINI VISION CBSE STEP-MARKING REPORT</span>
             <span class="ai-model-chip">${escapeHtml(res.model)}</span>
           </div>
-          <div class="ai-msg-body">${renderRichAiOutput(res.reply, escapeHtml)}</div>
+          <div class="ai-msg-body">${renderRichAiOutput(res.reply, escapeHtml, { autoDiagram: true })}</div>
         `;
       } catch (err) {
         thinking.stop();

@@ -337,6 +337,369 @@ export function renderTextbookDiagramSvg(diagramType) {
       </svg>`;
   }
 
+
+  // 11. COULOMB'S LAW IN VECTOR FORM (NCERT Fig. 1.6)
+  if (key === "coulomb_vector") {
+    return `
+      <svg viewBox="0 0 385 170" class="exam-svg-diag" aria-label="Coulomb's Law in Vector Form">
+        ${SVG_DEFS(uid)}
+        <!-- Coordinate Axes -->
+        <line x1="36" y1="145" x2="36" y2="20" stroke="#111" stroke-width="1.3" marker-end="url(#arr-${uid})"/>
+        <line x1="36" y1="145" x2="355" y2="145" stroke="#111" stroke-width="1.3" marker-end="url(#arr-${uid})"/>
+        <text x="20" y="25" font-size="11.5" font-family="Times New Roman, serif" font-style="italic">Y</text>
+        <text x="358" y="149" font-size="11.5" font-family="Times New Roman, serif" font-style="italic">X</text>
+        <text x="22" y="156" font-size="11.5" font-family="Times New Roman, serif" font-weight="bold">O</text>
+        <!-- Position vectors r1 and r2 -->
+        <line x1="36" y1="145" x2="142" y2="66" stroke="#111" stroke-width="1.4" marker-end="url(#arr-${uid})"/>
+        <line x1="36" y1="145" x2="262" y2="96" stroke="#111" stroke-width="1.4" marker-end="url(#arr-${uid})"/>
+        <text x="78" y="96" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">r₁</text>
+        <text x="148" y="136" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">r₂</text>
+        <!-- Displacement vector r21 -->
+        <line x1="154" y1="68" x2="252" y2="92" stroke="#111" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-${uid})"/>
+        <text x="196" y="72" font-size="11" font-family="Times New Roman, serif" font-style="italic">r₂₁ = r₂ − r₁</text>
+        <!-- Force vectors F12 and F21 (repulsive) -->
+        <line x1="138" y1="62" x2="88" y2="48" stroke="#111" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+        <text x="72" y="42" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">F₁₂</text>
+        <line x1="274" y1="98" x2="328" y2="112" stroke="#111" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+        <text x="326" y="106" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">F₂₁</text>
+        <!-- Charges q1 and q2 -->
+        <circle cx="146" cy="64" r="9" fill="#fff" stroke="#111" stroke-width="1.6"/>
+        <text x="140" y="68" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">q₁</text>
+        <circle cx="266" cy="96" r="9" fill="#fff" stroke="#111" stroke-width="1.6"/>
+        <text x="260" y="100" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">q₂</text>
+        <text x="198" y="164" font-size="9.5" font-family="Times New Roman, serif" fill="#333">F₁₂ = −F₂₁ (q₁q₂ &gt; 0, repulsive)</text>
+      </svg>`;
+  }
+
+  // 12. GAUSS'S LAW — SPHERICAL GAUSSIAN SURFACE (NCERT Fig. 1.24)
+  if (key === "gauss_sphere") {
+    return `
+      <svg viewBox="0 0 385 170" class="exam-svg-diag" aria-label="Spherical Gaussian Surface enclosing point charge +q">
+        ${SVG_DEFS(uid)}
+        <!-- Gaussian Sphere -->
+        <circle cx="170" cy="86" r="62" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <ellipse cx="170" cy="86" rx="62" ry="18" fill="none" stroke="#888" stroke-width="0.9" stroke-dasharray="3 3"/>
+        <!-- Center charge +q -->
+        <circle cx="170" cy="86" r="10" fill="#fff" stroke="#111" stroke-width="1.6"/>
+        <text x="163" y="90" font-size="11" font-family="Times New Roman, serif" font-weight="bold">+q</text>
+        <!-- Radius r -->
+        <line x1="170" y1="86" x2="220" y2="52" stroke="#111" stroke-width="1.3"/>
+        <text x="188" y="64" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">r</text>
+        <!-- Area patch dS -->
+        <ellipse cx="222" cy="51" rx="8" ry="12" transform="rotate(-34 222 51)" fill="#eef2ff" stroke="#111" stroke-width="1.3"/>
+        <!-- E and dS parallel outward vectors -->
+        <line x1="224" y1="50" x2="275" y2="20" stroke="#111" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+        <line x1="226" y1="56" x2="262" y2="35" stroke="#111" stroke-width="1.3" marker-end="url(#arr-sm-${uid})"/>
+        <text x="278" y="22" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">E</text>
+        <text x="266" y="43" font-size="11" font-family="Times New Roman, serif" font-style="italic">dS (θ = 0°)</text>
+        <!-- Annotation -->
+        <text x="255" y="96" font-size="10.5" font-family="Times New Roman, serif">Gaussian Surface</text>
+        <text x="255" y="112" font-size="10.5" font-family="Times New Roman, serif">∮ E·dS = q / ε₀</text>
+      </svg>`;
+  }
+
+  // 13. GAUSS'S LAW — INFINITE LINE CHARGE CYLINDER (NCERT Fig. 1.27)
+  if (key === "gauss_cylinder") {
+    return `
+      <svg viewBox="0 0 385 170" class="exam-svg-diag" aria-label="Cylindrical Gaussian Surface around infinite line charge">
+        ${SVG_DEFS(uid)}
+        <!-- Infinite charged wire -->
+        <line x1="160" y1="10" x2="160" y2="162" stroke="#111" stroke-width="2.2"/>
+        <text x="148" y="28" font-size="11" font-weight="bold">+</text>
+        <text x="148" y="54" font-size="11" font-weight="bold">+</text>
+        <text x="148" y="82" font-size="11" font-weight="bold">+</text>
+        <text x="148" y="110" font-size="11" font-weight="bold">+</text>
+        <text x="148" y="138" font-size="11" font-weight="bold">+</text>
+        <text x="128" y="20" font-size="11" font-family="Times New Roman, serif" font-style="italic">λ</text>
+        <!-- Cylindrical Gaussian Surface -->
+        <ellipse cx="160" cy="40" rx="58" ry="12" fill="none" stroke="#111" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <ellipse cx="160" cy="130" rx="58" ry="12" fill="none" stroke="#111" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <line x1="102" y1="40" x2="102" y2="130" stroke="#111" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <line x1="218" y1="40" x2="218" y2="130" stroke="#111" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <!-- Length l bracket -->
+        <line x1="82" y1="42" x2="82" y2="128" stroke="#111" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="70" y="88" font-size="11.5" font-family="Times New Roman, serif" font-style="italic">l</text>
+        <!-- Radius r -->
+        <line x1="160" y1="86" x2="216" y2="86" stroke="#111" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <text x="184" y="80" font-size="11.5" font-family="Times New Roman, serif" font-style="italic">r</text>
+        <!-- Curved surface E & dS -->
+        <line x1="218" y1="86" x2="268" y2="86" stroke="#111" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+        <text x="272" y="90" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">E, dS</text>
+        <!-- Top flat cap dS normal -->
+        <line x1="190" y1="36" x2="190" y2="14" stroke="#111" stroke-width="1.3" marker-end="url(#arr-sm-${uid})"/>
+        <text x="195" y="20" font-size="10" font-family="Times New Roman, serif">dS ⊥ E (Φ=0)</text>
+        <text x="242" y="132" font-size="10.5" font-family="Times New Roman, serif">E = λ / (2πε₀r)</text>
+      </svg>`;
+  }
+
+
+  // 14. PARALLEL PLATE CAPACITOR WITH DIELECTRIC SLAB (NCERT Ch 2)
+  if (key === "capacitor_dielectric") {
+    return `
+      <svg viewBox="0 0 385 168" class="exam-svg-diag" aria-label="Parallel plate capacitor with dielectric slab">
+        ${SVG_DEFS(uid)}
+        <!-- Plates -->
+        <rect x="92" y="24" width="8" height="106" fill="#111"/>
+        <rect x="278" y="24" width="8" height="106" fill="#111"/>
+        <!-- Leads -->
+        <line x1="40" y1="77" x2="92" y2="77" stroke="#111" stroke-width="1.6"/>
+        <line x1="286" y1="77" x2="340" y2="77" stroke="#111" stroke-width="1.6"/>
+        <!-- + and - charges on plates -->
+        <text x="104" y="42" font-size="11" font-weight="bold">+</text>
+        <text x="104" y="68" font-size="11" font-weight="bold">+</text>
+        <text x="104" y="94" font-size="11" font-weight="bold">+</text>
+        <text x="104" y="120" font-size="11" font-weight="bold">+</text>
+        <text x="266" y="42" font-size="12" font-weight="bold">−</text>
+        <text x="266" y="68" font-size="12" font-weight="bold">−</text>
+        <text x="266" y="94" font-size="12" font-weight="bold">−</text>
+        <text x="266" y="120" font-size="12" font-weight="bold">−</text>
+        <!-- Dielectric slab of thickness t -->
+        <rect x="148" y="28" width="82" height="98" fill="#eef2ff" stroke="#111" stroke-width="1.5"/>
+        <text x="166" y="68" font-size="11.5" font-family="Times New Roman, serif" font-weight="bold">Dielectric</text>
+        <text x="172" y="84" font-size="11" font-family="Times New Roman, serif" font-style="italic">K, E = E₀/K</text>
+        <!-- Induced charges on slab faces -->
+        <text x="152" y="44" font-size="10.5">−</text><text x="152" y="114" font-size="10.5">−</text>
+        <text x="220" y="44" font-size="10.5">+</text><text x="220" y="114" font-size="10.5">+</text>
+        <!-- Field arrow E0 -->
+        <line x1="112" y1="77" x2="142" y2="77" stroke="#111" stroke-width="1.4" marker-end="url(#arr-sm-${uid})"/>
+        <text x="118" y="68" font-size="10.5" font-family="Times New Roman, serif" font-style="italic">E₀</text>
+        <!-- Dimensions t and d -->
+        <line x1="150" y1="140" x2="228" y2="140" stroke="#111" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="186" y="152" font-size="11" font-family="Times New Roman, serif" font-style="italic">t</text>
+        <line x1="96" y1="158" x2="282" y2="158" stroke="#111" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="186" y="167" font-size="11" font-family="Times New Roman, serif" font-style="italic">d</text>
+        <text x="64" y="20" font-size="10" font-family="Times New Roman, serif">+σ</text>
+        <text x="274" y="20" font-size="10" font-family="Times New Roman, serif">−σ</text>
+      </svg>`;
+  }
+
+  // 15. MOVING COIL GALVANOMETER (NCERT Fig. 4.24)
+  if (key === "galvanometer") {
+    return `
+      <svg viewBox="0 0 385 168" class="exam-svg-diag" aria-label="Moving Coil Galvanometer with radial magnetic field">
+        ${SVG_DEFS(uid)}
+        <!-- Concave N and S poles -->
+        <path d="M 48 34 L 116 34 Q 144 82 116 130 L 48 130 Z" fill="#f8fafc" stroke="#111" stroke-width="1.6"/>
+        <text x="72" y="88" font-size="16" font-family="Times New Roman, serif" font-weight="bold">N</text>
+        <path d="M 332 34 L 264 34 Q 236 82 264 130 L 332 130 Z" fill="#f8fafc" stroke="#111" stroke-width="1.6"/>
+        <text x="292" y="88" font-size="16" font-family="Times New Roman, serif" font-weight="bold">S</text>
+        <!-- Soft iron cylindrical core -->
+        <circle cx="190" cy="82" r="34" fill="#e2e8f0" stroke="#111" stroke-width="1.5"/>
+        <text x="169" y="80" font-size="9.5" font-family="Times New Roman, serif" font-weight="bold">Soft Iron</text>
+        <text x="178" y="92" font-size="9.5" font-family="Times New Roman, serif">Core</text>
+        <!-- Rectangular coil around core -->
+        <rect x="150" y="42" width="80" height="80" rx="6" fill="none" stroke="#111" stroke-width="2"/>
+        <!-- Radial B-field lines -->
+        <line x1="126" y1="82" x2="154" y2="82" stroke="#111" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="226" y1="82" x2="254" y2="82" stroke="#111" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="132" y1="54" x2="158" y2="66" stroke="#111" stroke-width="1" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="222" y1="98" x2="248" y2="110" stroke="#111" stroke-width="1" marker-end="url(#arr-sm-${uid})"/>
+        <!-- Pointer & Scale -->
+        <line x1="190" y1="42" x2="224" y2="18" stroke="#111" stroke-width="1.6" marker-end="url(#arr-sm-${uid})"/>
+        <path d="M 150 22 Q 190 6 230 22" fill="none" stroke="#111" stroke-width="1.2"/>
+        <text x="234" y="22" font-size="9.5" font-family="Times New Roman, serif">Scale</text>
+        <text x="128" y="154" font-size="10.5" font-family="Times New Roman, serif">Radial Field: τ = NIAB = kφ ⇒ I = (k/NAB)φ</text>
+      </svg>`;
+  }
+
+  // 16. BIOT-SAVART LAW — CIRCULAR LOOP AXIAL FIELD (NCERT Fig. 4.12)
+  if (key === "biot_savart_loop") {
+    return `
+      <svg viewBox="0 0 385 165" class="exam-svg-diag" aria-label="Magnetic field on axis of circular current loop">
+        ${SVG_DEFS(uid)}
+        <!-- Circular loop in perspective -->
+        <ellipse cx="110" cy="86" rx="26" ry="56" fill="none" stroke="#111" stroke-width="2"/>
+        <text x="72" y="42" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">I</text>
+        <!-- Radius R and dl element -->
+        <line x1="110" y1="86" x2="110" y2="30" stroke="#111" stroke-width="1.3"/>
+        <text x="98" y="62" font-size="11.5" font-family="Times New Roman, serif" font-style="italic">R</text>
+        <circle cx="110" cy="30" r="3" fill="#111"/>
+        <text x="104" y="22" font-size="10.5" font-family="Times New Roman, serif" font-style="italic">Idl</text>
+        <!-- Axis O to P -->
+        <line x1="110" y1="86" x2="352" y2="86" stroke="#111" stroke-width="1.3" stroke-dasharray="4 2"/>
+        <text x="105" y="102" font-size="11" font-family="Times New Roman, serif" font-weight="bold">O</text>
+        <text x="190" y="101" font-size="11.5" font-family="Times New Roman, serif" font-style="italic">x</text>
+        <!-- Hypotenuse r -->
+        <line x1="110" y1="30" x2="275" y2="86" stroke="#111" stroke-width="1.3"/>
+        <text x="194" y="52" font-size="11" font-family="Times New Roman, serif" font-style="italic">r = √(R² + x²)</text>
+        <!-- Point P and dB, dBx, dB_perp -->
+        <circle cx="275" cy="86" r="3" fill="#111"/>
+        <text x="270" y="103" font-size="11" font-family="Times New Roman, serif" font-weight="bold">P</text>
+        <line x1="275" y1="86" x2="302" y2="34" stroke="#111" stroke-width="1.7" marker-end="url(#arr-${uid})"/>
+        <text x="305" y="34" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">dB</text>
+        <line x1="275" y1="86" x2="338" y2="86" stroke="#111" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+        <text x="322" y="76" font-size="10.5" font-family="Times New Roman, serif" font-style="italic">dBₓ = dB sinθ</text>
+        <line x1="275" y1="86" x2="275" y2="36" stroke="#666" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-sm-${uid})"/>
+        <text x="220" y="152" font-size="10.5" font-family="Times New Roman, serif">B = μ₀IR² / 2(R² + x²)^(3/2)</text>
+      </svg>`;
+  }
+
+  // 17. AC GENERATOR SCHEMATIC (NCERT Fig. 7.16)
+  if (key === "ac_generator") {
+    return `
+      <svg viewBox="0 0 385 168" class="exam-svg-diag" aria-label="AC Generator with rotating coil and slip rings">
+        ${SVG_DEFS(uid)}
+        <!-- Magnetic Poles -->
+        <rect x="28" y="36" width="44" height="72" fill="#f8fafc" stroke="#111" stroke-width="1.6"/>
+        <text x="43" y="78" font-size="16" font-family="Times New Roman, serif" font-weight="bold">N</text>
+        <rect x="248" y="36" width="44" height="72" fill="#f8fafc" stroke="#111" stroke-width="1.6"/>
+        <text x="264" y="78" font-size="16" font-family="Times New Roman, serif" font-weight="bold">S</text>
+        <!-- Rotating Armature Coil ABCD -->
+        <polygon points="108,42 212,52 212,96 108,86" fill="#eef2ff" stroke="#111" stroke-width="1.8"/>
+        <text x="98" y="38" font-size="10.5" font-weight="bold">A</text>
+        <text x="214" y="48" font-size="10.5" font-weight="bold">B</text>
+        <text x="214" y="106" font-size="10.5" font-weight="bold">C</text>
+        <text x="96" y="96" font-size="10.5" font-weight="bold">D</text>
+        <!-- Rotation axis -->
+        <line x1="160" y1="22" x2="160" y2="148" stroke="#666" stroke-width="1.1" stroke-dasharray="4 2"/>
+        <text x="166" y="28" font-size="10" font-family="Times New Roman, serif" font-style="italic">ω</text>
+        <!-- Slip rings R1, R2 and brushes B1, B2 -->
+        <ellipse cx="160" cy="118" rx="18" ry="5" fill="none" stroke="#111" stroke-width="1.5"/>
+        <ellipse cx="160" cy="134" rx="18" ry="5" fill="none" stroke="#111" stroke-width="1.5"/>
+        <text x="122" y="122" font-size="9.5">R₁</text>
+        <text x="122" y="138" font-size="9.5">R₂</text>
+        <!-- Brushes & Load -->
+        <rect x="178" y="114" width="10" height="7" fill="#111"/>
+        <rect x="178" y="130" width="10" height="7" fill="#111"/>
+        <polyline points="188,117 328,117 328,134 188,134" fill="none" stroke="#111" stroke-width="1.4"/>
+        <rect x="318" y="119" width="20" height="12" fill="#fff" stroke="#111" stroke-width="1.4"/>
+        <text x="342" y="129" font-size="10" font-family="Times New Roman, serif">Load</text>
+        <text x="220" y="156" font-size="10.5" font-family="Times New Roman, serif">ε = NBAω sin(ωt)</text>
+      </svg>`;
+  }
+
+  // 18. TRANSFORMER LAMINATED CORE (NCERT Fig. 7.18)
+  if (key === "transformer") {
+    return `
+      <svg viewBox="0 0 385 166" class="exam-svg-diag" aria-label="Transformer with primary and secondary coils on laminated iron core">
+        ${SVG_DEFS(uid)}
+        <!-- Laminated soft iron core -->
+        <rect x="112" y="24" width="160" height="106" fill="#e2e8f0" stroke="#111" stroke-width="1.8"/>
+        <rect x="148" y="50" width="88" height="54" fill="#fff" stroke="#111" stroke-width="1.5"/>
+        <!-- Primary Coil Np (left limb) -->
+        <path d="M 102 44 C 138 40, 138 56, 102 58 C 138 56, 138 72, 102 74 C 138 72, 138 88, 102 90 C 138 88, 138 104, 102 106" fill="none" stroke="#111" stroke-width="1.8"/>
+        <line x1="56" y1="44" x2="102" y2="44" stroke="#111" stroke-width="1.4"/>
+        <line x1="56" y1="106" x2="102" y2="106" stroke="#111" stroke-width="1.4"/>
+        <circle cx="56" cy="75" r="14" fill="#fff" stroke="#111" stroke-width="1.4"/>
+        <text x="50" y="79" font-size="12">~</text>
+        <line x1="56" y1="44" x2="56" y2="61" stroke="#111" stroke-width="1.4"/>
+        <line x1="56" y1="89" x2="56" y2="106" stroke="#111" stroke-width="1.4"/>
+        <text x="20" y="78" font-size="11" font-family="Times New Roman, serif" font-style="italic">Vₚ</text>
+        <text x="118" y="146" font-size="10.5" font-family="Times New Roman, serif">Primary (Nₚ)</text>
+        <!-- Secondary Coil Ns (right limb) -->
+        <path d="M 282 38 C 246 36, 246 50, 282 52 C 246 50, 246 64, 282 66 C 246 64, 246 78, 282 80 C 246 78, 246 92, 282 94 C 246 92, 246 106, 282 108" fill="none" stroke="#111" stroke-width="1.8"/>
+        <line x1="282" y1="38" x2="334" y2="38" stroke="#111" stroke-width="1.4"/>
+        <line x1="282" y1="108" x2="334" y2="108" stroke="#111" stroke-width="1.4"/>
+        <rect x="326" y="58" width="16" height="32" fill="#fff" stroke="#111" stroke-width="1.4"/>
+        <line x1="334" y1="38" x2="334" y2="58" stroke="#111" stroke-width="1.4"/>
+        <line x1="334" y1="90" x2="334" y2="108" stroke="#111" stroke-width="1.4"/>
+        <text x="346" y="78" font-size="11" font-family="Times New Roman, serif" font-style="italic">R_L (Vₛ)</text>
+        <text x="228" y="146" font-size="10.5" font-family="Times New Roman, serif">Secondary (Nₛ)</text>
+        <text x="158" y="80" font-size="10" font-family="Times New Roman, serif">Vₛ/Vₚ = Nₛ/Nₚ</text>
+      </svg>`;
+  }
+
+  // 19. COMPOUND MICROSCOPE RAY DIAGRAM (NCERT Fig. 9.31)
+  if (key === "microscope") {
+    return `
+      <svg viewBox="0 0 385 168" class="exam-svg-diag" aria-label="Compound Microscope ray diagram">
+        ${SVG_DEFS(uid)}
+        <!-- Principal Axis -->
+        <line x1="16" y1="88" x2="370" y2="88" stroke="#111" stroke-width="1.2"/>
+        <!-- Objective Lens (small) & Eyepiece Lens (larger) -->
+        <path d="M 110 50 Q 118 88 110 126 Q 102 88 110 50 Z" fill="#eef2ff" stroke="#111" stroke-width="1.5"/>
+        <text x="88" y="42" font-size="10" font-family="Times New Roman, serif" font-weight="bold">Objective</text>
+        <path d="M 278 26 Q 289 88 278 150 Q 267 88 278 26 Z" fill="#eef2ff" stroke="#111" stroke-width="1.5"/>
+        <text x="256" y="20" font-size="10" font-family="Times New Roman, serif" font-weight="bold">Eyepiece</text>
+        <!-- Object AB -->
+        <line x1="56" y1="88" x2="56" y2="66" stroke="#111" stroke-width="2" marker-end="url(#arr-sm-${uid})"/>
+        <text x="48" y="62" font-size="10.5" font-weight="bold">B</text>
+        <text x="50" y="101" font-size="10.5" font-weight="bold">A</text>
+        <!-- Real inverted intermediate image A'B' -->
+        <line x1="216" y1="88" x2="216" y2="128" stroke="#111" stroke-width="1.8" marker-end="url(#arr-sm-${uid})"/>
+        <text x="210" y="142" font-size="10" font-weight="bold">B'</text>
+        <text x="210" y="80" font-size="10" font-weight="bold">A'</text>
+        <!-- Rays from B through Objective to B' -->
+        <line x1="56" y1="66" x2="110" y2="66" stroke="#111" stroke-width="1.2"/>
+        <line x1="110" y1="66" x2="216" y2="128" stroke="#111" stroke-width="1.2"/>
+        <line x1="56" y1="66" x2="216" y2="128" stroke="#111" stroke-width="1.2"/>
+        <!-- Rays from B' through Eyepiece -->
+        <line x1="216" y1="128" x2="278" y2="128" stroke="#111" stroke-width="1.2"/>
+        <line x1="278" y1="128" x2="352" y2="96" stroke="#111" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="216" y1="128" x2="352" y2="66" stroke="#111" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <!-- Virtual magnified image A''B'' (dashed back-extension) -->
+        <line x1="278" y1="128" x2="152" y2="158" stroke="#666" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="152" y1="88" x2="152" y2="158" stroke="#111" stroke-width="1.6" stroke-dasharray="4 2"/>
+        <text x="128" y="162" font-size="9.5" font-weight="bold">A''B'' (Virtual)</text>
+        <text x="266" y="162" font-size="9.5" font-family="Times New Roman, serif">m = (L/f₀)(1 + D/fₑ)</text>
+      </svg>`;
+  }
+
+  // 20. ASTRONOMICAL REFRACTING TELESCOPE (NORMAL ADJUSTMENT — NCERT Fig. 9.32)
+  if (key === "telescope") {
+    return `
+      <svg viewBox="0 0 385 166" class="exam-svg-diag" aria-label="Astronomical refracting telescope at normal adjustment">
+        ${SVG_DEFS(uid)}
+        <!-- Principal Axis -->
+        <line x1="16" y1="84" x2="370" y2="84" stroke="#111" stroke-width="1.2"/>
+        <!-- Large Objective & Small Eyepiece -->
+        <path d="M 96 22 Q 108 84 96 146 Q 84 84 96 22 Z" fill="#eef2ff" stroke="#111" stroke-width="1.6"/>
+        <text x="66" y="16" font-size="10" font-family="Times New Roman, serif" font-weight="bold">Objective (f₀)</text>
+        <path d="M 294 48 Q 302 84 294 120 Q 286 84 294 48 Z" fill="#eef2ff" stroke="#111" stroke-width="1.5"/>
+        <text x="272" y="40" font-size="10" font-family="Times New Roman, serif" font-weight="bold">Eyepiece (fₑ)</text>
+        <!-- Parallel rays from infinity -->
+        <line x1="18" y1="36" x2="96" y2="56" stroke="#111" stroke-width="1.3" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="18" y1="64" x2="96" y2="84" stroke="#111" stroke-width="1.3" marker-end="url(#arr-sm-${uid})"/>
+        <!-- Converge at common focal plane F0 = Fe -->
+        <line x1="96" y1="56" x2="232" y2="116" stroke="#111" stroke-width="1.3"/>
+        <line x1="96" y1="84" x2="232" y2="116" stroke="#111" stroke-width="1.3"/>
+        <line x1="232" y1="84" x2="232" y2="116" stroke="#111" stroke-width="1.8"/>
+        <text x="220" y="76" font-size="10" font-weight="bold">F₀, Fₑ</text>
+        <!-- Parallel emergent rays to infinity -->
+        <line x1="232" y1="116" x2="294" y2="104" stroke="#111" stroke-width="1.3"/>
+        <line x1="232" y1="116" x2="294" y2="84" stroke="#111" stroke-width="1.3"/>
+        <line x1="294" y1="104" x2="366" y2="72" stroke="#111" stroke-width="1.3" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="294" y1="84" x2="366" y2="52" stroke="#111" stroke-width="1.3" marker-end="url(#arr-sm-${uid})"/>
+        <!-- Tube length L = f0 + fe -->
+        <line x1="98" y1="150" x2="292" y2="150" stroke="#111" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="154" y="162" font-size="10.5" font-family="Times New Roman, serif">L = f₀ + fₑ · M = −f₀/fₑ</text>
+      </svg>`;
+  }
+
+  // 21. BOHR HYDROGEN ENERGY LEVEL SPECTRUM (NCERT Fig. 12.8)
+  if (key === "bohr_spectrum") {
+    return `
+      <svg viewBox="0 0 385 170" class="exam-svg-diag" aria-label="Bohr Hydrogen Atom Energy Level Diagram">
+        ${SVG_DEFS(uid)}
+        <!-- Energy Levels n=1 to infinity -->
+        <line x1="48" y1="146" x2="336" y2="146" stroke="#111" stroke-width="1.8"/>
+        <line x1="48" y1="74" x2="336" y2="74" stroke="#111" stroke-width="1.5"/>
+        <line x1="48" y1="48" x2="336" y2="48" stroke="#111" stroke-width="1.3"/>
+        <line x1="48" y1="32" x2="336" y2="32" stroke="#111" stroke-width="1.2"/>
+        <line x1="48" y1="18" x2="336" y2="18" stroke="#666" stroke-width="1" stroke-dasharray="4 3"/>
+        <!-- Level Labels -->
+        <text x="14" y="150" font-size="10" font-weight="bold">n=1</text><text x="340" y="150" font-size="9.5">−13.6 eV</text>
+        <text x="14" y="78" font-size="10" font-weight="bold">n=2</text><text x="340" y="78" font-size="9.5">−3.4 eV</text>
+        <text x="14" y="52" font-size="10">n=3</text><text x="340" y="52" font-size="9.5">−1.51 eV</text>
+        <text x="14" y="36" font-size="10">n=4</text><text x="340" y="36" font-size="9.5">−0.85 eV</text>
+        <text x="14" y="22" font-size="10">n=∞</text><text x="340" y="22" font-size="9.5">0 eV</text>
+        <!-- Lyman Series (UV, to n=1) -->
+        <line x1="88" y1="74" x2="88" y2="143" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="106" y1="48" x2="106" y2="143" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="124" y1="32" x2="124" y2="143" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-sm-${uid})"/>
+        <text x="68" y="163" font-size="9.5" fill="#1d4ed8" font-weight="bold">Lyman (UV)</text>
+        <!-- Balmer Series (Visible, to n=2) -->
+        <line x1="194" y1="48" x2="194" y2="71" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="212" y1="32" x2="212" y2="71" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="230" y1="18" x2="230" y2="71" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-sm-${uid})"/>
+        <text x="176" y="90" font-size="9.5" fill="#0f766e" font-weight="bold">Balmer (Visible)</text>
+        <!-- Paschen Series (IR, to n=3) -->
+        <line x1="286" y1="32" x2="286" y2="45" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="304" y1="18" x2="304" y2="45" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arr-sm-${uid})"/>
+        <text x="268" y="62" font-size="9.5" fill="#b91c1c" font-weight="bold">Paschen (IR)</text>
+      </svg>`;
+  }
+
   // 10. ELECTRIC DIPOLE AXIAL LINE GEOMETRY (DEFAULT FOR ELECTROSTATICS/MAGNETISM)
   return `
     <svg viewBox="0 0 385 160" class="exam-svg-diag" aria-label="Electric dipole axial line geometry">
@@ -368,4 +731,65 @@ export function renderTextbookDiagramSvg(diagramType) {
       <line x1="143" y1="146" x2="303" y2="146" stroke="#111" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
       <text x="220" y="157" font-size="11" font-family="Times New Roman, serif" font-style="italic">r</text>
     </svg>`;
+}
+
+
+export const TEXTBOOK_DIAGRAM_META = {
+  coulomb_vector: "NCERT Fig. — Coulomb's Law in Vector Form",
+  dipole: "NCERT Fig. — Electric Dipole Axial Field Geometry",
+  gauss_sphere: "NCERT Fig. — Spherical Gaussian Surface (Gauss's Law)",
+  gauss_cylinder: "NCERT Fig. — Cylindrical Gaussian Surface (Infinite Line Charge)",
+  capacitor_dielectric: "NCERT Fig. — Parallel Plate Capacitor with Dielectric Slab",
+  wheatstone: "NCERT Fig. — Balanced Wheatstone Bridge Circuit",
+  biot_savart_loop: "NCERT Fig. — Biot–Savart Law: Circular Loop Axial Field",
+  galvanometer: "NCERT Fig. — Moving Coil Galvanometer (Radial Field)",
+  lcr_circuit: "NCERT Fig. — Series LCR AC Circuit & Phasor Diagram",
+  ac_generator: "NCERT Fig. — AC Generator Schematic",
+  transformer: "NCERT Fig. — Step-Up / Step-Down Transformer",
+  ray_lens: "NCERT Fig. — Thin Convex Lens Ray Diagram",
+  prism: "NCERT Fig. — Refraction Through a Glass Prism (i–δ)",
+  microscope: "NCERT Fig. — Compound Microscope Ray Diagram",
+  telescope: "NCERT Fig. — Astronomical Refracting Telescope",
+  ydse: "NCERT Fig. — Young's Double Slit Experiment (YDSE)",
+  photoelectric: "NCERT Fig. — Photoelectric Effect & Stopping Potential",
+  bohr_spectrum: "NCERT Fig. — Bohr Hydrogen Atom Energy Levels & Spectra",
+  binding_energy: "NCERT Fig. — Binding Energy per Nucleon vs Mass Number",
+  pn_diode: "NCERT Fig. — p-n Junction Diode V–I Characteristics",
+  rectifier: "NCERT Fig. — Centre-Tap Full-Wave Rectifier Circuit"
+};
+
+/**
+ * Smartly matches a CBSE Class XII Physics question or AI solution to the exact
+ * publication-grade NCERT textbook SVG diagram key (returns null when no diagram is needed).
+ */
+export function detectTextbookDiagramKey(text = "") {
+  const s = String(text || "").toLowerCase();
+  if (!s) return null;
+  const rules = [
+    ["rectifier", /full[- ]?wave rectifier|half[- ]?wave rectifier|centre[- ]?tap|rectification/],
+    ["pn_diode", /p-?n junction|depletion layer|forward bias|reverse bias|v-?i characteristic|knee voltage|diode/],
+    ["microscope", /compound microscope/],
+    ["telescope", /astronomical telescope|refracting telescope|magnifying power of.*telescope/],
+    ["prism", /glass prism|angle of minimum deviation|prism formula|refracting prism/],
+    ["ray_lens", /lens maker|convex lens|concave lens|thin lens|focal length of.*lens|refracting surface/],
+    ["ydse", /young'?s double slit|ydse|fringe width|double slit|coherent sources.*interference/],
+    ["bohr_spectrum", /lyman|balmer|paschen|hydrogen spectr|bohr.*energy level|n\s*=\s*1.*n\s*=\s*2/],
+    ["binding_energy", /binding energy per nucleon|mass defect.*nucle|fission.*fusion|nuclear stability curve/],
+    ["photoelectric", /photoelectric|stopping potential|work function|threshold frequency|einstein'?s photoelectric/],
+    ["transformer", /transformer|step[- ]?up|step[- ]?down|laminated.*core|copper loss|eddy current.*core/],
+    ["ac_generator", /a\.?c\.?\s*generator|alternating.*generator|slip ring|armature coil/],
+    ["lcr_circuit", /series lcr|lcr circuit|phasor diagram|impedance.*resonance|resonant frequency|wattless/],
+    ["galvanometer", /moving coil galvanometer|radial magnetic field|convert.*galvanometer|ammeter.*shunt/],
+    ["biot_savart_loop", /biot[- ]?savart|circular.*loop.*axis|magnetic field on the axis of.*circular/],
+    ["wheatstone", /wheatstone bridge|metre bridge|balanced bridge/],
+    ["capacitor_dielectric", /parallel plate capacitor|dielectric slab|capacitance.*dielectric/],
+    ["gauss_cylinder", /infinite.*line charge|infinitely long.*wire|cylindrical gaussian|linear charge density/],
+    ["gauss_sphere", /gauss'?s law|gauss'?s theorem|gaussian sphere|electric flux.*closed surface/],
+    ["dipole", /electric dipole|axial line|equatorial line|torque on.*dipole/],
+    ["coulomb_vector", /coulomb'?s law.*vector|vector form.*coulomb|f_?12.*f_?21/]
+  ];
+  for (const [key, rx] of rules) {
+    if (rx.test(s)) return key;
+  }
+  return null;
 }

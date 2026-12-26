@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=5.8";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.8";
+import * as fbService from "./firebase-service.js?v=6.1";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=6.1";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,9 +7,11 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=5.8";
-import { createMockTestController } from "./mock-test.js?v=5.8";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=5.8";
+} from "./physics-vault.js?v=6.1";
+import { createMockTestController } from "./mock-test.js?v=6.1";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=6.1";
+import { mountTheoryHub } from "./theory-hub.js?v=6.1";
+import { mountBoardBoosters } from "./board-boosters.js?v=6.1";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -20,14 +22,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=5.8";
+} from "./ai-tutor.js?v=6.1";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=5.8";
+} from "./student-tools.js?v=6.1";
 
 const {
   USE_FIREBASE,
@@ -134,6 +136,10 @@ const els = {
   viewQuestions: document.getElementById("viewQuestions"),
   viewMockTest: document.getElementById("viewMockTest"),
   viewVault: document.getElementById("viewVault"),
+  viewTheory: document.getElementById("viewTheory"),
+  theoryHubRoot: document.getElementById("theoryHubRoot"),
+  viewBoosters: document.getElementById("viewBoosters"),
+  boostersRoot: document.getElementById("boostersRoot"),
   viewAiTutor: document.getElementById("viewAiTutor"),
   mockTestRoot: document.getElementById("mockTestRoot"),
   vaultRoot: document.getElementById("vaultRoot"),
@@ -1122,6 +1128,8 @@ function switchView(viewName, opts = {}) {
   els.viewQuestions.classList.toggle("hidden", viewName !== "questions");
   els.viewMockTest.classList.toggle("hidden", viewName !== "mocktest");
   els.viewVault.classList.toggle("hidden", viewName !== "vault");
+  if (els.viewTheory) els.viewTheory.classList.toggle("hidden", viewName !== "theory");
+  if (els.viewBoosters) els.viewBoosters.classList.toggle("hidden", viewName !== "boosters");
   els.viewAiTutor.classList.toggle("hidden", viewName !== "aitutor");
 
   document.querySelectorAll("[data-view]").forEach((btn) => {
@@ -1159,6 +1167,26 @@ function switchView(viewName, opts = {}) {
       state.highlightFormulaId = opts.formulaId;
     }
     renderVaultView();
+  } else if (viewName === "theory") {
+    mountTheoryHub({
+      containerEl: els.theoryHubRoot,
+      questions: state.questions,
+      escapeHtml,
+      showToast,
+      onPracticeTopic: (chNo, kw) => {
+        state.filters.chapter = chNo ? String(chNo) : "";
+        state.filters.search = kw || "";
+        state.page = 1;
+        syncFilterControls();
+        switchView("questions");
+      }
+    });
+  } else if (viewName === "boosters") {
+    mountBoardBoosters({
+      containerEl: els.boostersRoot,
+      escapeHtml,
+      showToast
+    });
   } else if (viewName === "aitutor") {
     const ctxQ = state.aiContextQuestion;
     const initMode = opts.mode || state.aiInitialMode || "chat";
@@ -2028,7 +2056,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=5.8`
+        ? `./${q.diagram_path}?v=6.1`
         : null;
 
       const diagramHtml = imgUrl
@@ -2413,7 +2441,7 @@ async function handleCardClick(e) {
     // 1. Instant open from localStorage cache
     const localCached = getCachedAiSolution(qid);
     if (localCached?.text) {
-      bodyEl.innerHTML = renderRichAiOutput(localCached.text, escapeHtml);
+      bodyEl.innerHTML = renderRichAiOutput(localCached.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
       if (statusEl) statusEl.textContent = "Saved · Instant";
       btn.classList.add("has-saved");
       return;
@@ -2426,7 +2454,7 @@ async function handleCardClick(e) {
     const cloudCached = await fetchCloudAiSolution(qid);
     if (cloudCached?.text) {
       saveCachedAiSolution(qid, cloudCached.text);
-      bodyEl.innerHTML = renderRichAiOutput(cloudCached.text, escapeHtml);
+      bodyEl.innerHTML = renderRichAiOutput(cloudCached.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
       if (statusEl) statusEl.textContent = "Saved · Instant";
       btn.classList.add("has-saved");
       return;
@@ -2434,7 +2462,7 @@ async function handleCardClick(e) {
 
     try {
       const res = await generateAndCacheQuestionAiSolution(q);
-      bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml);
+      bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
       if (statusEl) statusEl.textContent = "Saved for instant access";
       btn.classList.add("has-saved");
       saveCloudAiSolution(qid, res.text);
@@ -2460,7 +2488,7 @@ async function handleCardClick(e) {
     generateAndCacheQuestionAiSolution(q, { forceRefresh: true })
       .then((res) => {
         if (document.body.contains(bodyEl)) {
-          bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml);
+          bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
           if (statusEl) statusEl.textContent = "Updated just now";
         }
         saveCloudAiSolution(qid, res.text);

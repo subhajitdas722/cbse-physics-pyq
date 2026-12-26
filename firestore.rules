@@ -48,6 +48,20 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+
+    // Saved Custom Competency Question Papers by Q.P. Code (v5.9)
+    match /generated_papers/{qpCode} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+      allow delete: if isAdmin();
+    }
+
+    // Daily Topic-wise Chapter-wise Board Theory Hub (v5.9)
+    match /theory_topics/{topicId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Student profiles: each student manages their own profile; admin can view all
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;

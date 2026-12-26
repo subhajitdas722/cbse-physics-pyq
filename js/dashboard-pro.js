@@ -7,7 +7,8 @@
  *  4. Mistake DNA Chart (Top Mark-Leak Analytics + 1-Click Fix Drill)
  */
 
-import { CHAPTER_FORMULAS } from "./physics-vault.js?v=5.8";
+import { CHAPTER_FORMULAS } from "./physics-vault.js?v=6.1";
+import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=6.1";
 
 // Official CBSE Class XII Physics (Code 042) 70-Mark Blueprint distributed across 14 NCERT Chapters
 const CBSE_CHAPTER_WEIGHT_70 = {
@@ -199,7 +200,8 @@ export function renderDashboardCommandCenter({
   onOpenChapterRescue,
   onOpenErrorTagDrill,
   onOpenQuestionDirect,
-  onOpenDiagramDrill
+  onOpenDiagramDrill,
+  onOpenTheoryHub
 }) {
   if (!containerEl) return;
 
@@ -244,6 +246,7 @@ export function renderDashboardCommandCenter({
   const totalDna = dnaRows.reduce((s, r) => s + r.count, 0);
   const wrongMcqCount = Object.values(records || {}).filter((r) => r?.mcqChoice && r?.mcqCorrect === false).length;
   const topLeak = dnaRows[0]?.count > 0 ? dnaRows[0] : null;
+  const upcomingTopics = computeUpcomingImportantTopics(questions).slice(0, 8);
 
   containerEl.innerHTML = `
     <div class="cc-grid-2">
@@ -499,6 +502,44 @@ export function renderDashboardCommandCenter({
         }
       </article>
     </div>
+
+    <!-- 5. UPCOMING BOARD EXAM IMPORTANT TOPICS (PYQ INTELLIGENCE) & OFFICIAL SYLLABUS (v5.9) -->
+    <article class="cc-card cc-upcoming-card" style="margin-top:16px;">
+      <div class="cc-card-head" style="flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="badge badge-purple">&#127919; PYQ TREND INTELLIGENCE · UPCOMING 2027 BOARDS</span>
+          <h3>Most Important Topics for Upcoming Exam</h3>
+          <p style="margin:2px 0 0;font-size:0.84rem;color:var(--muted);">Auto-ranked from 2023–2026 CBSE Main &amp; Compartment PYQ frequency, marks weightage, and 2027 repeat-cycle gap.</p>
+        </div>
+        <div class="q-action-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="ccOpenSyllabusBtn">&#128216; Official CBSE 042 Syllabus (2026–27)</button>
+          <button type="button" class="btn btn-primary btn-sm" id="ccOpenTheoryHubBtn">&#128214; Daily Theory Hub</button>
+        </div>
+      </div>
+
+      <div class="cc-imp-grid">
+        ${upcomingTopics
+          .map(
+            (t) => `
+          <div class="cc-imp-item">
+            <div class="cc-imp-top">
+              <span class="badge badge-blue">Ch ${t.ch}</span>
+              <span class="cc-imp-status">${escapeHtml(t.statusBadge)}</span>
+            </div>
+            <strong>${escapeHtml(t.topic)}</strong>
+            <div class="cc-imp-meta">
+              <span>${t.pyqCount} PYQs · ${t.totalMarks}M total</span>
+              <span>${escapeHtml(t.tag)}</span>
+            </div>
+            <div class="cc-imp-actions">
+              <button type="button" class="btn btn-secondary btn-sm" data-imp-ch="${t.ch}">Practice PYQs &rarr;</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-imp-theory="${t.ch}">Theory</button>
+            </div>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </article>
   `;
 
   // Event wiring
@@ -598,5 +639,25 @@ export function renderDashboardCommandCenter({
 
   containerEl.querySelector("#ccStartPracticeDnaBtn")?.addEventListener("click", () => {
     onOpenChapterRescue?.("");
+  });
+
+  containerEl.querySelector("#ccOpenSyllabusBtn")?.addEventListener("click", () => {
+    openOfficialSyllabusModal(escapeHtml);
+  });
+
+  containerEl.querySelector("#ccOpenTheoryHubBtn")?.addEventListener("click", () => {
+    onOpenTheoryHub?.();
+  });
+
+  containerEl.querySelectorAll("[data-imp-ch]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onOpenChapterRescue?.(btn.getAttribute("data-imp-ch"));
+    });
+  });
+
+  containerEl.querySelectorAll("[data-imp-theory]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onOpenTheoryHub?.();
+    });
   });
 }

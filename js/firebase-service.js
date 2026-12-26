@@ -856,3 +856,188 @@ export async function deleteAiBankQuestion(qId) {
     }
   }
 }
+
+/* ============================================================================
+   SAVED COMPETENCY QUESTION PAPERS BY Q.P. CODE (v5.9)
+   ============================================================================ */
+const LOCAL_SAVED_PAPERS_KEY = "cbse_phy_saved_papers_v59";
+
+function readLocalSavedPapers() {
+  try {
+    const raw = localStorage.getItem(LOCAL_SAVED_PAPERS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalSavedPapers(list) {
+  try {
+    localStorage.setItem(LOCAL_SAVED_PAPERS_KEY, JSON.stringify((list || []).slice(0, 60)));
+  } catch {
+    // ignore storage quota
+  }
+}
+
+export async function saveGeneratedPaper(paperObj, user = null) {
+  if (!paperObj?.qpCode) return paperObj;
+  const qpCode = String(paperObj.qpCode).trim().toUpperCase();
+  const payload = {
+    ...paperObj,
+    qpCode,
+    uid: user?.uid || paperObj.uid || "local",
+    studentName: user?.displayName || paperObj.studentName || "Student",
+    studentEmail: user?.email || paperObj.studentEmail || "",
+    submitted: Boolean(paperObj.submitted),
+    updatedAt: new Date().toISOString()
+  };
+
+  const localList = readLocalSavedPapers().filter((p) => p.qpCode !== qpCode);
+  localList.unshift(payload);
+  writeLocalSavedPapers(localList);
+
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.setDoc(fbFsMod.doc(db, "generated_papers", qpCode), payload, { merge: true });
+    } catch {
+      // local backup already saved
+    }
+  }
+  return payload;
+}
+
+export async function fetchGeneratedPaperByCode(qpCode) {
+  const code = String(qpCode || "").trim().toUpperCase();
+  if (!code) return null;
+  const localMatch = readLocalSavedPapers().find((p) => String(p.qpCode || "").toUpperCase() === code) || null;
+  if (!USE_FIREBASE) return localMatch;
+  try {
+    await ensureFirebase();
+    const snap = await fbFsMod.getDoc(fbFsMod.doc(db, "generated_papers", code));
+    if (snap.exists()) {
+      return { qpCode: snap.id, ...snap.data() };
+    }
+  } catch {
+    // fallback to local
+  }
+  return localMatch;
+}
+
+export async function fetchUserGeneratedPapers(uid) {
+  const localList = readLocalSavedPapers();
+  if (!USE_FIREBASE || !uid) return localList;
+  try {
+    await ensureFirebase();
+    const q = fbFsMod.query(fbFsMod.collection(db, "generated_papers"), fbFsMod.where("uid", "==", uid));
+    const snap = await fbFsMod.getDocs(q);
+    const map = new Map();
+    snap.forEach((d) => map.set(d.id, { qpCode: d.id, ...d.data() }));
+    for (const loc of localList) {
+      if (loc.qpCode && !map.has(loc.qpCode)) map.set(loc.qpCode, loc);
+    }
+    return [...map.values()].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  } catch {
+    return localList;
+  }
+}
+
+/* ============================================================================
+   DAILY TOPIC-WISE BOARD THEORY HUB (v5.9)
+   ============================================================================ */
+const LOCAL_THEORY_TOPICS_KEY = "cbse_phy_cloud_theory_v59";
+
+function readLocalCloudTheory() {
+  try {
+    const raw = localStorage.getItem(LOCAL_THEORY_TOPICS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalCloudTheory(list) {
+  try {
+    localStorage.setItem(LOCAL_THEORY_TOPICS_KEY, JSON.stringify((list || []).slice(0, 200)));
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchCloudTheoryTopics() {
+  const localList = readLocalCloudTheory();
+  if (!USE_FIREBASE) return localList;
+  try {
+    await ensureFirebase();
+    const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "theory_topics"));
+    const map = new Map();
+    snap.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
+    for (const loc of localList) {
+      if (loc.id && !map.has(loc.id)) map.set(loc.id, loc);
+    }
+    return [...map.values()];
+  } catch {
+    return localList;
+  }
+}
+
+export async function saveTheoryTopicsBatch(topicsArray = [], adminEmail = "") {
+  if (!Array.isArray(topicsArray) || !topicsArray.length) return 0;
+  const now = new Date().toISOString();
+  const localMap = new Map(readLocalCloudTheory().map((t) => [t.id, t]));
+  const prepared = [];
+
+  for (const raw of topicsArray) {
+    if (!raw?.title) continue;
+    const id = String(raw.id || `ch${raw.chapterNo || 1}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+    const docObj = {
+      id,
+      chapterNo: Number(raw.chapterNo) || 1,
+      chapterName: String(raw.chapterName || ""),
+      topicCode: String(raw.topicCode || ""),
+      title: String(raw.title).trim(),
+      dayBatch: String(raw.dayBatch || now.slice(0, 10)),
+      priority: String(raw.priority || "High-Yield 2027"),
+      ncertRef: String(raw.ncertRef || "NCERT Class XII"),
+      diagramType: String(raw.diagramType || "none"),
+      diagramCaption: String(raw.diagramCaption || ""),
+      conceptSummary: String(raw.conceptSummary || ""),
+      keyPoints: Array.isArray(raw.keyPoints) ? raw.keyPoints : [],
+      formulas: Array.isArray(raw.formulas) ? raw.formulas : [],
+      boardTrap: String(raw.boardTrap || ""),
+      pyqKeywords: Array.isArray(raw.pyqKeywords) ? raw.pyqKeywords : [],
+      publishedBy: adminEmail || "Subhajit Das",
+      updatedAt: now
+    };
+    localMap.set(id, docObj);
+    prepared.push(docObj);
+  }
+
+  writeLocalCloudTheory([...localMap.values()]);
+
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      for (const item of prepared) {
+        await fbFsMod.setDoc(fbFsMod.doc(db, "theory_topics", item.id), item, { merge: true });
+      }
+    } catch {
+      // local saved
+    }
+  }
+  return prepared.length;
+}
+
+export async function deleteTheoryTopic(topicId) {
+  if (!topicId) return;
+  const next = readLocalCloudTheory().filter((t) => t.id !== topicId);
+  writeLocalCloudTheory(next);
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.deleteDoc(fbFsMod.doc(db, "theory_topics", topicId));
+    } catch {
+      // ignore
+    }
+  }
+}

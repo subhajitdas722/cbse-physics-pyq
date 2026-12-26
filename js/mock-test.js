@@ -8,10 +8,26 @@
  * + Embedded AI Mock Coach & Post-Exam AI Analysis
  */
 
-import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=5.8";
-import { mountCustomExamHub } from "./custom-exam.js?v=5.8";
+import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=6.1";
+import { mountCustomExamHub } from "./custom-exam.js?v=6.1";
 
 const MOCK_HISTORY_KEY = "cbse_phy_mock_history_v5";
+
+
+const SECTION_PACE_BUDGET_SEC = { A: 30 * 60, B: 20 * 60, C: 45 * 60, D: 20 * 60, E: 50 * 60 };
+function getQuestionSectionKey(q) {
+  const m = Number(q?.marks || 1);
+  if (m === 1) return "A";
+  if (m === 2) return "B";
+  if (m === 3) return "C";
+  if (m === 4) return "D";
+  return "E";
+}
+function fmtPaceMin(sec) {
+  const m = Math.floor((sec || 0) / 60);
+  const s = (sec || 0) % 60;
+  return `${m}m ${String(s).padStart(2, "0")}s`;
+}
 
 function shuffle(arr) {
   const a = [...arr];
@@ -245,14 +261,25 @@ export function createMockTestController({
       review: new Set(),
       visited: new Set([0]),
       submitted: false,
-      selfScores: {}
+      selfScores: {},
+      secTimes: { A: 0, B: 0, C: 0, D: 0, E: 0 }
     };
 
     timerId = setInterval(() => {
       if (!session || session.submitted) return;
       session.remainingSec--;
+      const curQ = session.paper[session.idx];
+      const curSec = getQuestionSectionKey(curQ);
+      if (session.secTimes) session.secTimes[curSec] = (session.secTimes[curSec] || 0) + 1;
       const clk = containerEl.querySelector("#mockClock");
       if (clk) clk.textContent = formatTime(Math.max(0, session.remainingSec));
+      const paceEl = containerEl.querySelector("#mockPaceBadge");
+      if (paceEl && session.secTimes) {
+        const spent = session.secTimes[curSec] || 0;
+        const budget = SECTION_PACE_BUDGET_SEC[curSec] || 1800;
+        const status = spent > budget ? "🔴 Over Target" : spent > budget * 0.8 ? "⚠️ Watch Pace" : "✅ On Pace";
+        paceEl.textContent = `Sec ${curSec} Pace: ${fmtPaceMin(spent)} / ${Math.round(budget / 60)}m · ${status}`;
+      }
       if (session.remainingSec <= 0) {
         submitExam();
       }
@@ -279,6 +306,7 @@ export function createMockTestController({
           <span class="badge badge-blue" style="margin-left:8px;">Q ${session.idx + 1} / ${session.paper.length} · ${secLabel}</span>
         </div>
         <div class="q-action-group">
+          <span class="badge badge-teal" id="mockPaceBadge">Sec ${getQuestionSectionKey(q)} Pace: ${fmtPaceMin(session.secTimes?.[getQuestionSectionKey(q)] || 0)} / ${Math.round((SECTION_PACE_BUDGET_SEC[getQuestionSectionKey(q)] || 1800) / 60)}m · ✅ On Pace</span>
           <div class="mock-clock-pill">&#9201; <span id="mockClock">${formatTime(session.remainingSec)}</span></div>
           <button type="button" class="btn btn-danger btn-sm" id="mockSubmitBtn">Submit &amp; Grade</button>
           <button type="button" class="btn btn-secondary btn-sm" id="mockExitBtn">Exit</button>
@@ -297,7 +325,7 @@ export function createMockTestController({
 
           ${
             q.diagram_path
-              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=5.8" alt="Exam figure" style="max-height:280px;" /></div>`
+              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=6.1" alt="Exam figure" style="max-height:280px;" /></div>`
               : ""
           }
 
@@ -347,6 +375,27 @@ export function createMockTestController({
             <span><i class="leg-dot pal-review"></i>Review</span>
             <span><i class="leg-dot pal-unvisited"></i>Not Visited</span>
           </div>
+          ${
+            session.paper.some((pq) => Number(pq.marks) === 1)
+              ? `<div class="omr-mini-box">
+                  <h4 style="margin:12px 0 6px;font-size:0.84rem;">Section A OMR Sheet</h4>
+                  <div class="omr-mini-list">
+                    ${session.paper
+                      .map((pq, i) => {
+                        if (Number(pq.marks) !== 1) return "";
+                        const ans = session.answers[i] || "";
+                        return `<div class="omr-mini-row">
+                          <button type="button" class="omr-q-link" data-pal-idx="${i}">Q${i + 1}</button>
+                          ${["A", "B", "C", "D"]
+                            .map((L) => `<button type="button" class="omr-bub ${ans === L ? "filled" : ""}" data-omr-idx="${i}" data-omr-l="${L}">${L}</button>`)
+                            .join("")}
+                        </div>`;
+                      })
+                      .join("")}
+                  </div>
+                </div>`
+              : ""
+          }
         </aside>
       </div>
     `;
@@ -364,6 +413,15 @@ export function createMockTestController({
         session.answers[session.idx] = ta.value;
       });
     }
+
+    containerEl.querySelectorAll("[data-omr-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-omr-idx"));
+        session.answers[idx] = btn.getAttribute("data-omr-l");
+        session.visited.add(idx);
+        renderExamScreen();
+      });
+    });
 
     containerEl.querySelectorAll("[data-pal-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -14,10 +14,10 @@ import {
   fetchAllAiBankQuestions,
   deleteAiBankQuestion,
   normalizeQuestionFingerprint
-} from "./firebase-service.js?v=5.8";
-import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=5.8";
+} from "./firebase-service.js?v=6.1";
+import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=6.1";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=5.8";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=6.1";
 
 const state = {
   user: null,
@@ -25,6 +25,7 @@ const state = {
   students: [],
   examSubmissions: [],
   aiBankQuestions: [],
+  cloudTheoryTopics: [],
   bankMatrixScope: "combined",
   selectedSubId: null,
   editingId: null,
@@ -173,6 +174,7 @@ async function refreshAllData() {
     renderHomeworkTable();
     renderExamVerificationQueue();
     renderBankMatrixAndDuplicates();
+  renderTheoryPublisher();
   } catch (err) {
     showToast("Error loading data: " + err.message);
   }
@@ -279,10 +281,125 @@ function renderStudentsTable() {
           <td>${escapeHtml(mcqAcc)}</td>
           <td><span class="badge badge-amber">${s.streakDays || 1}d</span></td>
           <td>${escapeHtml(s.lastActive)}</td>
+          <td><button type="button" class="btn btn-secondary btn-sm" data-print-rc="${escapeHtml(s.uid || s.email)}">&#128196; Report PDF</button></td>
         </tr>
       `;
     })
     .join("");
+
+  els.studentsTableBody.querySelectorAll("[data-print-rc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-print-rc");
+      const stu = state.students.find((x) => (x.uid || x.email) === key);
+      if (stu) openStudentReportCardPdf(stu);
+    });
+  });
+}
+
+function openStudentReportCardPdf(stu) {
+  const win = window.open("", "_blank");
+  if (!win) {
+    showToast("Please allow pop-ups to print the Student Report Card.");
+    return;
+  }
+  const totalQ = Math.max(1, state.questions.length);
+  const pct = Math.round(((stu.solvedCount || 0) / totalQ) * 100);
+  const acc = stu.mcqAttempted > 0 ? Math.round((stu.mcqCorrect / stu.mcqAttempted) * 100) : 0;
+  const pred = Number(stu.predictedScore || 0);
+  const tier = pred >= 63 ? "95%+ Topper Track" : pred >= 55 ? "Distinction Track" : pred >= 38 ? "Board Ready Track" : "Needs Intensive Focus";
+  const stuSubs = (state.examSubmissions || []).filter((x) => (x.uid && x.uid === stu.uid) || (x.studentEmail && x.studentEmail === stu.email));
+  const todayStr = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
+  win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Progress Report — ${escapeHtml(stu.displayName)}</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    body { font-family: "Times New Roman", Georgia, serif; color: #111; margin: 0; padding: 18px; line-height: 1.48; }
+    .no-print { text-align: right; margin-bottom: 12px; font-family: system-ui, sans-serif; }
+    .print-btn { background: #0f2547; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .rc-head { border: 2px solid #111; padding: 12px 16px; text-align: center; margin-bottom: 14px; }
+    .rc-school { font-size: 14pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .rc-sub { font-size: 10.5pt; margin-top: 4px; }
+    .rc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; border: 1px solid #444; padding: 10px 14px; margin-bottom: 14px; font-size: 10.8pt; }
+    .rc-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .rc-kpi { border: 1.5px solid #111; padding: 10px; text-align: center; background: #fafafa; }
+    .rc-kpi strong { display: block; font-size: 15pt; margin-top: 2px; }
+    .rc-kpi span { font-size: 9pt; text-transform: uppercase; color: #333; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10.2pt; }
+    th, td { border: 1px solid #444; padding: 6px 8px; text-align: left; }
+    th { background: #f1f5f9; }
+    .rc-remarks { border: 1px solid #444; padding: 10px 14px; margin-top: 14px; background: #fafafa; }
+    .rc-sigs { display: flex; justify-content: space-between; margin-top: 38px; font-size: 10.5pt; }
+    .rc-sig-line { border-top: 1px solid #111; width: 200px; text-align: center; padding-top: 4px; }
+    @media print { .no-print { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print"><button class="print-btn" onclick="window.print()">&#128424; Print / Save Report Card PDF</button></div>
+  <div class="rc-head">
+    <div class="rc-school">THE FUTURE SCHOLARS ACADEMY · PHYSICS PROGRESS REPORT CARD</div>
+    <div class="rc-sub"><strong>SUBHAJIT DAS</strong> · PGT Physics at "The Future Scholars Academy" · Contact: 8293425307</div>
+  </div>
+
+  <div class="rc-meta">
+    <div><strong>Student Name:</strong> ${escapeHtml(stu.displayName)}</div>
+    <div><strong>Report Date:</strong> ${escapeHtml(todayStr)}</div>
+    <div><strong>Email:</strong> ${escapeHtml(stu.email || "—")}</div>
+    <div><strong>Batch / Section:</strong> ${escapeHtml(stu.batch || "Class XII Physics (042)")}</div>
+  </div>
+
+  <div class="rc-kpi-grid">
+    <div class="rc-kpi"><span>Predicted Board Score</span><strong>${pred} / 70</strong></div>
+    <div class="rc-kpi"><span>PYQs Mastered</span><strong>${stu.solvedCount || 0} (${pct}%)</strong></div>
+    <div class="rc-kpi"><span>MCQ Accuracy</span><strong>${stu.mcqAttempted ? acc + "%" : "—"}</strong></div>
+    <div class="rc-kpi"><span>Study Streak</span><strong>${stu.streakDays || 1} Days</strong></div>
+  </div>
+
+  <p><strong>Current Board Readiness Track:</strong> ${escapeHtml(tier)}</p>
+
+  <h3 style="margin:14px 0 6px;">Checked Competency Exam History (${stuSubs.length})</h3>
+  ${
+    stuSubs.length
+      ? `<table>
+          <thead><tr><th>Q.P. Code</th><th>Exam Paper</th><th>Marks Obtained</th><th>Status</th><th>Teacher Remarks</th></tr></thead>
+          <tbody>
+            ${stuSubs
+              .map(
+                (x) => `<tr>
+                <td><code>${escapeHtml(x.qpCode || "—")}</code></td>
+                <td>${escapeHtml(x.paperTitle || "Custom Exam")}</td>
+                <td><strong>${x.finalMarks ?? x.aiMarks ?? "—"} / ${x.fullMarks || 70}</strong></td>
+                <td>${x.status === "verified" ? "Verified" : "Pending"}</td>
+                <td>${escapeHtml(x.teacherRemarks || x.aiSummary || "Keep revising NCERT step-marking.")}</td>
+              </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>`
+      : `<p style="font-size:10pt;color:#444;">No custom competency exam scripts submitted yet. Encourage student to attempt at least one 35M/70M written test this week.</p>`
+  }
+
+  <div class="rc-remarks">
+    <strong>Teacher's Advisory Note:</strong>
+    ${
+      pred >= 60
+        ? "Excellent consistency! Focus on timed 3-hour full-length mock tests, Assertion–Reason traps, and 5-mark NCERT derivations to secure 95%+."
+        : pred >= 40
+          ? "Good progress. Prioritize high-weightage units (Optics 18M, Magnetism/EMI 17M, Electrostatics 16M) and practice writing step-by-step numericals with SI units."
+          : "Requires structured daily revision. Complete the Daily 10-Min Board Warm-Up, revise the Daily Theory Hub topics, and submit weekly written competency papers."
+    }
+  </div>
+
+  <div class="rc-sigs">
+    <div class="rc-sig-line">Parent / Guardian Signature</div>
+    <div class="rc-sig-line"><strong>SUBHAJIT DAS</strong><br/>PGT Physics</div>
+  </div>
+</body>
+</html>`);
+  win.document.close();
 }
 
 function renderBatchAnalytics() {
@@ -1051,6 +1168,92 @@ function renderBankMatrixAndDuplicates() {
       const qid = btn.getAttribute("data-del-aiq");
       await deleteAiBankQuestion(qid);
       showToast("Duplicate removed from AI Question Vault!");
+      await refreshAllData();
+    });
+  });
+}
+
+
+/* ============================================================================
+   DAILY THEORY PUBLISHER TAB (1-CLICK JSON IMPORT INTO FIRESTORE) — v5.9
+   ============================================================================ */
+function renderTheoryPublisher() {
+  const rootEl = document.getElementById("adminTheoryPublisherRoot");
+  if (!rootEl) return;
+
+  const list = state.cloudTheoryTopics || [];
+  rootEl.innerHTML = `
+    <div class="card" style="padding:18px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <span class="badge badge-purple">&#128214; DAILY THEORY DRIP PUBLISHER</span>
+          <h3 style="margin:6px 0 2px;">Publish Daily 3–4 Topic NCERT Theory Packs Live</h3>
+          <p style="margin:0;font-size:0.85rem;color:var(--muted);">
+            Paste the daily JSON Theory Pack below and click <strong>Publish Live to Students</strong>. New topics appear instantly in every student's <strong>Theory</strong> tab without re-uploading GitHub files.
+          </p>
+        </div>
+        <span class="badge badge-teal">${list.length} Cloud Topics Published</span>
+      </div>
+
+      <textarea id="admTheoryJsonInput" rows="8" style="width:100%;font-family:monospace;font-size:0.82rem;padding:10px;border:1px solid var(--border);border-radius:10px;" placeholder='Paste daily JSON array here, e.g. [{"id":"ch2_t1_potential","chapterNo":2,"chapterName":"Electrostatic Potential & Capacitance","topicCode":"2.1","title":"...","diagramType":"dipole","conceptSummary":"...","keyPoints":["..."],"formulas":["..."],"boardTrap":"...","pyqKeywords":["potential"]}]'></textarea>
+
+      <div class="q-action-group" style="margin-top:10px;">
+        <button type="button" class="btn btn-primary" id="admPublishTheoryBtn">&#128640; Publish Daily Pack Live</button>
+        <button type="button" class="btn btn-secondary" id="admClearTheoryInputBtn">Clear Box</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:18px;">
+      <h4 style="margin:0 0 10px;">Published Cloud Theory Topics (${list.length})</h4>
+      ${
+        list.length
+          ? `<div class="table-wrap"><table>
+              <thead><tr><th>Ch</th><th>Topic</th><th>Day Batch</th><th>Diagram</th><th>Action</th></tr></thead>
+              <tbody>
+                ${list
+                  .map(
+                    (t) => `<tr>
+                    <td><strong>Ch ${t.chapterNo}</strong></td>
+                    <td><strong>${escapeHtml(t.topicCode || "")} ${escapeHtml(t.title)}</strong></td>
+                    <td>${escapeHtml(t.dayBatch || "")}</td>
+                    <td><code>${escapeHtml(t.diagramType || "none")}</code></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" data-del-theory="${escapeHtml(t.id)}">Delete</button></td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table></div>`
+          : `<p style="color:var(--muted);margin:0;">Day 1 starter pack (4 Chapter 1 topics) is already built into the portal. Use the publisher above whenever you receive a new Daily Theory Pack!</p>`
+      }
+    </div>
+  `;
+
+  rootEl.querySelector("#admClearTheoryInputBtn")?.addEventListener("click", () => {
+    const ta = rootEl.querySelector("#admTheoryJsonInput");
+    if (ta) ta.value = "";
+  });
+
+  rootEl.querySelector("#admPublishTheoryBtn")?.addEventListener("click", async () => {
+    const raw = rootEl.querySelector("#admTheoryJsonInput")?.value?.trim();
+    if (!raw) {
+      showToast("Please paste a valid JSON array of theory topics.");
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed.topics) ? parsed.topics : [parsed];
+      const count = await saveTheoryTopicsBatch(arr, state.user?.email || "Subhajit Das");
+      showToast(`Published ${count} theory topic(s) live to students!`);
+      await refreshAllData();
+    } catch (e) {
+      showToast("Invalid JSON format. Please check and paste again.");
+    }
+  });
+
+  rootEl.querySelectorAll("[data-del-theory]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await deleteTheoryTopic(btn.getAttribute("data-del-theory"));
+      showToast("Theory topic removed.");
       await refreshAllData();
     });
   });

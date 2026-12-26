@@ -3,13 +3,16 @@
  * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.8)
  */
 
-import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=5.8";
+import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=6.1";
 import {
   saveExamSubmission,
   fetchStudentExamSubmissions,
-  saveGeneratedQuestionsToBank
-} from "./firebase-service.js?v=5.8";
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=5.8";
+  saveGeneratedQuestionsToBank,
+  saveGeneratedPaper,
+  fetchGeneratedPaperByCode,
+  fetchUserGeneratedPapers
+} from "./firebase-service.js?v=6.1";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=6.1";
 
 export const TEACHER_BRAND = {
   name: "SUBHAJIT DAS",
@@ -46,6 +49,68 @@ const BLUEPRINTS = {
    ============================================================================ */
 export function renderPhysicsDiagramSvg(diagramType) {
   return renderTextbookDiagramSvg(diagramType);
+}
+
+
+export function generateQpCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 4; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+  const now = new Date();
+  const ym = String(now.getFullYear()).slice(-2) + String(now.getMonth() + 1).padStart(2, "0");
+  return `QP-042-${ym}-${suffix}`;
+}
+
+/**
+ * Safely renders CBSE Physics exam text with proper subscripts, superscripts,
+ * inequalities (<, >), and LaTeX without ever stripping math comparisons!
+ */
+export function formatExamText(rawText, escapeHtml) {
+  let s = String(rawText || "").trim();
+  if (!s) return "";
+
+  // Preserve ONLY genuine safe inline formatting tags using tokens before escaping/LaTeX
+  const savedTags = [];
+  s = s.replace(/<\/?(sub|sup|b|i|em|strong|br\s*\/?)>/gi, (m) => {
+    const idx = savedTags.length;
+    savedTags.push(m.toLowerCase());
+    return `@@TAG${idx}@@`;
+  });
+
+  // Render via KaTeX + rich markdown (safely escapes raw < and > inequalities!)
+  let html = renderRichAiOutput(s, escapeHtml);
+
+  // Restore preserved <sub>, <sup>, <b>, <i>, <br>
+  html = html.replace(/@@TAG(\d+)@@/g, (_, idx) => savedTags[Number(idx)] || "");
+
+  // Clean up any plain-text physics notation outside KaTeX spans (e.g. 1/r^2, q_1, 10^-6)
+  // Only apply to text chunks that don't contain katex markup
+  if (!html.includes("katex")) {
+    html = html
+      .replace(/\b([a-zA-Z])_(\d{1,2}|[a-zA-Z]{1,2})\b/g, "$1<sub>$2</sub>")
+      .replace(/\b(10|\d+|[a-zA-Z])\^(-?\d{1,2})\b/g, "$1<sup>$2</sup>");
+  }
+  return html;
+}
+
+/**
+ * Extracts inline (A) ... (B) ... (C) ... (D) ... MCQ options if jammed into the question stem.
+ */
+function normalizeMcqQuestion(q) {
+  let text = String(q.text || "").trim();
+  let options = Array.isArray(q.options) ? q.options.map((o) => String(o || "").trim()).filter(Boolean) : [];
+  let type = q.type;
+
+  if (options.length < 4 && Number(q.marks) === 1) {
+    // Match inline (A) ... (B) ... (C) ... (D) ...
+    const m = text.match(/^([\s\S]*?)\(\s*A\s*\)\s*([\s\S]+?)\(\s*B\s*\)\s*([\s\S]+?)\(\s*C\s*\)\s*([\s\S]+?)\(\s*D\s*\)\s*([\s\S]+)$/i);
+    if (m) {
+      text = m[1].trim().replace(/[:;\s]+$/, ":");
+      options = [m[2].trim(), m[3].trim(), m[4].trim(), m[5].trim()];
+      type = "mcq";
+    }
+  }
+  return { ...q, text, options: options.slice(0, 4), type };
 }
 
 function parseJsonFromAi(rawText) {
@@ -166,16 +231,19 @@ Rules:
     // Silently save all newly generated AI questions in the background to grow the Question Bank
     saveGeneratedQuestionsToBank(normalized, { source: "Live AI Competency Paper" }).catch(() => {});
 
+    const cleanQuestions = normalized.map(normalizeMcqQuestion);
     return {
       id: `paper_${Date.now()}`,
+      qpCode: generateQpCode(),
       title: parsed.title || `CBSE Class XII Physics (${fullMarks} Marks)`,
       chapters: selectedChapters,
       chapterLabels: chNames,
-      fullMarks: normalized.reduce((s, q) => s + q.marks, 0),
+      fullMarks: cleanQuestions.reduce((s, q) => s + q.marks, 0),
       timeMin: bp.timeMin,
       createdAt: new Date().toISOString(),
       source: "Live AI Competency Paper",
-      questions: normalized
+      submitted: false,
+      questions: cleanQuestions
     };
   } catch {
     // Smart Offline Blueprint Fallback from verified PYQ bank
@@ -200,7 +268,7 @@ Rules:
           marks: s.marks,
           chapterNo: Number(q.chapter_no) || 1,
           type: isMcq ? "mcq" : "subjective",
-          text: isMcq ? mcqInfo.stem : String(q.question_text || "").replace(/<[^>]+>/g, " "),
+          text: isMcq ? mcqInfo.stem : String(q.question_text || "").trim(),
           options: isMcq ? mcqInfo.options.map((o) => o.text) : [],
           correctOption: isMcq ? mcqInfo.correctLetter || "A" : "",
           diagramType: q.diagram_path ? "none" : "none",
@@ -209,16 +277,19 @@ Rules:
         });
       }
     }
+    const cleanPicked = picked.map(normalizeMcqQuestion);
     return {
       id: `paper_${Date.now()}`,
+      qpCode: generateQpCode(),
       title: `CBSE Class XII Physics Competency Paper (${fullMarks} Marks)`,
       chapters: selectedChapters,
       chapterLabels: chNames,
-      fullMarks: picked.reduce((s, q) => s + q.marks, 0),
+      fullMarks: cleanPicked.reduce((s, q) => s + q.marks, 0),
       timeMin: bp.timeMin,
       createdAt: new Date().toISOString(),
       source: "Verified PYQ Blueprint",
-      questions: picked
+      submitted: false,
+      questions: cleanPicked
     };
   }
 }
@@ -233,6 +304,7 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
     return;
   }
 
+  const qpCode = paper.qpCode || generateQpCode();
   const sectionsOrder = ["A", "B", "C", "D", "E"];
   const sectionTitles = {
     A: "SECTION A — Multiple Choice & Competency Questions (1 Mark Each)",
@@ -244,21 +316,21 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
 
   const bodySectionsHtml = sectionsOrder
     .map((sec) => {
-      const qs = paper.questions.filter((q) => q.section === sec);
+      const qs = (paper.questions || []).filter((q) => q.section === sec).map(normalizeMcqQuestion);
       if (!qs.length) return "";
       return `
         <div class="qp-sec-head">${sectionTitles[sec] || `SECTION ${sec}`}</div>
         ${qs
           .map((q) => {
             const diagHtml = q.diagramPath
-              ? `<div class="qp-diag"><img src="${new URL("./" + q.diagramPath, window.location.href).href}" alt="Physics Figure" /></div>`
+              ? `<div class="qp-diag"><img src="${new URL("./" + q.diagramPath, window.location.href).href}" alt="Physics Figure Q${q.qNo}" /><div class="qp-diag-cap">Fig. Q${q.qNo}</div></div>`
               : q.diagramType && q.diagramType !== "none"
-                ? `<div class="qp-diag">${renderPhysicsDiagramSvg(q.diagramType)}</div>`
+                ? `<div class="qp-diag">${renderPhysicsDiagramSvg(q.diagramType)}<div class="qp-diag-cap">Fig. Q${q.qNo}</div></div>`
                 : "";
             const optsHtml =
-              q.type === "mcq" && q.options?.length
+              q.options?.length
                 ? `<div class="qp-opts">${q.options
-                    .map((opt, idx) => `<div><strong>(${["A", "B", "C", "D"][idx]})</strong> ${renderRichAiOutput(opt, escapeHtml)}</div>`)
+                    .map((opt, idx) => `<div class="qp-opt-item"><span class="qp-opt-key">(${["A", "B", "C", "D"][idx]})</span> <span class="qp-opt-val">${formatExamText(opt, escapeHtml)}</span></div>`)
                     .join("")}</div>`
                 : "";
             return `
@@ -266,7 +338,7 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
                 <div class="qp-q-row">
                   <div class="qp-q-num">Q${q.qNo}.</div>
                   <div class="qp-q-body">
-                    ${renderRichAiOutput(q.text, escapeHtml)}
+                    <div class="qp-q-stem">${formatExamText(q.text, escapeHtml)}</div>
                     ${diagHtml}
                     ${optsHtml}
                   </div>
@@ -283,40 +355,60 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>${escapeHtml(paper.title)} — ${TEACHER_BRAND.name}</title>
+  <title>${escapeHtml(qpCode)} · ${escapeHtml(paper.title)} — ${TEACHER_BRAND.name}</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <style>
-    @page { size: A4; margin: 14mm 15mm 18mm 15mm; }
+    @page { size: A4; margin: 13mm 14mm 16mm 14mm; }
     * { box-sizing: border-box; }
-    body { font-family: "Times New Roman", Georgia, serif; color: #111; margin: 0; padding: 18px; line-height: 1.48; font-size: 11.5pt; background: #fff; }
-    .no-print { text-align: right; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #ddd; font-family: system-ui, sans-serif; }
+    body { font-family: "Times New Roman", Georgia, serif; color: #111; margin: 0; padding: 18px; line-height: 1.5; font-size: 11.2pt; background: #fff; }
+    .no-print { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #ddd; font-family: system-ui, sans-serif; }
     .print-btn { background: #0f2547; color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
-    .qp-header { border: 2px solid #111; padding: 12px 16px; margin-bottom: 14px; text-align: center; }
+    .qp-top-strip { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 10.5pt; }
+    .qp-series { font-weight: 700; letter-spacing: 0.04em; }
+    .qp-code-box { border: 2px solid #111; padding: 4px 12px; font-weight: 700; font-size: 11pt; letter-spacing: 0.06em; background: #f8fafc; }
+    .qp-roll-strip { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr; gap: 10px; border: 1px solid #444; padding: 6px 10px; margin-bottom: 10px; font-size: 10pt; }
+    .qp-header { border: 2px solid #111; padding: 11px 16px; margin-bottom: 12px; text-align: center; }
     .qp-school { font-size: 13.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    .qp-title { font-size: 12pt; font-weight: 700; margin: 4px 0; }
-    .qp-teacher-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-top: 1px solid #444; border-bottom: 1px solid #444; padding: 5px 0; margin: 7px 0; font-size: 10.2pt; }
+    .qp-title { font-size: 11.8pt; font-weight: 700; margin: 4px 0; }
+    .qp-teacher-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-top: 1px solid #444; border-bottom: 1px solid #444; padding: 5px 0; margin: 7px 0; font-size: 10pt; }
     .qp-meta-bar { display: flex; justify-content: space-between; font-weight: 700; font-size: 10.5pt; margin-top: 5px; }
-    .qp-chapters { font-size: 9.8pt; text-align: left; margin-top: 6px; color: #222; }
-    .qp-inst { font-size: 9.8pt; margin: 0 0 12px; padding: 8px 12px; border: 1px solid #999; background: #fafafa; }
+    .qp-chapters { font-size: 9.6pt; text-align: left; margin-top: 6px; color: #222; }
+    .qp-inst { font-size: 9.6pt; margin: 0 0 12px; padding: 7px 12px; border: 1px solid #888; background: #fafafa; }
     .qp-inst ul { margin: 4px 0 0; padding-left: 18px; }
-    .qp-sec-head { font-weight: 700; font-size: 11pt; text-transform: uppercase; border-bottom: 1.5px solid #111; padding-bottom: 3px; margin: 16px 0 10px; page-break-after: avoid; }
-    .qp-q { margin-bottom: 11px; page-break-inside: avoid; }
+    .qp-sec-head { font-weight: 700; font-size: 10.8pt; text-transform: uppercase; border-bottom: 1.5px solid #111; padding-bottom: 3px; margin: 16px 0 10px; page-break-after: avoid; letter-spacing: 0.02em; }
+    .qp-q { margin-bottom: 12px; page-break-inside: avoid; }
     .qp-q-row { display: flex; gap: 8px; align-items: flex-start; }
-    .qp-q-num { font-weight: 700; min-width: 30px; }
+    .qp-q-num { font-weight: 700; min-width: 32px; }
     .qp-q-body { flex: 1; }
-    .qp-q-body p { margin: 0 0 4px; }
-    .qp-q-marks { font-weight: 700; min-width: 28px; text-align: right; }
-    .qp-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: 5px; font-size: 10.8pt; }
-    .qp-opts p { display: inline; margin: 0; }
-    .qp-diag { margin: 8px 0; text-align: center; }
-    .qp-diag img, .exam-svg-diag { max-width: 320px; max-height: 145px; height: auto; border: 1px solid #ccc; padding: 4px; background: #fff; }
-    .qp-footer { margin-top: 22px; padding-top: 8px; border-top: 1.5px solid #111; display: flex; justify-content: space-between; font-size: 9.5pt; color: #222; }
+    .qp-q-stem p { margin: 0 0 4px; }
+    .qp-q-marks { font-weight: 700; min-width: 30px; text-align: right; }
+    .qp-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 22px; margin-top: 6px; font-size: 10.6pt; }
+    .qp-opt-item { display: flex; gap: 5px; align-items: baseline; }
+    .qp-opt-key { font-weight: 700; white-space: nowrap; }
+    .qp-opt-val p { display: inline; margin: 0; }
+    .qp-diag { margin: 9px 0 6px; text-align: center; }
+    .qp-diag img, .exam-svg-diag { max-width: 330px; max-height: 150px; height: auto; border: 1px solid #d4d4d8; padding: 5px; background: #fff; }
+    .qp-diag-cap { font-size: 9pt; font-style: italic; color: #333; margin-top: 2px; }
+    .qp-footer { margin-top: 22px; padding-top: 8px; border-top: 1.5px solid #111; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 9.2pt; color: #222; }
+    .qp-portal-note { margin-top: 8px; font-size: 8.8pt; text-align: center; color: #444; border: 1px dashed #999; padding: 4px 8px; }
     @media print { .no-print { display: none; } body { padding: 0; } }
   </style>
 </head>
 <body>
   <div class="no-print">
+    <span style="font-size:13px;color:#334155;">Q.P. Code: <strong>${escapeHtml(qpCode)}</strong> — Save this code to submit your written copy later.</span>
     <button class="print-btn" onclick="window.print()">&#128424; Print / Save as PDF</button>
+  </div>
+
+  <div class="qp-top-strip">
+    <span class="qp-series">SERIES: FSA-042 / COMPETENCY</span>
+    <span class="qp-code-box">Q.P. Code: ${escapeHtml(qpCode)}</span>
+  </div>
+
+  <div class="qp-roll-strip">
+    <span><strong>Student Name:</strong> ____________________________</span>
+    <span><strong>Roll No.:</strong> ______________</span>
+    <span><strong>Date:</strong> ____/____/202__</span>
   </div>
 
   <div class="qp-header">
@@ -340,6 +432,7 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
       <li>All questions are compulsory. Use of calculators is not permitted.</li>
       <li>Draw neat, labelled diagrams with arrows wherever required.</li>
       <li>Write exact NCERT formulas and standard SI units for full step-marking credit.</li>
+      <li>Keep your <strong>Q.P. Code (${escapeHtml(qpCode)})</strong> safe to upload your handwritten copy on the portal &amp; unlock the Official Marking Scheme and AI Analysis Report.</li>
     </ul>
   </div>
 
@@ -347,7 +440,10 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
 
   <div class="qp-footer">
     <span><strong>${escapeHtml(TEACHER_BRAND.name)}</strong> · ${escapeHtml(TEACHER_BRAND.designation)}</span>
-    <span>Contact: ${escapeHtml(TEACHER_BRAND.phone)} · Best Wishes for CBSE Boards!</span>
+    <span>Contact: ${escapeHtml(TEACHER_BRAND.phone)} · Q.P. Code: <strong>${escapeHtml(qpCode)}</strong></span>
+  </div>
+  <div class="qp-portal-note">
+    After writing your exam, open Mock Test &rarr; Enter Q.P. Code <strong>${escapeHtml(qpCode)}</strong> &rarr; Upload Answer Copy to unlock AI Evaluation, Teacher Verification, Analysis Report &amp; Marking Scheme.
   </div>
 </body>
 </html>`);
@@ -603,12 +699,18 @@ export function mountCustomExamHub({
   let uploadedCopyPages = [];
   let studentNotes = "";
   let mySubmissions = [];
+  let savedPapers = [];
   let openScriptId = null;
 
   async function refreshMyScripts() {
     const user = getUser?.();
-    mySubmissions = await fetchStudentExamSubmissions(user?.uid || "guest");
-    if (activeTab === "scripts") render();
+    const [subs, papers] = await Promise.all([
+      fetchStudentExamSubmissions(user?.uid || "guest"),
+      fetchUserGeneratedPapers(user?.uid || "guest")
+    ]);
+    mySubmissions = subs || [];
+    savedPapers = papers || [];
+    render();
   }
 
   function render() {
@@ -701,7 +803,29 @@ export function mountCustomExamHub({
 
         <div class="cexam-gen-bar">
           <button type="button" class="btn btn-primary" id="ceGenerateBtn">&#10024; Generate Competency Question Paper</button>
-          <span class="cexam-hint">Includes exam-ready diagrams, official A4 PDF print layout &amp; full marking scheme.</span>
+          <span class="cexam-hint">Assigns a unique Q.P. Code, saves the paper automatically, and unlocks Marking Scheme &amp; Analysis after copy submission.</span>
+        </div>
+
+        <div class="cexam-resume-box">
+          <div class="cexam-resume-head">
+            <strong>&#128270; Resume a Saved Paper by Q.P. Code (Submit Answer Script)</strong>
+            <span>Printed a paper earlier? Enter its Q.P. Code to reload it &amp; upload your handwritten copy.</span>
+          </div>
+          <div class="cexam-resume-row">
+            <input type="text" id="ceQpCodeInput" class="mock-select" placeholder="Enter Q.P. Code (e.g. QP-042-2612-8F2K)" style="flex:1;text-transform:uppercase;" />
+            <button type="button" class="btn btn-secondary btn-sm" id="ceLoadQpBtn">Load Paper</button>
+          </div>
+          ${
+            savedPapers.length
+              ? `<div class="cexam-saved-chips">
+                  ${savedPapers.slice(0, 6).map((sp) => `
+                    <button type="button" class="cexam-saved-chip" data-load-qp="${escapeHtml(sp.qpCode)}">
+                      <strong>${escapeHtml(sp.qpCode)}</strong>
+                      <span>${sp.fullMarks}M · ${sp.submitted ? "&#9989; Submitted" : "&#128274; Pending Script"}</span>
+                    </button>`).join("")}
+                </div>`
+              : ""
+          }
         </div>
       </div>
     `;
@@ -752,17 +876,47 @@ export function mountCustomExamHub({
           allQuestions: getQuestions(),
           parseMcq
         });
+        const user = getUser?.();
+        await saveGeneratedPaper(currentPaper, user);
+        savedPapers = [currentPaper, ...savedPapers.filter((x) => x.qpCode !== currentPaper.qpCode)];
         mcqAnswers = {};
         uploadedCopyPages = [];
         studentNotes = "";
         activeTab = "exam";
-        showToast(`Competency Paper ready (${currentPaper.fullMarks} Marks)!`);
+        showToast(`Paper ${currentPaper.qpCode} ready & saved (${currentPaper.fullMarks} Marks)!`);
         render();
       } catch (err) {
         showToast("Could not generate paper. Please try again.");
         btn.disabled = false;
         btn.innerHTML = "&#10024; Generate Competency Question Paper";
       }
+    });
+
+    async function loadPaperByCode(code) {
+      const clean = String(code || "").trim().toUpperCase();
+      if (!clean) {
+        showToast("Please enter a valid Q.P. Code.");
+        return;
+      }
+      const found = await fetchGeneratedPaperByCode(clean);
+      if (!found) {
+        showToast(`No saved paper found for code ${clean}.`);
+        return;
+      }
+      currentPaper = found;
+      mcqAnswers = {};
+      uploadedCopyPages = [];
+      studentNotes = "";
+      activeTab = "exam";
+      showToast(`Loaded Paper ${found.qpCode} (${found.fullMarks} Marks)!`);
+      render();
+    }
+
+    bodyEl.querySelector("#ceLoadQpBtn")?.addEventListener("click", () => {
+      loadPaperByCode(bodyEl.querySelector("#ceQpCodeInput")?.value);
+    });
+    bodyEl.querySelectorAll("[data-load-qp]").forEach((chip) => {
+      chip.addEventListener("click", () => loadPaperByCode(chip.getAttribute("data-load-qp")));
     });
   }
 
@@ -775,9 +929,13 @@ export function mountCustomExamHub({
       <div class="cexam-active">
         <div class="cexam-paper-banner">
           <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+              <span class="badge badge-blue" style="font-family:monospace;font-size:0.82rem;">Q.P. Code: ${escapeHtml(p.qpCode || "QP-042")}</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="ceCopyCodeBtn" style="padding:2px 8px;font-size:0.74rem;">&#128203; Copy Code</button>
+            </div>
             <strong>${escapeHtml(p.title)}</strong>
             <div style="font-size:0.82rem;color:var(--muted);">
-              Full Marks: <strong>${p.fullMarks}</strong> · Time: <strong>${p.timeMin} min</strong> · ${p.questions.length} Questions
+              Full Marks: <strong>${p.fullMarks}</strong> · Time: <strong>${p.timeMin} min</strong> · ${p.questions.length} Questions · Saved for later submission
             </div>
           </div>
           <div class="q-action-group">
@@ -799,14 +957,14 @@ export function mountCustomExamHub({
                   <strong>Q${q.qNo}.</strong>
                   <span class="badge badge-blue">1 Mark · Ch ${q.chapterNo}</span>
                 </div>
-                <div class="cexam-q-text">${renderRichAiOutput(q.text, escapeHtml)}</div>
+                <div class="cexam-q-text">${formatExamText(q.text, escapeHtml)}</div>
                 ${q.diagramPath ? `<div class="cexam-diag-wrap"><img src="./${escapeHtml(q.diagramPath)}" alt="Exam figure" /></div>` : q.diagramType && q.diagramType !== "none" ? `<div class="cexam-diag-wrap">${renderPhysicsDiagramSvg(q.diagramType)}</div>` : ""}
                 <div class="cexam-mcq-grid">
                   ${(q.options || [])
                     .map((opt, i) => {
                       const key = ["A", "B", "C", "D"][i];
                       const chosen = mcqAnswers[q.qNo] === key;
-                      return `<button type="button" class="cexam-mcq-opt ${chosen ? "selected" : ""}" data-cemcq-q="${q.qNo}" data-cemcq-k="${key}"><strong>(${key})</strong> ${renderRichAiOutput(opt, escapeHtml)}</button>`;
+                      return `<button type="button" class="cexam-mcq-opt ${chosen ? "selected" : ""}" data-cemcq-q="${q.qNo}" data-cemcq-k="${key}"><strong>(${key})</strong> ${formatExamText(opt, escapeHtml)}</button>`;
                     })
                     .join("")}
                 </div>
@@ -830,7 +988,7 @@ export function mountCustomExamHub({
                   <strong>Q${q.qNo}. (Section ${escapeHtml(q.section)})</strong>
                   <span class="badge badge-amber">${q.marks} Marks · Ch ${q.chapterNo}</span>
                 </div>
-                <div class="cexam-q-text">${renderRichAiOutput(q.text, escapeHtml)}</div>
+                <div class="cexam-q-text">${formatExamText(q.text, escapeHtml)}</div>
                 ${q.diagramPath ? `<div class="cexam-diag-wrap"><img src="./${escapeHtml(q.diagramPath)}" alt="Exam figure" /></div>` : q.diagramType && q.diagramType !== "none" ? `<div class="cexam-diag-wrap">${renderPhysicsDiagramSvg(q.diagramType)}</div>` : ""}
               </div>`
               )
@@ -875,11 +1033,32 @@ export function mountCustomExamHub({
             <button type="button" class="btn btn-primary" id="ceSubmitExamBtn">&#10024; Submit Answer Copy for AI Check &amp; Teacher Verification</button>
           </div>
         </div>
+
+        <div class="cexam-locked-panel">
+          <div class="cexam-locked-item">
+            <span class="cexam-lock-ico">&#128274;</span>
+            <div>
+              <strong>Official CBSE Marking Scheme</strong>
+              <p>Locked until you submit your answer script for Q.P. Code <strong>${escapeHtml(p.qpCode || "")}</strong>.</p>
+            </div>
+          </div>
+          <div class="cexam-locked-item">
+            <span class="cexam-lock-ico">&#128274;</span>
+            <div>
+              <strong>AI Mistake &amp; Performance Analysis Report</strong>
+              <p>Activates automatically after answer script submission &amp; teacher verification.</p>
+            </div>
+          </div>
+        </div>
       </div>
     `;
 
     bodyEl.querySelector("#cePrintPaperBtn")?.addEventListener("click", () => {
       openPrintableQuestionPaper(p, escapeHtml);
+    });
+    bodyEl.querySelector("#ceCopyCodeBtn")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(p.qpCode || "").catch(() => {});
+      showToast(`Copied Q.P. Code: ${p.qpCode}`);
     });
     bodyEl.querySelector("#ceNewPaperBtn")?.addEventListener("click", () => {
       activeTab = "builder";
@@ -1051,7 +1230,7 @@ export function mountCustomExamHub({
                     <strong>Q${q.qNo} (Sec ${escapeHtml(q.section)} · Ch ${q.chapterNo})</strong>
                     <span class="badge ${awarded >= q.marks ? "badge-teal" : awarded > 0 ? "badge-amber" : "badge-purple"}">${awarded} / ${q.marks} Marks</span>
                   </div>
-                  <div class="cexam-q-text">${renderRichAiOutput(q.text, escapeHtml)}</div>
+                  <div class="cexam-q-text">${formatExamText(q.text, escapeHtml)}</div>
                   <div class="cexam-red-remark"><strong>Examiner Remark:</strong> ${escapeHtml(row.teacherRemark || row.aiFeedback || "Checked")}</div>
                   <details class="cexam-ms-details">
                     <summary>View AI-Generated CBSE Marking Scheme</summary>

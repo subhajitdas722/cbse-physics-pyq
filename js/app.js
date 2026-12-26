@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=7.8";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=7.8";
+import * as fbService from "./firebase-service.js?v=7.9";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=7.9";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,11 +7,11 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=7.8";
-import { createMockTestController } from "./mock-test.js?v=7.8";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=7.8";
-import { mountTheoryHub } from "./theory-hub.js?v=7.8";
-import { mountBoardBoosters } from "./board-boosters.js?v=7.8";
+} from "./physics-vault.js?v=7.9";
+import { createMockTestController } from "./mock-test.js?v=7.9";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=7.9";
+import { mountTheoryHub } from "./theory-hub.js?v=7.9";
+import { mountBoardBoosters } from "./board-boosters.js?v=7.9";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -22,14 +22,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=7.8";
+} from "./ai-tutor.js?v=7.9";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=7.8";
+} from "./student-tools.js?v=7.9";
 
 const {
   USE_FIREBASE,
@@ -334,34 +334,67 @@ function computeNextReviewPatch(current, nextStatus) {
 /* ==========================================================================
    STRUCTURED PARSERS: MCQ, ASSERTION-REASON, OR-CHOICE, SUB-PARTS, CASE STUDY
    ========================================================================== */
+function extractFourMcqOptions(rawText) {
+  const text = String(rawText || "").trim();
+  const pairs = [
+    ["(A)", "(B)", "(C)", "(D)"],
+    ["(a)", "(b)", "(c)", "(d)"]
+  ];
+  for (const [mA, mB, mC, mD] of pairs) {
+    if (!text.includes(mA) || !text.includes(mB) || !text.includes(mC) || !text.includes(mD)) continue;
+    // Find valid sequential indices (preferring the last valid (A) before (B)->(C)->(D) if multiple exist)
+    let best = null;
+    let searchFrom = 0;
+    while (true) {
+      const idxA = text.indexOf(mA, searchFrom);
+      if (idxA < 0) break;
+      const idxB = text.indexOf(mB, idxA + 3);
+      const idxC = idxB > idxA ? text.indexOf(mC, idxB + 3) : -1;
+      const idxD = idxC > idxB ? text.indexOf(mD, idxC + 3) : -1;
+      if (idxB > idxA && idxC > idxB && idxD > idxC) {
+        best = { idxA, idxB, idxC, idxD };
+      }
+      searchFrom = idxA + 3;
+    }
+    if (best) {
+      const stem = text.slice(0, best.idxA).trim();
+      const opts = [
+        { letter: "A", text: text.slice(best.idxA + 3, best.idxB).trim() },
+        { letter: "B", text: text.slice(best.idxB + 3, best.idxC).trim() },
+        { letter: "C", text: text.slice(best.idxC + 3, best.idxD).trim() },
+        { letter: "D", text: text.slice(best.idxD + 3).trim() }
+      ];
+      // Do not render broken/blank option boxes when PDF math/graphs were omitted
+      if (opts.every((o) => o.text.length > 0)) {
+        return { stem, options: opts };
+      }
+    }
+  }
+  return null;
+}
+
 function parseMcq(q) {
   if (Number(q.marks) !== 1) return null;
-  const text = q.question_text || "";
-  const msMatch = (q.marking_scheme || "").match(/\(([A-D])\)/);
-  const correctLetter = msMatch ? msMatch[1] : null;
+  const text = String(q.question_text || "");
+  const msMatch = String(q.marking_scheme || "").match(/\(([A-Da-d])\)/);
+  const correctLetter = msMatch ? msMatch[1].toUpperCase() : null;
 
-  if (text.includes("Assertion (A)") && correctLetter) {
-    return { stem: text.trim(), options: CBSE_AR_OPTIONS, correctLetter, isAR: true };
+  if (/Assertion\s*\(A\)/i.test(text) && /Reason\s*\(R\)/i.test(text)) {
+    // Strip any duplicate standard (A)...(D) choice block already appended to stem
+    const cleanStem = text
+      .replace(/\s*\([Aa]\)\s*Both\s+Assertion[\s\S]*$/i, "")
+      .trim();
+    return { stem: cleanStem, options: CBSE_AR_OPTIONS, correctLetter, isAR: true };
   }
 
-  if (text.includes("(A)") && text.includes("(B)") && text.includes("(C)") && text.includes("(D)")) {
-    const idxA = text.indexOf("(A)");
-    const idxB = text.indexOf("(B)", idxA + 3);
-    const idxC = text.indexOf("(C)", idxB + 3);
-    const idxD = text.indexOf("(D)", idxC + 3);
-    if (idxA >= 0 && idxB > idxA && idxC > idxB && idxD > idxC) {
-      return {
-        stem: text.slice(0, idxA).trim(),
-        options: [
-          { letter: "A", text: text.slice(idxA + 3, idxB).trim() },
-          { letter: "B", text: text.slice(idxB + 3, idxC).trim() },
-          { letter: "C", text: text.slice(idxC + 3, idxD).trim() },
-          { letter: "D", text: text.slice(idxD + 3).trim() }
-        ],
-        correctLetter,
-        isAR: false
-      };
-    }
+  const parsed = extractFourMcqOptions(text);
+  if (parsed) {
+    return {
+      stem: parsed.stem,
+      options: parsed.options,
+      correctLetter,
+      isAR: false
+    };
   }
   return null;
 }
@@ -380,7 +413,7 @@ function parseCaseStudyAnswers(msText) {
   const map = {};
   if (!msText) return map;
   const clean = String(msText).replace(/\*\*/g, "");
-  const re = /\((i|ii|iii|iv|v)\)(?:\s*\(([a-b])\))?\s*[:\-–]?\s*\(([A-D])\)/gi;
+  const re = /\((i|ii|iii|iv|v)\)(?:\s*\(([a-b])\))?\s*[:\-–]?\s*\(([A-Da-d])\)/gi;
   let m;
   while ((m = re.exec(clean)) !== null) {
     const key = m[2] ? `${m[1].toLowerCase()}-${m[2].toLowerCase()}` : m[1].toLowerCase();
@@ -399,85 +432,77 @@ function normalizeJoinedSubLabels(raw) {
 
 function formatInlineMiniOptions(segment, caseCtx = null) {
   const text = segment.trim();
-  if (text.includes("(A)") && text.includes("(B)") && text.includes("(C)") && text.includes("(D)")) {
-    const idxA = text.indexOf("(A)");
-    const idxB = text.indexOf("(B)", idxA + 3);
-    const idxC = text.indexOf("(C)", idxB + 3);
-    const idxD = text.indexOf("(D)", idxC + 3);
-    if (idxA >= 0 && idxB > idxA && idxC > idxB && idxD > idxC) {
-      const stem = text.slice(0, idxA).trim();
-      const opts = [
-        { letter: "A", val: text.slice(idxA + 3, idxB).trim() },
-        { letter: "B", val: text.slice(idxB + 3, idxC).trim() },
-        { letter: "C", val: text.slice(idxC + 3, idxD).trim() },
-        { letter: "D", val: text.slice(idxD + 3).trim() }
-      ];
-
-      if (caseCtx && caseCtx.qid && caseCtx.subKey) {
-        const chosen = caseCtx.rec?.caseAnswers?.[caseCtx.subKey] || null;
-        const correct = caseCtx.ansMap?.[caseCtx.subKey] || "";
-        return `
-          <div class="subpart-stem">${formatRichText(stem)}</div>
-          <div class="mini-opt-grid">
-            ${opts
-              .map((o) => {
-                let stateCls = "";
-                if (chosen) {
-                  if (correct && o.letter === correct) stateCls = "mini-correct";
-                  else if (o.letter === chosen && (!correct || chosen !== correct)) stateCls = correct ? "mini-wrong" : "mini-selected";
-                  else stateCls = "mini-dim";
-                }
-                return `
-                  <button type="button" class="mini-opt-chip mini-opt-interactive ${stateCls}" data-action="pick-case-mcq" data-qid="${escapeHtml(caseCtx.qid)}" data-subkey="${escapeHtml(caseCtx.subKey)}" data-choice="${o.letter}" data-correct="${escapeHtml(correct)}">
-                    <span class="mini-opt-key">${o.letter}</span>
-                    <span>${formatRichText(o.val)}</span>
-                  </button>
-                `;
-              })
-              .join("")}
-          </div>
-          ${
-            chosen && correct
-              ? `<div class="mini-case-fb ${chosen === correct ? "ok" : "bad"}">${
-                  chosen === correct
-                    ? `&#10003; Correct! Official CBSE key: (${correct})`
-                    : `&#10007; You picked (${chosen}) · Official CBSE key: (${correct})`
-                }</div>`
-              : ""
-          }
-        `;
-      }
-
+  const parsed = extractFourMcqOptions(text);
+  if (parsed) {
+    const { stem, options } = parsed;
+    if (caseCtx && caseCtx.qid && caseCtx.subKey) {
+      const chosen = caseCtx.rec?.caseAnswers?.[caseCtx.subKey] || null;
+      const correct = caseCtx.ansMap?.[caseCtx.subKey] || "";
       return `
         <div class="subpart-stem">${formatRichText(stem)}</div>
         <div class="mini-opt-grid">
-          ${opts
-            .map(
-              (o) => `
-            <div class="mini-opt-chip">
-              <span class="mini-opt-key">${o.letter}</span>
-              <span>${formatRichText(o.val)}</span>
-            </div>
-          `
-            )
+          ${options
+            .map((o) => {
+              let stateCls = "";
+              if (chosen) {
+                if (correct && o.letter === correct) stateCls = "mini-correct";
+                else if (o.letter === chosen && (!correct || chosen !== correct)) stateCls = correct ? "mini-wrong" : "mini-selected";
+                else stateCls = "mini-dim";
+              }
+              return `
+                <button type="button" class="mini-opt-chip mini-opt-interactive ${stateCls}" data-action="pick-case-mcq" data-qid="${escapeHtml(caseCtx.qid)}" data-subkey="${escapeHtml(caseCtx.subKey)}" data-choice="${o.letter}" data-correct="${escapeHtml(correct)}">
+                  <span class="mini-opt-key">${o.letter}</span>
+                  <span>${formatRichText(o.text)}</span>
+                </button>
+              `;
+            })
             .join("")}
         </div>
+        ${
+          chosen && correct
+            ? `<div class="mini-case-fb ${chosen === correct ? "ok" : "bad"}">${
+                chosen === correct
+                  ? `&#10003; Correct! Official CBSE key: (${correct})`
+                  : `&#10007; You picked (${chosen}) · Official CBSE key: (${correct})`
+              }</div>`
+            : ""
+        }
       `;
     }
+
+    return `
+      <div class="subpart-stem">${formatRichText(stem)}</div>
+      <div class="mini-opt-grid">
+        ${options
+          .map(
+            (o) => `
+          <div class="mini-opt-chip">
+            <span class="mini-opt-key">${o.letter}</span>
+            <span>${formatRichText(o.text)}</span>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
   }
   return `<div class="subpart-stem">${formatRichText(text)}</div>`;
 }
 
 function renderSubpartContentWithOr(segment, caseCtx = null) {
   const text = segment.trim();
-  const subOrRe = /\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+/i;
+  // Match **OR**, **OR (x)**, newline OR, or standalone uppercase OR between two sub-questions
+  const subOrRe = /(?:\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+|\r?\n\s*OR\s*\r?\n|\s+OR(?:\s*\(([a-z0-9ivx]+)\))?\s+(?=\*{0,2}\([a-z0-9ivx]+\)|[A-Z]))/;
   const m = text.match(subOrRe);
   if (m && m.index > 8 && text.length - (m.index + m[0].length) > 8) {
     let left = text.slice(0, m.index).trim();
     let right = text.slice(m.index + m[0].length).trim();
 
-    const leftTagMatch = left.match(/^\*{0,2}\(([a-z])\)\*{0,2}\s+/i);
-    const rightTagMatch = right.match(/^\*{0,2}\(([a-z])\)\*{0,2}\s+/i);
+    // Strip any duplicate Roman numeral tag repeated after OR (e.g. "OR (iv) When we dope...")
+    right = right.replace(/^\*{0,2}\((?:i|ii|iii|iv|v|I|II|III|IV|V)\)\*{0,2}\s+/, "").trim();
+
+    const leftTagMatch = left.match(/^\*{0,2}\(([a-b])\)\*{0,2}\s+/i);
+    const rightTagMatch = right.match(/^\*{0,2}\(([a-b])\)\*{0,2}\s+/i);
     const leftSub = leftTagMatch ? leftTagMatch[1].toLowerCase() : "a";
     const rightSub = rightTagMatch ? rightTagMatch[1].toLowerCase() : "b";
     const leftLabel = leftTagMatch ? `Option (${leftTagMatch[1]})` : "Option 1";
@@ -506,37 +531,47 @@ function renderSubpartContentWithOr(segment, caseCtx = null) {
 }
 
 function splitBySequentialLabels(text, labels) {
-  const found = [];
-  let cursor = 0;
-  for (const lbl of labels) {
-    const escaped = lbl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const re = new RegExp(`(?:^|[\\s:;,.\\-])\\*{0,2}\\(${escaped}\\)\\*{0,2}(?=[\\s(])`, "g");
-    re.lastIndex = cursor;
-    let m;
-    let picked = null;
-    while ((m = re.exec(text)) !== null) {
-      const before = text.slice(Math.max(0, m.index - 8), m.index + 1);
-      if (/\*\*OR\s*$/i.test(before)) continue;
-      picked = m;
-      break;
+  function runPass(lblList) {
+    const found = [];
+    let cursor = 0;
+    for (const lbl of lblList) {
+      const escaped = lbl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`(?:^|[\\s:;,.\\-])\\*{0,2}\\(${escaped}\\)\\*{0,2}(?=[\\s(])`, "g");
+      re.lastIndex = cursor;
+      let m;
+      let picked = null;
+      while ((m = re.exec(text)) !== null) {
+        const before = text.slice(Math.max(0, m.index - 12), m.index + 1);
+        if (/(?:\*\*OR|\bOR)\s*$/.test(before)) continue;
+        picked = m;
+        break;
+      }
+      if (!picked) break;
+      const tokenStart = picked.index + (picked[0].startsWith("(") || picked[0].startsWith("*") ? 0 : 1);
+      const tokenEnd = picked.index + picked[0].length;
+      found.push({ label: lbl.toLowerCase(), start: tokenStart, end: tokenEnd });
+      cursor = tokenEnd;
     }
-    if (!picked) break;
-    const tokenStart = picked.index + (picked[0].startsWith("(") || picked[0].startsWith("*") ? 0 : 1);
-    const tokenEnd = picked.index + picked[0].length;
-    found.push({ label: lbl, start: tokenStart, end: tokenEnd });
-    cursor = tokenEnd;
-  }
-  if (found.length < 2) return null;
+    if (found.length < 2) return null;
 
-  const intro = text.slice(0, found[0].start).trim();
-  const items = found.map((entry, idx) => {
-    const nextStart = idx + 1 < found.length ? found[idx + 1].start : text.length;
-    return {
-      label: entry.label,
-      content: text.slice(entry.end, nextStart).trim()
-    };
-  });
-  return { intro, items };
+    const intro = text.slice(0, found[0].start).trim();
+    const items = found.map((entry, idx) => {
+      const nextStart = idx + 1 < found.length ? found[idx + 1].start : text.length;
+      return {
+        label: entry.label,
+        content: text.slice(entry.end, nextStart).trim()
+      };
+    });
+    return { intro, items };
+  }
+
+  const res = runPass(labels);
+  if (res) return res;
+  // Also support uppercase Roman numerals (I), (II), (III), (IV), (V)
+  if (labels[0] === "i") {
+    return runPass(labels.map((x) => x.toUpperCase()));
+  }
+  return null;
 }
 
 function renderRomanSubparts(text, caseMeta = null) {
@@ -694,7 +729,7 @@ function renderStructuredQuestion(q, rec) {
     return `${renderSubpartsBlock(text, true, caseMeta)}${crossNoteHtml}`;
   }
 
-  const orRegex = /\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+|\nOR\n/i;
+  const orRegex = /\s+\*\*OR(?:\s*\(([a-z0-9ivx]+)\))?\*\*\s+|\r?\n\s*OR\s*\r?\n|\s+OR\s+(?=\*{0,2}\([a-z0-9ivx]+\))/;
   const orMatch = text.match(orRegex);
   if (orMatch && orMatch.index > 20 && text.length - (orMatch.index + orMatch[0].length) > 15) {
     let partA = text.slice(0, orMatch.index).trim();
@@ -750,7 +785,7 @@ function getQuestionTypeMeta(q, mcq) {
   const marks = Number(q.marks);
   if (marks === 4 || /^Case\s+Study/i.test(txt)) return { label: "Case Study", cls: "qtype-case" };
   if (marks === 1) return { label: "1M Objective", cls: "qtype-mcq" };
-  if (/\*\*OR(?:\s*\([a-z0-9ivx]+\))?\*\*|\nOR\n/i.test(txt)) return { label: "Choice (OR)", cls: "qtype-or" };
+  if (/\*\*OR(?:\s*\([a-z0-9ivx]+\))?\*\*|\r?\n\s*OR\s*\r?\n|\s+OR\s+(?=\*{0,2}\([a-z0-9ivx]+\))/.test(txt)) return { label: "Choice (OR)", cls: "qtype-or" };
   if (/\([a-b]\)|\((?:i|ii)\)/.test(txt)) return { label: "Multi-Part", cls: "qtype-sub" };
   return null;
 }
@@ -2134,7 +2169,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=7.8`
+        ? `./${q.diagram_path}?v=7.9`
         : null;
 
       const diagramHtml = imgUrl

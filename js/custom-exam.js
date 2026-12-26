@@ -3,7 +3,7 @@
  * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.8)
  */
 
-import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=7.9";
+import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=8.1";
 import {
   saveExamSubmission,
   fetchStudentExamSubmissions,
@@ -11,8 +11,8 @@ import {
   saveGeneratedPaper,
   fetchGeneratedPaperByCode,
   fetchUserGeneratedPapers
-} from "./firebase-service.js?v=7.9";
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=7.9";
+} from "./firebase-service.js?v=8.1";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=8.1";
 
 export const TEACHER_BRAND = {
   name: "SUBHAJIT DAS",

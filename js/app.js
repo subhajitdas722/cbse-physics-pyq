@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=7.9";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=7.9";
+import * as fbService from "./firebase-service.js?v=8.1";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=8.1";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,11 +7,11 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=7.9";
-import { createMockTestController } from "./mock-test.js?v=7.9";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=7.9";
-import { mountTheoryHub } from "./theory-hub.js?v=7.9";
-import { mountBoardBoosters } from "./board-boosters.js?v=7.9";
+} from "./physics-vault.js?v=8.1";
+import { createMockTestController } from "./mock-test.js?v=8.1";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=8.1";
+import { mountTheoryHub } from "./theory-hub.js?v=8.1";
+import { mountBoardBoosters } from "./board-boosters.js?v=8.1";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -22,14 +22,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=7.9";
+} from "./ai-tutor.js?v=8.1";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=7.9";
+} from "./student-tools.js?v=8.1";
 
 const {
   USE_FIREBASE,
@@ -562,6 +562,10 @@ function splitBySequentialLabels(text, labels) {
         content: text.slice(entry.end, nextStart).trim()
       };
     });
+    // Avoid slicing mid-sentence inline pairs like "(a) p-type, and (b) n-type semiconductor. Draw..."
+    if (lblList[0] === "a" && items.length === 2 && items[0].content.length < 24 && /(?:,\s*and|\band)\s*$/i.test(items[0].content)) {
+      return null;
+    }
     return { intro, items };
   }
 
@@ -2169,7 +2173,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=7.9`
+        ? `./${q.diagram_path}?v=8.1`
         : null;
 
       const diagramHtml = imgUrl

@@ -4014,3 +4014,314 @@ tr:last-child td { border-bottom: none; }
   background: var(--bg);
   border: 1px dashed var(--border);
 }
+
+/* ==========================================================================
+   v5.7 AI CUSTOM COMPETENCY EXAM, COPY UPLOAD & ADMIN VERIFICATION
+   ========================================================================== */
+.cexam-shell {
+  background: var(--card);
+  border: 1.5px solid rgba(124, 58, 237, 0.34);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.cexam-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cexam-head h3 { margin: 6px 0 4px; font-size: 1.18rem; font-weight: 800; }
+.cexam-head p { margin: 0; font-size: 0.86rem; color: var(--muted); max-width: 680px; }
+.cexam-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+.cexam-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cexam-ch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.cexam-ch-chip {
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cexam-ch-chip.selected {
+  border-color: #7c3aed;
+  background: rgba(124, 58, 237, 0.12);
+  color: #6d28d9;
+  font-weight: 700;
+}
+[data-theme="dark"] .cexam-ch-chip.selected { color: #c4b5fd; }
+.cexam-config-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+@media (max-width: 760px) { .cexam-config-row { grid-template-columns: 1fr; } }
+.cexam-marks-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.cexam-gen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.cexam-hint { font-size: 0.82rem; color: var(--muted); }
+.cexam-paper-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.07);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  margin-bottom: 14px;
+}
+.cexam-sec-box { margin-bottom: 16px; }
+.cexam-sec-box h4 { margin: 0 0 10px; font-size: 0.98rem; color: var(--accent); }
+.cexam-q-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.cexam-q-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.cexam-q-text { font-size: 0.9rem; line-height: 1.5; }
+.cexam-diag-wrap {
+  margin: 10px 0;
+  text-align: center;
+}
+.cexam-diag-wrap img, .exam-svg-diag {
+  max-width: 340px;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+}
+.cexam-mcq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (max-width: 640px) { .cexam-mcq-grid { grid-template-columns: 1fr; } }
+.cexam-mcq-opt {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.cexam-mcq-opt p { display: inline; margin: 0; }
+.cexam-mcq-opt.selected {
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, 0.12);
+  font-weight: 700;
+}
+.cexam-upload-card {
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(13, 148, 136, 0.06);
+  border: 1.5px dashed rgba(13, 148, 136, 0.45);
+}
+.cexam-upload-card h4 { margin: 0 0 6px; }
+.cexam-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.cexam-thumb-item {
+  position: relative;
+  width: 96px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.cexam-thumb-item img {
+  width: 96px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: block;
+}
+.cexam-thumb-del {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: #dc2626;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cexam-script-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.cexam-score-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(37, 99, 235, 0.08));
+  border: 1.5px solid rgba(16, 185, 129, 0.4);
+  margin-bottom: 14px;
+}
+.cexam-score-big { text-align: right; }
+.cexam-score-big strong { font-family: "JetBrains Mono", monospace; font-size: 2rem; color: var(--teal); display: block; line-height: 1; }
+.cexam-score-big strong span { font-size: 1rem; opacity: 0.7; }
+.cexam-score-big small { font-weight: 800; color: var(--muted); }
+.cexam-analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+@media (max-width: 820px) { .cexam-analysis-grid { grid-template-columns: 1fr; } }
+.cexam-ana-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 3px solid #10b981;
+  font-size: 0.84rem;
+}
+.cexam-ana-card.warn { border-top-color: #ef4444; }
+.cexam-ana-card.focus { border-top-color: #2563eb; }
+.cexam-ana-card h5 { margin: 0 0 8px; font-size: 0.88rem; }
+.cexam-ana-card ul { margin: 0; padding-left: 17px; display: flex; flex-direction: column; gap: 5px; }
+.cexam-checked-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.cexam-red-remark {
+  margin: 8px 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.07);
+  border-left: 3px solid #dc2626;
+  font-size: 0.84rem;
+  color: #b91c1c;
+}
+[data-theme="dark"] .cexam-red-remark { color: #fca5a5; }
+.cexam-ms-details { margin-top: 6px; font-size: 0.85rem; }
+.cexam-ms-details summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+
+/* Admin Copy Verification Grid */
+.admin-verify-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 920px) { .admin-verify-grid { grid-template-columns: 1fr; } }
+.admin-verify-col {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.admin-copy-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 620px;
+  overflow-y: auto;
+}
+.admin-copy-page { margin: 0; }
+.admin-copy-page figcaption { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.admin-copy-page img {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+}
+.admin-q-grade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.admin-grade-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.admin-grade-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.adm-mark-input {
+  width: 62px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 800;
+}
+.adm-remark-input {
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.82rem;
+}

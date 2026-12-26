@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=5.6";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.6";
+import * as fbService from "./firebase-service.js?v=5.7";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=5.7";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,9 +7,9 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=5.6";
-import { createMockTestController } from "./mock-test.js?v=5.6";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=5.6";
+} from "./physics-vault.js?v=5.7";
+import { createMockTestController } from "./mock-test.js?v=5.7";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=5.7";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -20,14 +20,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=5.6";
+} from "./ai-tutor.js?v=5.7";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=5.6";
+} from "./student-tools.js?v=5.7";
 
 const {
   USE_FIREBASE,
@@ -1142,6 +1142,7 @@ function switchView(viewName, opts = {}) {
         containerEl: els.mockTestRoot,
         getQuestions: () => state.questions,
         getRecords: () => state.records,
+        getUser: () => state.user,
         parseMcq,
         formatRichText,
         escapeHtml,
@@ -2027,7 +2028,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=5.6`
+        ? `./${q.diagram_path}?v=5.7`
         : null;
 
       const diagramHtml = imgUrl

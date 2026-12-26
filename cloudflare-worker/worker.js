@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — Secure Cloudflare Worker Proxy for Live Gemini AI + Human-Like TTS Voice (v5.5)
+ * CBSE Class XII Physics (042) — Secure Cloudflare Worker Proxy for Live Gemini AI + Multi-Page Vision + Human-Like TTS (v5.7)
  *
  * ENVIRONMENT VARIABLES (Settings -> Variables and Secrets):
  *   - Secret:   GEMINI_API_KEY    = <your Google AI Studio key>
@@ -26,11 +26,12 @@ const ALLOWED_TTS_VOICES = new Set([
 
 const SYSTEM_INSTRUCTION =
   "You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and tutor. " +
-  "Keep every answer SHORT, CRISP, and strictly exam-focused — no long introductions or filler paragraphs. " +
+  "Keep every normal chat answer SHORT, CRISP, and strictly exam-focused — no long introductions or filler paragraphs. " +
   "Use tight bullet points, clean LaTeX math ($...$ inline and $$...$$ display), compact Markdown tables only when comparing items, " +
   "and end with a single 1-line '> **Board Tip:** ...' highlighting key SI units or marking-scheme traps. " +
+  "When explicitly asked to return strict JSON (such as generating a structured question paper or grading an answer copy), return ONLY valid JSON with no markdown fences or extra text. " +
   "Do NOT mention your creator in normal answers. ONLY if a student explicitly asks who created you or this portal, introduce Subhajit Das " +
-  "(Physics & Science Teacher at The Future Scholars Academy, Barasat, West Bengal; Founder of Physics Tuition by Subhajit; " +
+  "(PGT Physics at The Future Scholars Academy, Barasat, West Bengal; Founder of Physics Tuition by Subhajit; " +
   "Creator of PHYLAB BY SUBHA; Host of the Bengali physics YouTube channel 'ভেবে দেখেছো ?').";
 
 function corsHeaders(origin, allowedOrigin) {
@@ -49,15 +50,20 @@ function corsHeaders(origin, allowedOrigin) {
   };
 }
 
-async function callGeminiModel(modelId, apiKey, parts) {
+async function callGeminiModel(modelId, apiKey, parts, jsonMode = false) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  /** @type {any} */
+  const payload = {
+    system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+    contents: [{ role: "user", parts }]
+  };
+  if (jsonMode) {
+    payload.generationConfig = { responseMimeType: "application/json" };
+  }
   return fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-      contents: [{ role: "user", parts }]
-    })
+    body: JSON.stringify(payload)
   });
 }
 
@@ -113,8 +119,8 @@ export default {
 
     try {
       const rawBody = await request.text();
-      if (rawBody.length > 4_200_000) {
-        return new Response(JSON.stringify({ error: "Payload too large. Please use a smaller image." }), {
+      if (rawBody.length > 9_500_000) {
+        return new Response(JSON.stringify({ error: "Payload too large. Please upload fewer or smaller answer-sheet photos." }), {
           status: 413,
           headers: { ...headers, "Content-Type": "application/json" }
         });
@@ -181,10 +187,12 @@ export default {
       }
 
       // =======================================================================
-      // MODE 2: LIVE AI TUTOR & HANDWRITTEN ANSWER VISION EVALUATOR
+      // MODE 2: LIVE AI TUTOR, CUSTOM EXAM GENERATOR & MULTI-PAGE COPY EVALUATOR
       // =======================================================================
       const prompt = String(body.prompt || "").trim();
       const imagePayload = body.imagePayload || null;
+      const imagePayloads = Array.isArray(body.imagePayloads) ? body.imagePayloads : [];
+      const jsonMode = Boolean(body.jsonMode);
 
       if (!prompt) {
         return new Response(JSON.stringify({ error: "Missing prompt." }), {
@@ -205,14 +213,24 @@ export default {
         });
       }
 
+      for (const img of imagePayloads.slice(0, 10)) {
+        if (img?.base64 && img?.mimeType) {
+          parts.push({
+            inline_data: {
+              mime_type: String(img.mimeType),
+              data: String(img.base64)
+            }
+          });
+        }
+      }
+
       const primaryModel = (env.GEMINI_MODEL || DEFAULT_PRIMARY_MODEL).trim();
       let usedModel = primaryModel;
-      let geminiRes = await callGeminiModel(primaryModel, env.GEMINI_API_KEY, parts);
+      let geminiRes = await callGeminiModel(primaryModel, env.GEMINI_API_KEY, parts, jsonMode);
 
-      // Automatic smart fallback if primary hits rate-limit (429) or unavailable (404/503)
       if (!geminiRes.ok && [404, 429, 503].includes(geminiRes.status) && primaryModel !== FALLBACK_MODEL) {
         usedModel = FALLBACK_MODEL;
-        geminiRes = await callGeminiModel(FALLBACK_MODEL, env.GEMINI_API_KEY, parts);
+        geminiRes = await callGeminiModel(FALLBACK_MODEL, env.GEMINI_API_KEY, parts, jsonMode);
       }
 
       if (!geminiRes.ok) {

@@ -8,15 +8,20 @@ import {
   saveQuestion,
   deleteQuestion,
   seedQuestionsFromJson,
-  fetchAllStudents
-} from "./firebase-service.js?v=5.6";
+  fetchAllStudents,
+  fetchAllExamSubmissions,
+  verifyAndReleaseExamSubmission
+} from "./firebase-service.js?v=5.7";
+import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=5.7";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=5.6";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=5.7";
 
 const state = {
   user: null,
   questions: [],
   students: [],
+  examSubmissions: [],
+  selectedSubId: null,
   editingId: null,
   hwSelected: new Set()
 };
@@ -145,18 +150,21 @@ async function checkAccessAndLoad() {
 
 async function refreshAllData() {
   try {
-    const [{ questions }, students] = await Promise.all([
+    const [{ questions }, students, examSubs] = await Promise.all([
       fetchAllQuestions(),
-      fetchAllStudents()
+      fetchAllStudents(),
+      fetchAllExamSubmissions()
     ]);
     state.questions = questions;
     state.students = students;
+    state.examSubmissions = examSubs || [];
     populateChapterFilters();
     renderStats();
     renderQuestionsTable();
     renderStudentsTable();
     renderBatchAnalytics();
     renderHomeworkTable();
+    renderExamVerificationQueue();
   } catch (err) {
     showToast("Error loading data: " + err.message);
   }
@@ -447,6 +455,7 @@ async function init() {
       state.hwSelected.clear();
       els.hwResultBox.classList.add("hidden");
       renderHomeworkTable();
+    renderExamVerificationQueue();
     });
     els.hwGenerateBtn.addEventListener("click", () => {
       if (!state.hwSelected.size) {
@@ -553,3 +562,223 @@ async function init() {
 }
 
 init();
+
+
+/* ============================================================================
+   ADMIN EXAM COPY VERIFICATION & RELEASE WORKSPACE (v5.7)
+   ============================================================================ */
+function renderExamVerificationQueue() {
+  const rootEl = document.getElementById("adminExamVerifyRoot");
+  if (!rootEl) return;
+
+  const subs = state.examSubmissions || [];
+  const pendingCount = subs.filter((s) => s.status !== "verified").length;
+  const verifiedCount = subs.filter((s) => s.status === "verified").length;
+
+  const activeSub = subs.find((s) => s.id === state.selectedSubId) || null;
+
+  if (activeSub) {
+    const breakdown = (activeSub.checkedBreakdown || []).map((b) => ({ ...b }));
+    const maxM = Number(activeSub.paper?.fullMarks) || 70;
+    const curTotal = breakdown.reduce((s, b) => s + (Number(b.finalMarks ?? b.aiMarks) || 0), 0);
+
+    rootEl.innerHTML = `
+      <div class="admin-verify-detail">
+        <div class="cexam-paper-banner">
+          <div>
+            <button type="button" class="btn btn-secondary btn-sm" id="admBackQueueBtn">&larr; Back to All Copies</button>
+            <strong style="margin-left:10px;">${escapeHtml(activeSub.studentName || "Student")}</strong>
+            <span style="font-size:0.82rem;color:var(--muted);">(${escapeHtml(activeSub.studentEmail || "Local User")}) · ${escapeHtml(activeSub.paper?.title || "Physics Exam")}</span>
+          </div>
+          <div class="q-action-group">
+            <span class="badge ${activeSub.status === "verified" ? "badge-teal" : "badge-amber"}">
+              ${activeSub.status === "verified" ? "Verified & Released" : "Pending Your Verification"}
+            </span>
+            <button type="button" class="btn btn-secondary btn-sm" id="admPrintSubBtn">&#128424; Print Checked Script</button>
+          </div>
+        </div>
+
+        <div class="admin-verify-grid">
+          <div class="admin-verify-col">
+            <h4>&#128248; Student's Uploaded Answer Copy (${(activeSub.copyImages || []).length} Pages)</h4>
+            ${
+              (activeSub.copyImages || []).length
+                ? `<div class="admin-copy-gallery">
+                    ${activeSub.copyImages
+                      .map(
+                        (img, idx) => `
+                      <figure class="admin-copy-page">
+                        <figcaption>Page ${idx + 1} (Click to open full size)</figcaption>
+                        <img src="${img.dataUrl}" alt="Student copy page ${idx + 1}" data-adm-zoom="${idx}" />
+                      </figure>`
+                      )
+                      .join("")}
+                  </div>`
+                : `<div class="empty-state" style="padding:18px;">No handwritten copy photos uploaded (MCQs / typed notes only).</div>`
+            }
+            ${
+              activeSub.studentNotes
+                ? `<div class="ai-callout" style="margin-top:10px;"><strong>Student Note:</strong> ${escapeHtml(activeSub.studentNotes)}</div>`
+                : ""
+            }
+          </div>
+
+          <div class="admin-verify-col">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h4 style="margin:0;">&#9997; Verify AI Marks &amp; Add Teacher Remarks</h4>
+              <strong id="admLiveTotal" style="font-size:1.05rem;color:var(--teal);">Total: ${curTotal} / ${maxM}</strong>
+            </div>
+
+            <div class="admin-q-grade-list">
+              ${breakdown
+                .map((row, idx) => {
+                  const qObj = (activeSub.paper?.questions || []).find((q) => Number(q.qNo) === Number(row.qNo));
+                  const val = row.finalMarks ?? row.aiMarks ?? 0;
+                  return `
+                  <div class="admin-grade-row">
+                    <div class="admin-grade-top">
+                      <strong>Q${row.qNo} (Sec ${escapeHtml(row.section)} · Max ${row.maxMarks}M)</strong>
+                      <label style="font-size:0.82rem;font-weight:700;">
+                        Marks:
+                        <input type="number" class="adm-mark-input" data-adm-idx="${idx}" min="0" max="${row.maxMarks}" step="0.5" value="${val}" />
+                        / ${row.maxMarks}
+                      </label>
+                    </div>
+                    ${qObj ? `<div style="font-size:0.8rem;color:var(--muted);margin:4px 0;">${escapeHtml(String(qObj.text || "").slice(0, 140))}${String(qObj.text || "").length > 140 ? "…" : ""}</div>` : ""}
+                    <div style="font-size:0.79rem;margin-bottom:4px;"><strong>AI Check:</strong> ${escapeHtml(row.aiFeedback || "—")}</div>
+                    <input type="text" class="adm-remark-input" data-adm-rem="${idx}" placeholder="Add/edit Teacher red-ink remark (optional)..." value="${escapeHtml(row.teacherRemark || row.aiFeedback || "")}" />
+                  </div>`;
+                })
+                .join("")}
+            </div>
+
+            <div style="margin-top:12px;">
+              <label class="calc-const-label" for="admOverallComment">Teacher's Overall Final Comment (Shown on Student's Marksheet)</label>
+              <textarea id="admOverallComment" class="eval-textarea" placeholder="e.g., Well-structured derivations! Focus on SI unit conversions in Ray Optics numericals.">${escapeHtml(activeSub.teacherOverallComment || "")}</textarea>
+            </div>
+
+            <div class="q-action-group" style="margin-top:14px;">
+              <button type="button" class="btn btn-success" id="admReleaseBtn">&#10003; Verify &amp; Release Checked Script to Student</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    rootEl.querySelector("#admBackQueueBtn")?.addEventListener("click", () => {
+      state.selectedSubId = null;
+      renderExamVerificationQueue();
+    });
+
+    rootEl.querySelector("#admPrintSubBtn")?.addEventListener("click", () => {
+      openPrintableCheckedReport(activeSub, escapeHtml);
+    });
+
+    rootEl.querySelectorAll("[data-adm-zoom]").forEach((imgEl) => {
+      imgEl.addEventListener("click", () => {
+        const w = window.open("", "_blank");
+        if (w) {
+          w.document.write(`<body style="margin:0;background:#111;display:flex;justify-content:center;align-items:center;"><img src="${imgEl.src}" style="max-width:100%;height:auto;"/></body>`);
+        }
+      });
+    });
+
+    function recalcTotal() {
+      let t = 0;
+      rootEl.querySelectorAll(".adm-mark-input").forEach((inp) => {
+        t += Number(inp.value) || 0;
+      });
+      const lbl = rootEl.querySelector("#admLiveTotal");
+      if (lbl) lbl.textContent = `Total: ${t} / ${maxM}`;
+    }
+    rootEl.querySelectorAll(".adm-mark-input").forEach((inp) => inp.addEventListener("input", recalcTotal));
+
+    rootEl.querySelector("#admReleaseBtn")?.addEventListener("click", async () => {
+      const btn = rootEl.querySelector("#admReleaseBtn");
+      btn.disabled = true;
+      btn.textContent = "Releasing Verified Script…";
+
+      const updatedBreakdown = breakdown.map((row, idx) => {
+        const mInp = rootEl.querySelector(`[data-adm-idx="${idx}"]`);
+        const rInp = rootEl.querySelector(`[data-adm-rem="${idx}"]`);
+        return {
+          ...row,
+          finalMarks: Math.max(0, Math.min(row.maxMarks, Number(mInp?.value) || 0)),
+          teacherRemark: (rInp?.value || "").trim()
+        };
+      });
+      const finalTotalMarks = updatedBreakdown.reduce((s, b) => s + (Number(b.finalMarks) || 0), 0);
+      const teacherOverallComment = (rootEl.querySelector("#admOverallComment")?.value || "").trim();
+
+      try {
+        await verifyAndReleaseExamSubmission(activeSub.id, {
+          checkedBreakdown: updatedBreakdown,
+          finalTotalMarks,
+          teacherOverallComment,
+          verifiedBy: TEACHER_BRAND.name
+        });
+        showToast("Checked Script Verified & Sent to Student Automatically!");
+        state.selectedSubId = null;
+        await refreshAllData();
+      } catch (err) {
+        showToast("Verification failed: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "Verify & Release Checked Script to Student";
+      }
+    });
+    return;
+  }
+
+  rootEl.innerHTML = `
+    <div class="results-toolbar" style="margin-bottom:14px;">
+      <div class="results-count">
+        <strong>${pendingCount} Pending Verification</strong> · ${verifiedCount} Verified &amp; Released
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="admRefreshSubsBtn">&#128260; Refresh Queue</button>
+    </div>
+
+    ${
+      subs.length
+        ? `<div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Paper &amp; Marks</th>
+                  <th>Submitted</th>
+                  <th>AI Pre-Check</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${subs
+                  .map((s) => {
+                    const isVer = s.status === "verified";
+                    const shownMarks = isVer ? s.finalTotalMarks : s.aiTotalMarks;
+                    return `
+                    <tr>
+                      <td><strong>${escapeHtml(s.studentName || "Student")}</strong><br><small style="color:var(--muted);">${escapeHtml(s.studentEmail || "Local")}</small></td>
+                      <td>${escapeHtml(s.paper?.title || "Competency Exam")}<br><small style="color:var(--muted);">${(s.copyImages || []).length} copy page(s)</small></td>
+                      <td>${new Date(s.submittedAt).toLocaleString()}</td>
+                      <td><strong>${shownMarks ?? 0} / ${s.paper?.fullMarks || 0}</strong></td>
+                      <td><span class="badge ${isVer ? "badge-teal" : "badge-amber"}">${isVer ? "Verified" : "Pending Review"}</span></td>
+                      <td><button type="button" class="btn btn-primary btn-sm" data-adm-open="${escapeHtml(s.id)}">${isVer ? "View / Edit" : "Verify Copy &rarr;"}</button></td>
+                    </tr>`;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>`
+        : `<div class="empty-state">No student answer copies submitted yet. When students submit an AI Custom Competency Exam, their copy and AI pre-check will appear here for your verification.</div>`
+    }
+  `;
+
+  rootEl.querySelector("#admRefreshSubsBtn")?.addEventListener("click", () => refreshAllData());
+  rootEl.querySelectorAll("[data-adm-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedSubId = btn.getAttribute("data-adm-open");
+      renderExamVerificationQueue();
+    });
+  });
+}

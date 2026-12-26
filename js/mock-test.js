@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — AI-Powered Timed Board Mock Test Engine (v5.6)
+ * CBSE Class XII Physics (042) — AI-Powered Timed Board Mock Test Engine (v5.7)
  * Supports:
  * - Full 70-Mark CBSE Board Blueprint (33 Qs · 3 Hours: 16×1M, 5×2M, 7×3M, 2×4M, 3×5M)
  * - Quick 35-Mark Mini-Mock (16 Qs · 90 Min)
@@ -8,7 +8,8 @@
  * + Embedded AI Mock Coach & Post-Exam AI Analysis
  */
 
-import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=5.6";
+import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=5.7";
+import { mountCustomExamHub } from "./custom-exam.js?v=5.7";
 
 const MOCK_HISTORY_KEY = "cbse_phy_mock_history_v5";
 
@@ -43,6 +44,7 @@ export function createMockTestController({
   containerEl,
   getQuestions,
   getRecords = () => ({}),
+  getUser = () => null,
   parseMcq,
   formatRichText,
   escapeHtml,
@@ -83,6 +85,8 @@ export function createMockTestController({
           <h2>Timed Board Mock Test Center</h2>
           <p>Generate realistic CBSE Class XII Physics exams from your verified 2023–2026 PYQ bank—or let our AI pick an adaptive weak-spot paper tailored to your progress.</p>
         </div>
+
+        <div id="customExamHubMount" style="margin-bottom:20px;"></div>
 
         <div class="mock-preset-grid">
           <div class="mock-preset-card mock-ai-card">
@@ -150,7 +154,16 @@ export function createMockTestController({
 
     const coachEl = containerEl.querySelector("#mockAiCoachRoot");
     if (coachEl) {
-      mountAiTutorPanel({
+      mountCustomExamHub({
+      containerEl: containerEl.querySelector("#customExamHubMount"),
+      getQuestions,
+      getUser,
+      parseMcq,
+      escapeHtml,
+      showToast
+    });
+
+        mountAiTutorPanel({
         containerEl: coachEl,
         getQuestions,
         getRecords,
@@ -284,7 +297,7 @@ export function createMockTestController({
 
           ${
             q.diagram_path
-              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=5.6" alt="Exam figure" style="max-height:280px;" /></div>`
+              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=5.7" alt="Exam figure" style="max-height:280px;" /></div>`
               : ""
           }
 

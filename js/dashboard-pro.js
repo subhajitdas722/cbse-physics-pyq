@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — Pro Student Command Center Dashboard (v5.6)
+ * CBSE Class XII Physics (042) — Pro Student Command Center Dashboard (v5.7)
  * Modules:
  *  1. Live 0-70 CBSE Board Score Predictor Gauge (Official 70-Mark Unit Weightage)
  *  2. Daily 10-Minute Board Warm-Up Card (1 MCQ + 1 Formula Recall + 1 Diagram Trap)
@@ -7,7 +7,7 @@
  *  4. Mistake DNA Chart (Top Mark-Leak Analytics + 1-Click Fix Drill)
  */
 
-import { CHAPTER_FORMULAS } from "./physics-vault.js?v=5.6";
+import { CHAPTER_FORMULAS } from "./physics-vault.js?v=5.7";
 
 // Official CBSE Class XII Physics (Code 042) 70-Mark Blueprint distributed across 14 NCERT Chapters
 const CBSE_CHAPTER_WEIGHT_70 = {

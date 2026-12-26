@@ -604,3 +604,129 @@ export async function saveCloudAiSolution(questionId, text) {
     // ignore permission or offline errors
   }
 }
+
+
+/* ============================================================================
+   AI CUSTOM EXAM SUBMISSIONS & ADMIN VERIFICATION QUEUE (v5.7)
+   ============================================================================ */
+const LOCAL_EXAM_SUBS_KEY = "cbse_phy_exam_submissions_v57";
+
+function readLocalExamSubmissions() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_EXAM_SUBS_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalExamSubmissions(list) {
+  try {
+    localStorage.setItem(LOCAL_EXAM_SUBS_KEY, JSON.stringify(list.slice(0, 25)));
+  } catch {
+    // If quota exceeded, trim oldest copyImages from older entries
+    const trimmed = list.slice(0, 10).map((item, idx) =>
+      idx > 2 ? { ...item, copyImages: (item.copyImages || []).slice(0, 1) } : item
+    );
+    try {
+      localStorage.setItem(LOCAL_EXAM_SUBS_KEY, JSON.stringify(trimmed));
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export async function saveExamSubmission(submissionObj) {
+  const id = submissionObj.id || `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const clean = {
+    ...submissionObj,
+    id,
+    status: submissionObj.status || "pending_admin",
+    submittedAt: submissionObj.submittedAt || new Date().toISOString()
+  };
+
+  // Always save locally for instant UI feedback
+  const localList = readLocalExamSubmissions().filter((s) => s.id !== id);
+  localList.unshift(clean);
+  writeLocalExamSubmissions(localList);
+
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.setDoc(fbFsMod.doc(db, "exam_submissions", id), clean, { merge: true });
+    } catch (err) {
+      console.warn("Firestore exam_submissions write fallback:", err.message);
+    }
+  }
+  return clean;
+}
+
+export async function fetchStudentExamSubmissions(uid) {
+  const localList = readLocalExamSubmissions().filter((s) => !uid || s.uid === uid || s.uid === "guest");
+  if (!USE_FIREBASE || !uid) {
+    return localList.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
+  }
+  try {
+    await ensureFirebase();
+    const q = fbFsMod.query(
+      fbFsMod.collection(db, "exam_submissions"),
+      fbFsMod.where("uid", "==", uid)
+    );
+    const snap = await fbFsMod.getDocs(q);
+    const cloudMap = new Map();
+    snap.forEach((d) => cloudMap.set(d.id, { id: d.id, ...d.data() }));
+    // Merge local entries not yet synced to cloud
+    for (const loc of localList) {
+      if (!cloudMap.has(loc.id)) cloudMap.set(loc.id, loc);
+    }
+    return [...cloudMap.values()].sort((a, b) =>
+      String(b.submittedAt || "").localeCompare(String(a.submittedAt || ""))
+    );
+  } catch (err) {
+    console.warn("Firestore student exam_submissions read fallback:", err.message);
+    return localList;
+  }
+}
+
+export async function fetchAllExamSubmissions() {
+  const localList = readLocalExamSubmissions();
+  if (!USE_FIREBASE) {
+    return localList.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
+  }
+  try {
+    await ensureFirebase();
+    const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "exam_submissions"));
+    const map = new Map();
+    snap.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
+    for (const loc of localList) {
+      if (!map.has(loc.id)) map.set(loc.id, loc);
+    }
+    return [...map.values()].sort((a, b) =>
+      String(b.submittedAt || "").localeCompare(String(a.submittedAt || ""))
+    );
+  } catch (err) {
+    console.warn("Firestore all exam_submissions read fallback:", err.message);
+    return localList;
+  }
+}
+
+export async function verifyAndReleaseExamSubmission(submissionId, verifiedPatch) {
+  const patch = {
+    ...verifiedPatch,
+    status: "verified",
+    verifiedAt: new Date().toISOString()
+  };
+
+  // Update local copy if present
+  const localList = readLocalExamSubmissions();
+  const idx = localList.findIndex((s) => s.id === submissionId);
+  if (idx >= 0) {
+    localList[idx] = { ...localList[idx], ...patch };
+    writeLocalExamSubmissions(localList);
+  }
+
+  if (USE_FIREBASE) {
+    await ensureFirebase();
+    await fbFsMod.setDoc(fbFsMod.doc(db, "exam_submissions", submissionId), patch, { merge: true });
+  }
+  return patch;
+}

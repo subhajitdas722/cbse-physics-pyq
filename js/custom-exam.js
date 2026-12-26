@@ -3,7 +3,7 @@
  * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.8)
  */
 
-import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=6.3";
+import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=6.4";
 import {
   saveExamSubmission,
   fetchStudentExamSubmissions,
@@ -11,8 +11,8 @@ import {
   saveGeneratedPaper,
   fetchGeneratedPaperByCode,
   fetchUserGeneratedPapers
-} from "./firebase-service.js?v=6.3";
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=6.3";
+} from "./firebase-service.js?v=6.4";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=6.4";
 
 export const TEACHER_BRAND = {
   name: "SUBHAJIT DAS",
@@ -53,14 +53,34 @@ const OFFICIAL_AR_OPTIONS = [
 
 const CLEAN_FALLBACK_CASE_STUDIES = [
   {
-    chapters: [11, 12, 13, 14],
-    text: "Read the following passage carefully and answer the questions that follow:\nA student illuminates a cesium photocathode (work function $\\phi_0 = 2.14\\text{ eV}$) with monochromatic light of frequency $\\nu = 6.0 \\times 10^{14}\\text{ Hz}$ inside an evacuated quartz tube. By applying a variable retarding potential $V_0$ to the collector plate, the photoelectric current is reduced to zero.\n(i) Calculate the energy of each incident photon in eV.\n(ii) Find the maximum kinetic energy ($K_{\\max}$) of the emitted photoelectrons.\n(iii) How do the stopping potential $V_0$ and saturation current change if the intensity of light is doubled at the same frequency?\n(iv) Write the slope of the stopping potential ($V_0$) vs frequency ($\\nu$) graph. Does this slope depend on the nature of the emitter metal?",
-    markingScheme: "(i) $E = h\\nu / e \\approx 2.49\\text{ eV}$ (1M). (ii) $K_{\\max} = E - \\phi_0 = 0.35\\text{ eV}$ (1M). (iii) $V_0$ remains unchanged; saturation current doubles (1M). (iv) Slope $= h/e$, universal constant independent of metal (1M)."
+    chapters: [1, 2, 3],
+    chapterNo: 2,
+    text: "Read the following passage carefully and answer the questions that follow:\nA parallel plate air capacitor has plate area $A = 6 \\times 10^{-3}\\text{ m}^2$ and plate separation $d = 3\\text{ mm}$. It is connected to a $100\\text{ V}$ DC supply until fully charged, after which a mica dielectric slab ($K = 6$) of thickness $3\\text{ mm}$ is inserted completely between the plates.\n(i) Calculate the initial capacitance $C_0$ and the charge $Q_0$ stored on the plates before inserting the slab.\n(ii) What happens to the capacitance and the electric field between the plates if the mica slab is inserted while the $100\\text{ V}$ battery remains connected?\n(iii) What happens to the potential difference and electrostatic energy stored if the battery is disconnected BEFORE inserting the mica slab?\n(iv) Write the expression for capacitance when a dielectric slab of thickness $t < d$ is introduced between the plates.",
+    markingScheme: "(i) $C_0 = \\varepsilon_0 A/d \\approx 17.7\\text{ pF}$, $Q_0 = 1.77\\text{ nC}$ (1M). (ii) $C$ becomes $6C_0$; $E = V/d$ stays unchanged (1M). (iii) $V$ drops to $V/6$ and energy $U$ drops to $U_0/6$ (1M). (iv) $C = \\varepsilon_0 A / [d - t(1 - 1/K)]$ (1M)."
   },
   {
-    chapters: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    chapters: [1, 2, 3],
+    chapterNo: 3,
+    text: "Read the following passage carefully and answer the questions that follow:\nA student studies the variation of terminal potential difference $V$ with current $I$ drawn from a storage battery of emf $E = 12\\text{ V}$ and internal resistance $r = 0.4\\ \\Omega$ connected across a variable external load resistor $R$.\n(i) Write the relation connecting $V$, $E$, $I$, and $r$ during discharging, and state what the slope and y-intercept of the $V$ vs $I$ graph represent.\n(ii) Calculate the maximum (short-circuit) current that can be drawn from this battery.\n(iii) If the external load is set to $R = 5.6\\ \\Omega$, find the current $I$ and terminal voltage $V$.\n(iv) How does the terminal voltage compare with the emf $E$ when the same battery is being charged by an external charger?",
+    markingScheme: "(i) $V = E - Ir$; slope $= -r$, y-intercept $= E$ (1M). (ii) $I_{\\max} = E/r = 12/0.4 = 30\\text{ A}$ (1M). (iii) $I = 12/(5.6+0.4) = 2\\text{ A}$, $V = 11.2\\text{ V}$ (1M). (iv) During charging $V = E + Ir > E$ (1M)."
+  },
+  {
+    chapters: [4, 5, 6, 7],
+    chapterNo: 7,
+    text: "Read the following passage carefully and answer the questions that follow:\nA series LCR circuit containing $R = 40\\ \\Omega$, $L = 5.0\\text{ H}$, and $C = 80\\ \\mu\\text{F}$ is driven by a variable-frequency $230\\text{ V}$ AC source.\n(i) Calculate the angular resonant frequency $\\omega_0$ of the circuit.\n(ii) Find the impedance $Z$ and the rms current $I_{\\text{rms}}$ at resonance.\n(iii) What is the power factor $\\cos\\phi$ and average power dissipated at resonance?\n(iv) Why can the voltage drop across the inductor ($V_L$) or capacitor ($V_C$) exceed the source voltage $230\\text{ V}$ at resonance without violating Kirchhoff's loop rule?",
+    markingScheme: "(i) $\\omega_0 = 1/\\sqrt{LC} = 50\\text{ rad/s}$ (1M). (ii) $Z = R = 40\\ \\Omega$, $I_{\\text{rms}} = 230/40 = 5.75\\text{ A}$ (1M). (iii) $\\cos\\phi = 1$, $P = V^2/R = 1322.5\\text{ W}$ (1M). (iv) $V_L$ and $V_C$ are $180^\\circ$ out of phase so they cancel vectorially (1M)."
+  },
+  {
+    chapters: [8, 9, 10],
+    chapterNo: 9,
     text: "Read the following passage carefully and answer the questions that follow:\nOptical fibres transmit high-speed communication signals over long distances with minimal loss using repeated total internal reflection (TIR). A typical step-index fibre consists of a glass core of refractive index $n_1 = 1.52$ surrounded by a cladding of refractive index $n_2 = 1.44$.\n(i) State the two essential conditions required for total internal reflection to occur at the core–cladding interface.\n(ii) Calculate $\\sin i_c$ for this core–cladding interface.\n(iii) What happens to the light ray if the cladding refractive index is made equal to that of the core ($n_2 = n_1$)?\n(iv) Name the optical properties of the light wave (frequency, speed, wavelength) that remain unchanged during total internal reflection inside the core.",
     markingScheme: "(i) Light travels denser to rarer ($n_1 > n_2$) and $i > i_c$ (1M). (ii) $\\sin i_c = n_2/n_1 = 1.44/1.52 \\approx 0.947$ (1M). (iii) No TIR; light escapes straight out (1M). (iv) Frequency, speed, and wavelength all remain unchanged (1M)."
+  },
+  {
+    chapters: [11, 12, 13, 14],
+    chapterNo: 11,
+    text: "Read the following passage carefully and answer the questions that follow:\nA student illuminates a cesium photocathode (work function $\\phi_0 = 2.14\\text{ eV}$) with monochromatic light of frequency $\\nu = 6.0 \\times 10^{14}\\text{ Hz}$ inside an evacuated quartz tube. By applying a variable retarding potential $V_0$ to the collector plate, the photoelectric current is reduced to zero.\n(i) Calculate the energy of each incident photon in eV.\n(ii) Find the maximum kinetic energy ($K_{\\max}$) of the emitted photoelectrons.\n(iii) How do the stopping potential $V_0$ and saturation current change if the intensity of light is doubled at the same frequency?\n(iv) Write the slope of the stopping potential ($V_0$) vs frequency ($\\nu$) graph. Does this slope depend on the nature of the emitter metal?",
+    markingScheme: "(i) $E = h\\nu / e \\approx 2.49\\text{ eV}$ (1M). (ii) $K_{\\max} = E - \\phi_0 = 0.35\\text{ eV}$ (1M). (iii) $V_0$ remains unchanged; saturation current doubles (1M). (iv) Slope $= h/e$, universal constant independent of metal (1M)."
   }
 ];
 
@@ -80,10 +100,6 @@ export function generateQpCode() {
   return `QP-042-${ym}-${suffix}`;
 }
 
-/**
- * Prevents spoiler answer-diagrams from being printed on questions that ask the
- * student to draw/plot/sketch a diagram themselves!
- */
 function isSpoilerDiagramQuestion(text) {
   const s = String(text || "").toLowerCase();
   const asksToDraw = /\b(draw|plot|sketch|labelled diagram|labeled diagram|circuit diagram of|ray diagram of|block diagram of|energy band diagram)\b/.test(s);
@@ -92,38 +108,58 @@ function isSpoilerDiagramQuestion(text) {
 }
 
 /**
- * Strips internal metadata notes like "(Internal OR is in Ch 12 & 13.)"
+ * Strips internal dataset fragments ("Internal OR is in Ch 2.", "is in Ch 2.)",
+ * and stray unbalanced markdown asterisks (**).
  */
 function cleanExamQuestionStem(raw) {
-  return String(raw || "")
+  let s = String(raw || "")
     .replace(/\(\s*Internal\s+OR\s+[^)]*\)/gi, "")
+    .replace(/\bis\s+in\s+Ch\.?\s*\d+[^.]*\.?\s*\)?/gi, "")
+    .replace(/\s+\*\*\s*$/g, "")
+    .replace(/^\s*\*\*\s+/g, "")
     .replace(/\s{2,}/g, " ")
     .trim();
+  // Remove unbalanced ** tokens if odd count
+  const boldMatches = s.match(/\*\*/g) || [];
+  if (boldMatches.length % 2 === 1) {
+    s = s.replace(/\*\*/g, "");
+  }
+  return s;
 }
 
-/**
- * Detects if a raw PYQ text has leaked answers (e.g. compressed summary with only 1 option or "-> (A)")
- */
 function hasLeakedAnswer(rawText, marks) {
   const s = String(rawText || "");
   if (/→\s*\([A-D]\)/i.test(s) || /->\s*\([A-D]\)/i.test(s)) return true;
   if (Number(marks) === 4 && /\([A-D]\)\s*[\d.]/.test(s) && /→/.test(s)) return true;
   if (Number(marks) === 1 && !/assertion\s*\(a\)/i.test(s)) {
-    const hasA = /\(\s*A\s*\)/i.test(s);
-    const hasB = /\(\s*B\s*\)/i.test(s);
-    const hasC = /\(\s*C\s*\)/i.test(s);
-    const hasD = /\(\s*D\s*\)/i.test(s);
-    const optCount = [hasA, hasB, hasC, hasD].filter(Boolean).length;
-    // If only 1 option letter appears (e.g. "When biased: (C) barrier decreases"), that's a leaked answer!
+    const optCount = [/\(\s*A\s*\)/i, /\(\s*B\s*\)/i, /\(\s*C\s*\)/i, /\(\s*D\s*\)/i].filter((rx) => rx.test(s)).length;
     if (optCount > 0 && optCount < 4) return true;
   }
   return false;
 }
 
+function normFingerprint(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .slice(0, 95);
+}
+
 /**
- * Safely renders CBSE Physics exam text with proper subscripts, superscripts,
- * inequalities (<, >), and LaTeX without ever stripping math comparisons!
+ * Prevents repeating the exact same derivation/concept in two different questions
+ * of the same paper (e.g. drift velocity I = neAv_d or equatorial dipole field).
  */
+function getConceptBucket(text) {
+  const s = String(text || "").toLowerCase();
+  if (/drift velocity/.test(s) && /(deduce|derive|relation|i\s*=\s*neav)/.test(s)) return "deriv_drift_velocity";
+  if (/dipole/.test(s) && /equatorial/.test(s) && /derive/.test(s)) return "deriv_dipole_equatorial";
+  if (/dipole/.test(s) && /axial/.test(s) && /derive/.test(s)) return "deriv_dipole_axial";
+  if (/gauss/.test(s) && /(infinite|straight wire|line charge)/.test(s)) return "deriv_gauss_wire";
+  if (/lens maker/.test(s) && /derive/.test(s)) return "deriv_lens_maker";
+  return "";
+}
+
 export function formatExamText(rawText, escapeHtml) {
   let s = cleanExamQuestionStem(rawText);
   if (!s) return "";
@@ -146,24 +182,19 @@ export function formatExamText(rawText, escapeHtml) {
   return html;
 }
 
-/**
- * Normalizes MCQ & Assertion-Reason questions cleanly, separates Assertion (A) & Reason (R),
- * extracts inline (A)-(D) options, and blocks spoiler diagrams.
- */
 function normalizeMcqQuestion(q) {
   let text = cleanExamQuestionStem(q.text || "");
-  let options = Array.isArray(q.options) ? q.options.map((o) => String(o || "").trim()).filter(Boolean) : [];
+  let options = Array.isArray(q.options) ? q.options.map((o) => cleanExamQuestionStem(o)).filter(Boolean) : [];
   let type = String(q.type || (Number(q.marks) === 1 ? "mcq" : "subjective")).toLowerCase();
-  let assertion = String(q.assertion || "").trim();
-  let reason = String(q.reason || "").trim();
+  let assertion = cleanExamQuestionStem(q.assertion || "");
+  let reason = cleanExamQuestionStem(q.reason || "");
   let orText = cleanExamQuestionStem(q.orText || "");
 
-  // Detect Assertion-Reason even if packed inside text
   if (!assertion && /Assertion\s*\(A\)\s*:/i.test(text) && /Reason\s*\(R\)\s*:/i.test(text)) {
     const arMatch = text.match(/Assertion\s*\(A\)\s*:\s*([\s\S]+?)\s*Reason\s*\(R\)\s*:\s*([\s\S]+)/i);
     if (arMatch) {
-      assertion = arMatch[1].trim();
-      reason = arMatch[2].trim();
+      assertion = cleanExamQuestionStem(arMatch[1]);
+      reason = cleanExamQuestionStem(arMatch[2]);
       type = "ar";
       options = [...OFFICIAL_AR_OPTIONS];
     }
@@ -172,26 +203,24 @@ function normalizeMcqQuestion(q) {
     if (options.length < 4) options = [...OFFICIAL_AR_OPTIONS];
   }
 
-  // Extract inline (A) ... (B) ... (C) ... (D) ... for regular MCQs
   if (type !== "ar" && options.length < 4 && Number(q.marks) === 1) {
     const m = text.match(/^([\s\S]*?)\(\s*A\s*\)\s*([\s\S]+?)\(\s*B\s*\)\s*([\s\S]+?)\(\s*C\s*\)\s*([\s\S]+?)\(\s*D\s*\)\s*([\s\S]+)$/i);
     if (m) {
-      text = m[1].trim().replace(/[:;\s]+$/, ":");
-      options = [m[2].trim(), m[3].trim(), m[4].trim(), m[5].trim()];
+      text = cleanExamQuestionStem(m[1]).replace(/[:;\s]+$/, ":");
+      options = [m[2], m[3], m[4], m[5]].map((o) => cleanExamQuestionStem(o));
       type = "mcq";
     }
   }
 
-  // Split inline " OR " internal choice in subjective questions into clean orText
-  if (!orText && Number(q.marks) >= 2 && /\s+OR\s+\([a-b]\)|\s+OR\s+\(i\)/i.test(text)) {
-    const parts = text.split(/\s+OR\s+(?=\([a-z0-9]+\))/i);
-    if (parts.length === 2) {
-      text = parts[0].trim();
-      orText = parts[1].trim();
+  // Robustly split ANY inline "OR (b)", "OR (b)(i)", "**OR** (b)", or " OR (ii)" in Sections B-E
+  if (!orText && Number(q.marks) >= 2) {
+    const orSplit = text.match(/^([\s\S]+?)\s+(?:\*\*)?OR(?:\*\*)?\s+(\([a-z0-9]+\)[\s\S]+)$/i);
+    if (orSplit) {
+      text = cleanExamQuestionStem(orSplit[1]);
+      orText = cleanExamQuestionStem(orSplit[2]);
     }
   }
 
-  // Block spoiler diagrams on Draw/Plot/Sketch questions!
   let diagramType = q.diagramType && q.diagramType !== "none" ? q.diagramType : "none";
   let diagramPath = q.diagramPath || "";
   if (isSpoilerDiagramQuestion(text)) {
@@ -212,22 +241,21 @@ function normalizeMcqQuestion(q) {
   };
 }
 
-/**
- * Reorders questions to match exact CBSE Board Proforma:
- * Section A: regular MCQs FIRST, then Assertion-Reason questions at the end of Section A.
- * Sections B -> C -> D -> E in strict sequence, with sequential qNo 1..N.
- */
 function orderPaperByCbseProforma(questions) {
   const secOrder = ["A", "B", "C", "D", "E"];
   const ordered = [];
+  const seenFp = new Set();
   for (const sec of secOrder) {
     const secQs = questions.filter((q) => q.section === sec);
-    if (sec === "A") {
-      const regMcqs = secQs.filter((q) => q.type !== "ar");
-      const arQs = secQs.filter((q) => q.type === "ar");
-      ordered.push(...regMcqs, ...arQs);
-    } else {
-      ordered.push(...secQs);
+    const orderedSec =
+      sec === "A"
+        ? [...secQs.filter((q) => q.type !== "ar"), ...secQs.filter((q) => q.type === "ar")]
+        : secQs;
+    for (const q of orderedSec) {
+      const fp = normFingerprint(q.type === "ar" ? `${q.assertion} ${q.reason}` : q.text);
+      if (fp && seenFp.has(fp)) continue;
+      if (fp) seenFp.add(fp);
+      ordered.push(q);
     }
   }
   return ordered.map((q, i) => ({ ...q, qNo: i + 1 }));
@@ -275,11 +303,23 @@ function compressCopyPhoto(file, maxDim = 1050, quality = 0.72) {
   });
 }
 
+async function callAiJsonStrict(prompt) {
+  const res = await fetch(AI_PROXY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt, jsonMode: true })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.reply) throw new Error(data.error || "AI unavailable");
+  return parseJsonFromAi(data.reply);
+}
+
 /* ============================================================================
-   GENERATE AI COMPETENCY QUESTION PAPER (WITH LEAK-PROOF OFFLINE FALLBACK)
+   TWO-STAGE CHAPTER-LOCKED AI COMPETENCY PAPER GENERATOR (v6.4)
    ============================================================================ */
 async function generateCompetencyPaper({ selectedChapters, fullMarks, focusMode, allQuestions, parseMcq }) {
   const bp = BLUEPRINTS[fullMarks] || BLUEPRINTS[35];
+  const chSet = new Set(selectedChapters.map(Number));
   const chNames = selectedChapters.map((no) => {
     const found = NCERT_CHAPTERS.find((c) => c.no === no);
     return `Ch ${no}: ${found ? found.name : "Physics"}`;
@@ -288,66 +328,72 @@ async function generateCompetencyPaper({ selectedChapters, fullMarks, focusMode,
   const secACount = bp.sections.find((s) => s.sec === "A")?.count || 5;
   const arCount = Math.min(bp.arCount || 2, Math.max(1, Math.floor(secACount / 3)));
   const regularMcqCount = secACount - arCount;
-  const secDesc = bp.sections
-    .map((s) =>
-      s.sec === "A"
-        ? `Section A: ${regularMcqCount} regular MCQs + ${arCount} Assertion-Reason questions (1 mark each, total ${s.count})`
-        : `Section ${s.sec}: ${s.count} question(s) of ${s.marks} mark(s) each`
-    )
-    .join("; ");
+  const subjSections = bp.sections.filter((s) => s.sec !== "A");
+  const subjDesc = subjSections.map((s) => `Section ${s.sec}: ${s.count} question(s) of ${s.marks} marks each`).join("; ");
 
-  const prompt = `Generate a strictly authentic CBSE Class XII Physics (Code 042) 2026-27 Standard Question Paper.
-Selected Chapters: ${chNames.join(", ")}
-Full Marks: ${fullMarks} | Time: ${bp.timeMin} minutes | Focus: ${focusMode}
-Exact Blueprint: ${secDesc}.
+  const promptSecA = `Generate ONLY Section A of a CBSE Class XII Physics (Code 042) Exam Paper.
+STRICT CHAPTER LOCK — EVERY SINGLE QUESTION MUST COME EXCLUSIVELY FROM: ${chNames.join(", ")}. NEVER include any question from outside these chapters!
+Focus: ${focusMode}
+Exact Count Required:
+- First ${regularMcqCount} questions: Regular 4-option MCQs ("type":"mcq", 4 distinct options in "options", "correctOption":"A"|"B"|"C"|"D").
+- Next ${arCount} questions: Assertion-Reason questions ("type":"ar", "assertion":"...", "reason":"...", "correctOption":"A"|"B"|"C"|"D").
+- ZERO duplicate questions or repeated concepts. NEVER leak the answer in "text".
 
-Return STRICT JSON ONLY with this exact schema:
+Return STRICT JSON ONLY:
 {
-  "title": "CBSE Class XII Physics (Code 042) Practice Paper",
-  "fullMarks": ${fullMarks},
-  "timeMin": ${bp.timeMin},
   "questions": [
     {
-      "qNo": 1,
       "section": "A",
       "marks": 1,
-      "chapterNo": 1,
-      "type": "mcq | ar | subjective",
-      "text": "Complete, grammatically proper CBSE board question with LaTeX ($...$). NEVER include the answer inside text.",
-      "assertion": "Only for type='ar': Assertion statement without prefix",
-      "reason": "Only for type='ar': Reason statement without prefix",
-      "orText": "Optional internal OR alternative question for Sections B, C, or E (leave empty string if no choice)",
+      "chapterNo": ${selectedChapters[0]},
+      "type": "mcq",
+      "text": "Complete question stem with LaTeX ($...$)",
+      "assertion": "",
+      "reason": "",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "correctOption": "A",
-      "diagramType": "none | ray_lens | prism | ydse | lcr_circuit | wheatstone | rectifier | pn_diode | photoelectric | binding_energy | dipole | coulomb_vector | gauss_sphere | gauss_cylinder | capacitor_dielectric | galvanometer | transformer | ac_generator | microscope | telescope | bohr_spectrum",
-      "markingScheme": "Short official CBSE step-marking key (1-2 lines)"
+      "diagramType": "none",
+      "markingScheme": "Brief 1-line answer key"
+    }
+  ]
+}`;
+
+  const promptSubj = `Generate ONLY Sections B, C, D, E of a CBSE Class XII Physics (Code 042) Exam Paper.
+STRICT CHAPTER LOCK — EVERY SINGLE QUESTION (including Section D Case Studies!) MUST COME EXCLUSIVELY FROM: ${chNames.join(", ")}. NEVER include any question from outside these chapters!
+Focus: ${focusMode}
+Exact Blueprint: ${subjDesc}.
+
+Return STRICT JSON ONLY:
+{
+  "questions": [
+    {
+      "section": "B",
+      "marks": 2,
+      "chapterNo": ${selectedChapters[0]},
+      "type": "subjective",
+      "text": "Complete CBSE board question with LaTeX ($...$). For Section D (4M), write a 4-sentence contextual physics passage followed by 4 sub-questions (i), (ii), (iii), (iv) WITHOUT leaking answers.",
+      "orText": "Optional internal choice alternative (include on 1 Q of Sec B, 1 Q of Sec C, and all Qs of Sec E; empty string otherwise)",
+      "diagramType": "none",
+      "markingScheme": "Concise 1-2 line CBSE step-marking key"
     }
   ]
 }
-CRITICAL CBSE RULES:
-1. Section A MUST have ${regularMcqCount} regular MCQs ("type":"mcq", with 4 distinct options in "options") FIRST, followed by ${arCount} Assertion-Reason questions ("type":"ar", with "assertion", "reason", and "correctOption" in "A"|"B"|"C"|"D").
-2. NEVER leak answers inside question text! Every MCQ must have all 4 choices.
-3. Section D (4-mark Case Study) MUST contain a 3-5 sentence contextual physics paragraph followed by 4 clear sub-questions (i), (ii), (iii), (iv) WITHOUT giving away answers.
-4. Provide an internal choice ("orText") in 1 question of Section B, 1 question of Section C, and all questions of Section E.
-5. NEVER set "diagramType" on a question that asks the student to draw, plot, or sketch a diagram (that spoils the answer!). Only attach a diagram when the question gives a figure to analyze.
-6. Keep "markingScheme" concise so the JSON stays compact and valid. Total marks MUST equal ${fullMarks}.`;
+CRITICAL RULES:
+- ZERO duplicate concepts or repeated derivations across Sections B, C, D, and E.
+- NEVER put answers inside "text" or "orText".
+- Set "diagramType" to "none" on any question asking the student to draw, plot, or sketch a diagram.`;
 
   try {
-    const res = await fetch(AI_PROXY_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, jsonMode: true })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.reply) throw new Error(data.error || "AI unavailable");
-    const parsed = parseJsonFromAi(data.reply);
-    if (!Array.isArray(parsed.questions) || !parsed.questions.length) {
-      throw new Error("Empty question list");
+    // Run Section A and Sections B-E in parallel so even 70M (33 Qs) completes fast without JSON truncation!
+    const [resA, resSubj] = await Promise.all([callAiJsonStrict(promptSecA), callAiJsonStrict(promptSubj)]);
+    const qsA = Array.isArray(resA?.questions) ? resA.questions : [];
+    const qsSubj = Array.isArray(resSubj?.questions) ? resSubj.questions : [];
+    if (qsA.length < regularMcqCount || !qsSubj.length) {
+      throw new Error("Incomplete AI paper response");
     }
 
-    const normalized = parsed.questions.map((q, idx) => {
-      const chNo = Number(q.chapterNo) || selectedChapters[idx % selectedChapters.length] || 1;
-      const diagType = q.diagramType && q.diagramType !== "none" ? q.diagramType : "none";
+    const rawCombined = [...qsA, ...qsSubj].map((q, idx) => {
+      const chNo = chSet.has(Number(q.chapterNo)) ? Number(q.chapterNo) : selectedChapters[idx % selectedChapters.length];
       return {
         qNo: idx + 1,
         section: String(q.section || (Number(q.marks) === 1 ? "A" : "B")).toUpperCase(),
@@ -360,19 +406,19 @@ CRITICAL CBSE RULES:
         orText: String(q.orText || ""),
         options: Array.isArray(q.options) ? q.options.slice(0, 4) : [],
         correctOption: String(q.correctOption || "A").toUpperCase().slice(0, 1),
-        diagramType: diagType,
+        diagramType: q.diagramType && q.diagramType !== "none" ? q.diagramType : "none",
         diagramPath: "",
         markingScheme: String(q.markingScheme || "Refer to NCERT step-marking scheme.")
       };
     });
 
-    const cleanQuestions = orderPaperByCbseProforma(normalized.map(normalizeMcqQuestion));
+    const cleanQuestions = orderPaperByCbseProforma(rawCombined.map(normalizeMcqQuestion));
     saveGeneratedQuestionsToBank(cleanQuestions, { source: "Live AI Competency Paper" }).catch(() => {});
 
     return {
       id: `paper_${Date.now()}`,
       qpCode: generateQpCode(),
-      title: parsed.title || `CBSE Class XII Physics (Code 042) — ${fullMarks} Marks`,
+      title: `CBSE Class XII Physics (Code 042) — ${fullMarks} Marks`,
       chapters: selectedChapters,
       chapterLabels: chNames,
       fullMarks: cleanQuestions.reduce((s, q) => s + q.marks, 0),
@@ -384,25 +430,105 @@ CRITICAL CBSE RULES:
       questions: cleanQuestions
     };
   } catch {
-    // Leak-Proof Offline Blueprint Fallback from verified PYQ bank
-    const pool = allQuestions.filter(
-      (q) => selectedChapters.includes(Number(q.chapter_no)) && !hasLeakedAnswer(q.question_text, q.marks)
+    // STRICT CHAPTER-LOCKED, BLUEPRINT-LOCKED, DUPLICATE-FREE OFFLINE FALLBACK
+    const chapterPool = allQuestions.filter(
+      (q) => chSet.has(Number(q.chapter_no)) && !hasLeakedAnswer(q.question_text, q.marks)
     );
-    const fullCleanPool = allQuestions.filter((q) => !hasLeakedAnswer(q.question_text, q.marks));
-    const usePool = pool.length >= 6 ? pool : fullCleanPool;
+    const globalPool = allQuestions.filter((q) => !hasLeakedAnswer(q.question_text, q.marks));
     const picked = [];
     const usedIds = new Set();
+    const usedFps = new Set();
+    const usedConcepts = new Set();
 
-    for (const s of bp.sections) {
+    function canUseQ(q) {
+      if (usedIds.has(q.id)) return false;
+      const fp = normFingerprint(q.question_text);
+      if (fp && usedFps.has(fp)) return false;
+      const concept = getConceptBucket(q.question_text);
+      if (concept && usedConcepts.has(concept)) return false;
+      return true;
+    }
+
+    function markUsedQ(q) {
+      usedIds.add(q.id);
+      const fp = normFingerprint(q.question_text);
+      if (fp) usedFps.add(fp);
+      const concept = getConceptBucket(q.question_text);
+      if (concept) usedConcepts.add(concept);
+    }
+
+    // Section A: Strictly pick regularMcqCount regular 4-option MCQs + arCount A-R (Chapter-first!)
+    const isArQ = (q) => /Assertion\s*\(A\)/i.test(q.question_text || "") && /Reason\s*\(R\)/i.test(q.question_text || "");
+    const isRegMcqQ = (q) => {
+      if (Number(q.marks) !== 1 || isArQ(q)) return false;
+      const m = parseMcq ? parseMcq(q) : null;
+      return Boolean(m?.isMcq && m.options?.length === 4);
+    };
+
+    const pickFromPools = (pred, need) => {
+      const chMatches = chapterPool.filter((q) => pred(q) && canUseQ(q)).sort(() => Math.random() - 0.5);
+      const res = chMatches.slice(0, need);
+      res.forEach(markUsedQ);
+      if (res.length < need) {
+        const extra = globalPool.filter((q) => pred(q) && canUseQ(q)).sort(() => Math.random() - 0.5).slice(0, need - res.length);
+        extra.forEach(markUsedQ);
+        res.push(...extra);
+      }
+      return res;
+    };
+
+    for (const q of pickFromPools(isRegMcqQ, regularMcqCount)) {
+      const m = parseMcq(q);
+      picked.push({
+        qNo: picked.length + 1,
+        section: "A",
+        marks: 1,
+        chapterNo: Number(q.chapter_no) || selectedChapters[0],
+        type: "mcq",
+        text: m.stem,
+        assertion: "",
+        reason: "",
+        orText: "",
+        options: m.options.map((o) => o.text),
+        correctOption: m.correctLetter || "A",
+        diagramType: "none",
+        diagramPath: "",
+        markingScheme: String(q.marking_scheme || "Refer to official CBSE Marking Scheme.")
+      });
+    }
+
+    for (const q of pickFromPools((x) => Number(x.marks) === 1 && isArQ(x), arCount)) {
+      picked.push({
+        qNo: picked.length + 1,
+        section: "A",
+        marks: 1,
+        chapterNo: Number(q.chapter_no) || selectedChapters[0],
+        type: "ar",
+        text: String(q.question_text || "").trim(),
+        assertion: "",
+        reason: "",
+        orText: "",
+        options: [...OFFICIAL_AR_OPTIONS],
+        correctOption: "A",
+        diagramType: "none",
+        diagramPath: "",
+        markingScheme: String(q.marking_scheme || "Refer to official CBSE Marking Scheme.")
+      });
+    }
+
+    // Sections B, C, D, E
+    for (const s of subjSections) {
       if (s.sec === "D") {
-        // Use leak-free full-passage Case Studies for Section D
+        // Pick Case Studies matching selectedChapters FIRST!
+        const chCaseStudies = CLEAN_FALLBACK_CASE_STUDIES.filter((cs) => cs.chapters.some((c) => chSet.has(c)));
+        const csPool = chCaseStudies.length ? chCaseStudies : CLEAN_FALLBACK_CASE_STUDIES;
         for (let ci = 0; ci < s.count; ci++) {
-          const cs = CLEAN_FALLBACK_CASE_STUDIES[(ci + selectedChapters[0]) % CLEAN_FALLBACK_CASE_STUDIES.length];
+          const cs = csPool[ci % csPool.length];
           picked.push({
             qNo: picked.length + 1,
             section: "D",
             marks: 4,
-            chapterNo: selectedChapters[0] || 11,
+            chapterNo: cs.chapterNo,
             type: "subjective",
             text: cs.text,
             assertion: "",
@@ -418,48 +544,22 @@ CRITICAL CBSE RULES:
         continue;
       }
 
-      let cands = usePool.filter((q) => {
-        if (usedIds.has(q.id) || Number(q.marks) !== s.marks) return false;
-        if (s.sec === "A") {
-          const isAr = /Assertion\s*\(A\)/i.test(q.question_text || "") && /Reason\s*\(R\)/i.test(q.question_text || "");
-          const mcqInfo = parseMcq ? parseMcq(q) : null;
-          return isAr || Boolean(mcqInfo?.isMcq && mcqInfo.options?.length === 4);
-        }
-        return true;
-      });
-      if (cands.length < s.count) {
-        cands = [
-          ...cands,
-          ...fullCleanPool.filter((q) => {
-            if (usedIds.has(q.id) || Number(q.marks) !== s.marks) return false;
-            if (s.sec === "A") {
-              const isAr = /Assertion\s*\(A\)/i.test(q.question_text || "") && /Reason\s*\(R\)/i.test(q.question_text || "");
-              const mcqInfo = parseMcq ? parseMcq(q) : null;
-              return isAr || Boolean(mcqInfo?.isMcq && mcqInfo.options?.length === 4);
-            }
-            return true;
-          })
-        ];
-      }
-      cands.sort(() => Math.random() - 0.5);
-      for (const q of cands.slice(0, s.count)) {
-        usedIds.add(q.id);
-        const mcqInfo = s.marks === 1 && parseMcq ? parseMcq(q) : null;
-        const isMcq = Boolean(mcqInfo?.isMcq && mcqInfo.options?.length === 4);
+      const chosenSubj = pickFromPools((q) => Number(q.marks) === s.marks, s.count);
+      for (const q of chosenSubj) {
         picked.push({
           qNo: picked.length + 1,
           section: s.sec,
           marks: s.marks,
-          chapterNo: Number(q.chapter_no) || 1,
-          type: isMcq ? "mcq" : "subjective",
-          text: isMcq ? mcqInfo.stem : String(q.question_text || "").trim(),
+          chapterNo: Number(q.chapter_no) || selectedChapters[0],
+          type: "subjective",
+          text: String(q.question_text || "").trim(),
           assertion: "",
           reason: "",
           orText: "",
-          options: isMcq ? mcqInfo.options.map((o) => o.text) : [],
-          correctOption: isMcq ? mcqInfo.correctLetter || "A" : "",
+          options: [],
+          correctOption: "",
           diagramType: "none",
-          diagramPath: q.diagram_path || "",
+          diagramPath: "",
           markingScheme: String(q.marking_scheme || "Refer to official CBSE Marking Scheme.")
         });
       }
@@ -484,7 +584,7 @@ CRITICAL CBSE RULES:
 }
 
 /* ============================================================================
-   EXACT OFFICIAL CBSE 2026-27 STANDARD A4 PRINTABLE QUESTION PAPER
+   EXACT OFFICIAL CBSE 2026-27 STANDARD A4 PRINTABLE QUESTION PAPER (v6.4)
    ============================================================================ */
 export function openPrintableQuestionPaper(paper, escapeHtml) {
   const win = window.open("", "_blank");
@@ -536,7 +636,7 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
         : "";
 
     const orHtml = q.orText
-      ? `<div class="qp-or-div">OR</div><div class="qp-q-stem">${formatExamText(q.orText, escapeHtml)}</div>`
+      ? `<div class="qp-or-div"><span>OR</span></div><div class="qp-q-stem">${formatExamText(q.orText, escapeHtml)}</div>`
       : "";
 
     return `
@@ -608,31 +708,41 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
   <title>${escapeHtml(qpCode)} · CBSE Class XII Physics (042) — ${TEACHER_BRAND.name}</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <style>
-    @page { size: A4; margin: 13mm 14mm 16mm 14mm; }
+    @page { size: A4; margin: 13mm 14mm 15mm 14mm; }
     * { box-sizing: border-box; }
     body { font-family: "Times New Roman", Georgia, serif; color: #111; margin: 0; padding: 18px; line-height: 1.48; font-size: 11pt; background: #fff; }
     .no-print { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #ddd; font-family: system-ui, sans-serif; }
     .print-btn { background: #0f2547; color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
-    .cbse-top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .cbse-top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 9px; }
     .cbse-roll-wrap { display: flex; align-items: center; gap: 6px; font-size: 10pt; font-weight: 700; }
     .cbse-roll-boxes { display: inline-flex; }
     .cbse-roll-boxes span { width: 18px; height: 22px; border: 1px solid #111; margin-left: -1px; display: inline-block; }
-    .cbse-series { font-size: 10pt; font-weight: 700; letter-spacing: 0.04em; }
-    .cbse-qp-box { border: 2px solid #111; padding: 3px 10px; font-weight: 700; font-size: 10.5pt; letter-spacing: 0.05em; }
-    .cbse-title-block { border-top: 2px solid #111; border-bottom: 2px solid #111; padding: 9px 6px; text-align: center; margin-bottom: 8px; }
-    .cbse-board { font-size: 11pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-    .cbse-subject { font-size: 15pt; font-weight: 700; letter-spacing: 0.08em; margin: 2px 0; }
-    .cbse-subcode { font-size: 10.2pt; font-weight: 700; }
-    .cbse-teacher-strip { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 9.6pt; border-bottom: 1px solid #555; padding: 4px 2px 6px; margin-bottom: 6px; }
-    .cbse-meta-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 10.8pt; margin-bottom: 4px; }
-    .cbse-syllabus-line { font-size: 9.3pt; color: #222; margin-bottom: 8px; }
-    .cbse-inst { border: 1px solid #444; padding: 8px 12px; margin-bottom: 8px; font-size: 9.6pt; }
+    .cbse-series { font-size: 9.5pt; font-weight: 700; letter-spacing: 0.08em; border: 1px solid #444; padding: 2px 9px; border-radius: 3px; }
+    .cbse-qp-box { border: 2px solid #111; padding: 3px 11px; font-weight: 700; font-size: 10.5pt; letter-spacing: 0.05em; box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #111; }
+
+    /* Prestige Institutional Masthead */
+    .cbse-masthead { border: 1.8px solid #111; margin-bottom: 9px; }
+    .cbse-mast-top { background: #f4f6f9; border-bottom: 1px solid #222; padding: 7px 14px; text-align: center; }
+    .cbse-academy { font-size: 12.2pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0f172a; }
+    .cbse-dept { font-size: 8.8pt; letter-spacing: 0.08em; text-transform: uppercase; color: #334155; margin-top: 1px; }
+    .cbse-mast-mid { padding: 8px 14px 7px; text-align: center; }
+    .cbse-board { font-size: 9.8pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #222; }
+    .cbse-subject { font-size: 16pt; font-weight: 700; letter-spacing: 0.1em; margin: 2px 0; }
+    .cbse-subcode { display: inline-block; font-size: 9.4pt; font-weight: 700; border: 1px solid #333; padding: 1px 10px; border-radius: 12px; margin-top: 2px; }
+    .cbse-faculty-ribbon { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; border-top: 1px solid #222; background: #f8fafc; padding: 5px 14px; font-size: 9.4pt; }
+    .cbse-faculty-name { font-weight: 700; letter-spacing: 0.04em; color: #0f172a; }
+    .cbse-faculty-role { font-style: italic; color: #1e293b; }
+    .cbse-faculty-phone { font-weight: 700; color: #0f172a; }
+
+    .cbse-meta-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 10.6pt; margin-bottom: 4px; padding: 0 2px; }
+    .cbse-syllabus-line { font-size: 9.2pt; color: #222; margin-bottom: 8px; padding: 0 2px; }
+    .cbse-inst { border: 1px solid #444; padding: 7px 12px; margin-bottom: 8px; font-size: 9.5pt; }
     .cbse-inst ol { margin: 4px 0 0; padding-left: 18px; }
     .cbse-inst li { margin-bottom: 2px; }
-    .cbse-const-box { border: 1px solid #666; background: #fafafa; padding: 6px 10px; margin-bottom: 12px; font-size: 9.2pt; }
+    .cbse-const-box { border: 1px solid #666; background: #fafafa; padding: 6px 10px; margin-bottom: 12px; font-size: 9.1pt; }
     .cbse-const-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px 10px; margin-top: 4px; }
-    .qp-sec-head { text-align: center; font-weight: 700; font-size: 11.5pt; letter-spacing: 0.08em; text-transform: uppercase; border-top: 1.2px solid #111; border-bottom: 1.2px solid #111; padding: 3px 0; margin: 16px 0 10px; page-break-after: avoid; }
-    .qp-ar-inst { border: 1px solid #555; background: #fafafa; padding: 7px 10px; margin: 10px 0 12px; font-size: 9.5pt; page-break-inside: avoid; }
+    .qp-sec-head { text-align: center; font-weight: 700; font-size: 11.4pt; letter-spacing: 0.09em; text-transform: uppercase; border-top: 1.4px solid #111; border-bottom: 1.4px solid #111; padding: 3px 0; margin: 16px 0 10px; page-break-after: avoid; }
+    .qp-ar-inst { border: 1px solid #555; background: #fafafa; padding: 7px 10px; margin: 10px 0 12px; font-size: 9.4pt; page-break-inside: avoid; }
     .qp-ar-codes { margin-top: 4px; padding-left: 8px; line-height: 1.42; }
     .qp-ar-block { display: flex; flex-direction: column; gap: 3px; }
     .qp-ar-block p { display: inline; margin: 0; }
@@ -646,12 +756,13 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
     .qp-opt-item { display: flex; gap: 5px; align-items: baseline; }
     .qp-opt-key { font-weight: 700; white-space: nowrap; }
     .qp-opt-val p { display: inline; margin: 0; }
-    .qp-or-div { text-align: center; font-weight: 700; margin: 6px 0; letter-spacing: 0.1em; font-size: 10pt; }
+    .qp-or-div { text-align: center; font-weight: 700; margin: 7px 0; font-size: 9.8pt; letter-spacing: 0.14em; position: relative; }
+    .qp-or-div span { background: #fff; padding: 0 10px; border: 1px solid #555; border-radius: 10px; }
     .qp-diag { margin: 8px 0 5px; text-align: center; }
     .qp-diag img, .exam-svg-diag { max-width: 320px; max-height: 148px; height: auto; border: 1px solid #d4d4d8; padding: 4px; background: #fff; }
     .qp-diag-cap { font-size: 8.8pt; font-style: italic; color: #333; margin-top: 2px; }
-    .qp-footer { margin-top: 20px; padding-top: 7px; border-top: 1.5px solid #111; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 9pt; color: #222; }
-    .qp-portal-note { margin-top: 7px; font-size: 8.6pt; text-align: center; color: #444; border: 1px dashed #999; padding: 4px 8px; }
+    .qp-footer { margin-top: 22px; padding: 8px 10px 6px; border-top: 2px double #111; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 9pt; color: #111; background: #fafafa; }
+    .qp-portal-note { margin-top: 6px; font-size: 8.5pt; text-align: center; color: #444; border: 1px dashed #999; padding: 4px 8px; }
     @media print { .no-print { display: none; } body { padding: 0; } }
   </style>
 </head>
@@ -667,19 +778,24 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
       <span class="cbse-roll-boxes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
     </div>
     <span class="cbse-series">SERIES: FSA-042</span>
-    <span class="cbse-qp-box">Q.P. Code ${escapeHtml(qpCode)}</span>
+    <span class="cbse-qp-box">Q.P. Code: ${escapeHtml(qpCode)}</span>
   </div>
 
-  <div class="cbse-title-block">
-    <div class="cbse-board">CBSE CLASS XII BOARD COMPETENCY ASSESSMENT (2026–27)</div>
-    <div class="cbse-subject">PHYSICS (Theory)</div>
-    <div class="cbse-subcode">Subject Code: 042</div>
-  </div>
-
-  <div class="cbse-teacher-strip">
-    <span><strong>Curated by:</strong> ${escapeHtml(TEACHER_BRAND.name)}</span>
-    <span>${escapeHtml(TEACHER_BRAND.designation)}</span>
-    <span><strong>Contact:</strong> ${escapeHtml(TEACHER_BRAND.phone)}</span>
+  <div class="cbse-masthead">
+    <div class="cbse-mast-top">
+      <div class="cbse-academy">THE FUTURE SCHOLARS ACADEMY</div>
+      <div class="cbse-dept">Department of Physics &middot; Senior Secondary Board Assessment Cell</div>
+    </div>
+    <div class="cbse-mast-mid">
+      <div class="cbse-board">CBSE Class XII Board Competency Examination (2026&ndash;27)</div>
+      <div class="cbse-subject">PHYSICS (Theory)</div>
+      <div class="cbse-subcode">Subject Code: 042</div>
+    </div>
+    <div class="cbse-faculty-ribbon">
+      <span class="cbse-faculty-name">Set &amp; Curated by: ${escapeHtml(TEACHER_BRAND.name)}</span>
+      <span class="cbse-faculty-role">${escapeHtml(TEACHER_BRAND.designation)}</span>
+      <span class="cbse-faculty-phone">Contact: ${escapeHtml(TEACHER_BRAND.phone)}</span>
+    </div>
   </div>
 
   <div class="cbse-meta-row">
@@ -717,8 +833,8 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
   ${bodySectionsHtml}
 
   <div class="qp-footer">
-    <span><strong>${escapeHtml(TEACHER_BRAND.name)}</strong> · ${escapeHtml(TEACHER_BRAND.designation)}</span>
-    <span>Contact: ${escapeHtml(TEACHER_BRAND.phone)} · Q.P. Code: <strong>${escapeHtml(qpCode)}</strong></span>
+    <span><strong>${escapeHtml(TEACHER_BRAND.name)}</strong> &middot; ${escapeHtml(TEACHER_BRAND.designation)}</span>
+    <span><strong>Contact:</strong> ${escapeHtml(TEACHER_BRAND.phone)} &middot; <strong>Q.P. Code:</strong> ${escapeHtml(qpCode)}</span>
   </div>
   <div class="qp-portal-note">
     After writing your exam, open Mock Test &rarr; Enter Q.P. Code <strong>${escapeHtml(qpCode)}</strong> &rarr; Upload Answer Copy to unlock AI Evaluation, Teacher Verification, Analysis Report &amp; Marking Scheme.

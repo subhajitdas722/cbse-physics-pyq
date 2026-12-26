@@ -29,7 +29,7 @@ const SYSTEM_INSTRUCTION =
   "Keep every normal chat answer SHORT, CRISP, and strictly exam-focused — no long introductions or filler paragraphs. " +
   "Use tight bullet points, clean LaTeX math ($...$ inline and $$...$$ display), compact Markdown tables only when comparing items, " +
   "and end with a single 1-line '> **Board Tip:** ...' highlighting key SI units or marking-scheme traps. " +
-  "ONLY when a labeled NCERT diagram directly matches the exact topic being explained (never attach an unrelated diagram; use 'dipole' ONLY for electric dipole and 'magnetic_dipole' ONLY for magnetic dipole / current loop torque), place ONE tag on its own line right beside the relevant theory in exact format [[DIAGRAM:key]] using one of these keys: coulomb_vector, dipole, magnetic_dipole, gauss_sphere, gauss_cylinder, capacitor_dielectric, wheatstone, biot_savart_loop, galvanometer, lcr_circuit, ac_generator, transformer, ray_lens, prism, microscope, telescope, ydse, photoelectric, bohr_spectrum, binding_energy, pn_diode, rectifier. " +
+  "ONLY when a labeled NCERT diagram directly matches the exact topic being explained (never attach an unrelated diagram; use 'dipole' ONLY for electric dipole and 'magnetic_dipole' ONLY for magnetic dipole / current loop torque), place ONE tag on its own line right beside the relevant theory in exact format [[DIAGRAM:key]] using one of these keys: coulomb_vector, dipole, magnetic_dipole, gauss_sphere, gauss_cylinder, gauss_sheet, dipole_torque, parallel_wires, faraday_lenz, em_wave, capacitor_dielectric, wheatstone, biot_savart_loop, galvanometer, lcr_circuit, ac_generator, transformer, lens_maker (for Lens Maker's formula derivation), ray_lens (for thin convex lens image formation), prism, microscope, telescope, ydse, photoelectric, bohr_spectrum, binding_energy, pn_diode, rectifier. " +
   "When explicitly asked to return strict JSON (such as generating a structured question paper or grading an answer copy), return ONLY valid JSON with no markdown fences or extra text. " +
   "Do NOT mention your creator in normal answers. ONLY if a student explicitly asks who created you or this portal, introduce Subhajit Das " +
   "(PGT Physics at The Future Scholars Academy, Barasat, West Bengal; Founder of Physics Tuition by Subhajit; " +
@@ -51,11 +51,21 @@ function corsHeaders(origin, allowedOrigin) {
   };
 }
 
-async function callGeminiModel(modelId, apiKey, parts, jsonMode = false) {
+const DIAGRAM_SYSTEM_INSTRUCTION =
+  "You are an expert NCERT Class XII Physics Technical Illustrator. " +
+  "Given a student's physics question and an excerpt of the written theory/solution, generate ONE razor-sharp, textbook-accurate inline vector SVG diagram whose labels match the exact symbols in the theory. " +
+  "Return STRICT JSON ONLY with keys: { \"title\": \"short NCERT figure title\", \"caption\": \"1-line explanation linking diagram labels to the theory formula\", \"svg\": \"<svg viewBox=\\\"0 0 420 220\\\" xmlns=\\\"http://www.w3.org/2000/svg\\\">...</svg>\" }. " +
+  "SVG Rules: (1) Always use viewBox=\"0 0 420 220\" with clean white background rect; " +
+  "(2) Include <defs> with arrow <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"#0f172a\"/></marker>; " +
+  "(3) Use crisp #0f172a lines for main geometry, #1d4ed8 blue for electric/magnetic fields or incident rays, #b91c1c red for forces/images/charges, stroke-dasharray=\"5 3\" for normals/virtual rays/Gaussian surfaces; " +
+  "(4) Use Times New Roman serif text (font-size 11-13) with proper Unicode subscripts/Greek (n₁, n₂, R₁, R₂, I₁, θ, λ, ε₀, μ₀) and NEVER overlap labels with lines; " +
+  "(5) Never include <script>, <foreignObject>, external links, or event handlers.";
+
+async function callGeminiModel(modelId, apiKey, parts, jsonMode = false, customSystemInstruction = "") {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   /** @type {any} */
   const payload = {
-    system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+    system_instruction: { parts: [{ text: customSystemInstruction || SYSTEM_INSTRUCTION }] },
     contents: [{ role: "user", parts }]
   };
   if (jsonMode) {
@@ -184,6 +194,82 @@ export default {
             status: 200,
             headers: { ...headers, "Content-Type": "application/json" }
           }
+        );
+      }
+
+      // =======================================================================
+      // MODE 1B: SEPARATE BACKGROUND NCERT VECTOR DIAGRAM GENERATOR (v7.3)
+      // =======================================================================
+      if (body.mode === "diagram") {
+        const topicPrompt = String(body.prompt || "").trim().slice(0, 800);
+        const theoryExcerpt = String(body.theoryExcerpt || "").trim().slice(0, 1500);
+        if (!topicPrompt) {
+          return new Response(JSON.stringify({ error: "Missing prompt for diagram generation." }), {
+            status: 400,
+            headers: { ...headers, "Content-Type": "application/json" }
+          });
+        }
+
+        const diagramUserPrompt =
+          `Create an exact, publication-grade NCERT Class XII Physics SVG diagram for this question:\n` +
+          `QUESTION: ${topicPrompt}\n\n` +
+          `THEORY & SYMBOLS TO MATCH EXACTLY:\n${theoryExcerpt || "(Use standard NCERT notation)"}\n\n` +
+          `Return ONLY valid JSON with keys: title, caption, svg.`;
+
+        const primaryModel = (env.GEMINI_MODEL || DEFAULT_PRIMARY_MODEL).trim();
+        let usedModel = primaryModel;
+        let diagRes = await callGeminiModel(
+          primaryModel,
+          env.GEMINI_API_KEY,
+          [{ text: diagramUserPrompt }],
+          true,
+          DIAGRAM_SYSTEM_INSTRUCTION
+        );
+
+        if (!diagRes.ok && [404, 429, 503].includes(diagRes.status) && primaryModel !== FALLBACK_MODEL) {
+          usedModel = FALLBACK_MODEL;
+          diagRes = await callGeminiModel(
+            FALLBACK_MODEL,
+            env.GEMINI_API_KEY,
+            [{ text: diagramUserPrompt }],
+            true,
+            DIAGRAM_SYSTEM_INSTRUCTION
+          );
+        }
+
+        if (!diagRes.ok) {
+          const errTxt = await diagRes.text().catch(() => "");
+          return new Response(
+            JSON.stringify({ error: `Diagram generator error (${diagRes.status}): ${errTxt.slice(0, 180)}` }),
+            { status: diagRes.status, headers: { ...headers, "Content-Type": "application/json" } }
+          );
+        }
+
+        const diagData = await diagRes.json();
+        const rawText = String(diagData?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        let parsed = null;
+        try {
+          parsed = JSON.parse(rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
+        } catch {
+          const svgMatch = rawText.match(/<svg[\s\S]*?<\/svg>/i);
+          if (svgMatch) parsed = { title: "Custom NCERT Physics Diagram", caption: "", svg: svgMatch[0] };
+        }
+
+        if (!parsed?.svg || !/<svg[\s\S]*<\/svg>/i.test(parsed.svg)) {
+          return new Response(JSON.stringify({ error: "Model did not return a valid SVG diagram." }), {
+            status: 502,
+            headers: { ...headers, "Content-Type": "application/json" }
+          });
+        }
+
+        return new Response(
+          JSON.stringify({
+            title: String(parsed.title || "Custom NCERT Diagram"),
+            caption: String(parsed.caption || ""),
+            svg: String(parsed.svg),
+            model: usedModel
+          }),
+          { status: 200, headers: { ...headers, "Content-Type": "application/json" } }
         );
       }
 

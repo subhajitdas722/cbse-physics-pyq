@@ -23,6 +23,152 @@ export function renderTextbookDiagramSvg(diagramType) {
   if (!t || t === "none") return "";
   const uid = ++_svgCounter;
 
+  // 25. LENS MAKER'S FORMULA DERIVATION (NCERT Fig. 9.18 — Two-Surface Refraction with Intermediate Image I₁)
+  if (key === "lens_maker") {
+    return `
+      <svg viewBox="0 0 410 198" class="exam-svg-diag" aria-label="Lens Maker's formula two-surface refraction with intermediate image">
+        ${SVG_DEFS(uid)}
+        <!-- Principal Axis -->
+        <line x1="12" y1="98" x2="398" y2="98" stroke="#111" stroke-width="1.3"/>
+        <!-- Medium labels n1, n2, n1 -->
+        <text x="92" y="24" font-size="12" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">n₁ (μ₁)</text>
+        <text x="159" y="68" font-size="12" font-family="Times New Roman, serif" font-style="italic" font-weight="bold" fill="#1d4ed8">n₂ (μ₂)</text>
+        <text x="242" y="24" font-size="12" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">n₁ (μ₁)</text>
+        <!-- Thick Biconvex Lens (Surfaces XPY with R1 and XQY with R2) -->
+        <path d="M 176 22 Q 204 98 176 174 Q 148 98 176 22 Z" fill="#eef2ff" fill-opacity="0.7" stroke="#111" stroke-width="1.8"/>
+        <text x="172" y="16" font-size="11" font-family="Times New Roman, serif" font-weight="bold">X</text>
+        <text x="172" y="188" font-size="11" font-family="Times New Roman, serif" font-weight="bold">Y</text>
+        <text x="150" y="112" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">P₁</text>
+        <text x="192" y="112" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">P₂</text>
+        <!-- Point Object O on Principal Axis -->
+        <circle cx="32" cy="98" r="2.8" fill="#111"/>
+        <text x="26" y="88" font-size="11.5" font-family="Times New Roman, serif" font-weight="bold">O</text>
+        <!-- Incident ray O -> A (first surface at x=165, y=46) -->
+        <line x1="32" y1="98" x2="104" y2="70" stroke="#111" stroke-width="1.5" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="104" y1="70" x2="165" y2="46" stroke="#111" stroke-width="1.5"/>
+        <!-- Refracted ray inside lens A -> B (second surface at x=186, y=53) -->
+        <line x1="165" y1="46" x2="186" y2="53" stroke="#1d4ed8" stroke-width="1.6"/>
+        <!-- Dashed ray continuing to Intermediate Image I1 (at x=364, y=98) -->
+        <line x1="186" y1="53" x2="282" y2="77" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="282" y1="77" x2="364" y2="98" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3"/>
+        <circle cx="364" cy="98" r="2.6" fill="#64748b"/>
+        <text x="360" y="88" font-size="11.5" font-family="Times New Roman, serif" font-weight="bold" fill="#475569">I₁</text>
+        <!-- Emergent refracted ray B -> Final Image I (at x=270, y=98) -->
+        <line x1="186" y1="53" x2="232" y2="78" stroke="#111" stroke-width="1.6" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="232" y1="78" x2="270" y2="98" stroke="#111" stroke-width="1.6"/>
+        <circle cx="270" cy="98" r="2.8" fill="#b91c1c"/>
+        <text x="268" y="88" font-size="11.5" font-family="Times New Roman, serif" font-weight="bold" fill="#b91c1c">I</text>
+        <!-- Distance brackets: u, v, v1 -->
+        <line x1="34" y1="126" x2="160" y2="126" stroke="#111" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="90" y="139" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">−u</text>
+        <line x1="192" y1="126" x2="268" y2="126" stroke="#b91c1c" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="224" y="139" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold" fill="#b91c1c">+v</text>
+        <line x1="176" y1="154" x2="362" y2="154" stroke="#475569" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="252" y="167" font-size="10.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold" fill="#475569">+v₁ (Intermediate)</text>
+        <!-- Surface curvature labels R1, R2 -->
+        <text x="114" y="164" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">R₁ (+)</text>
+        <text x="200" y="182" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">R₂ (−)</text>
+        <text x="282" y="34" font-size="9.5" font-family="Times New Roman, serif">I₁ acts as virtual</text>
+        <text x="282" y="46" font-size="9.5" font-family="Times New Roman, serif">object for surface 2</text>
+      </svg>`;
+  }
+
+  // 26. GAUSS'S LAW — INFINITE UNIFORMLY CHARGED PLANE SHEET (NCERT Fig. 1.28)
+  if (key === "gauss_sheet") {
+    return `
+      <svg viewBox="0 0 390 176" class="exam-svg-diag" aria-label="Gauss law pillbox through infinite uniformly charged plane sheet">
+        ${SVG_DEFS(uid)}
+        <!-- Tilted Infinite Charged Plane Sheet (+sigma) -->
+        <polygon points="175,20 225,44 225,156 175,132" fill="#eef2ff" stroke="#111" stroke-width="1.6"/>
+        <text x="192" y="42" font-size="11" font-weight="bold" fill="#1d4ed8">+</text>
+        <text x="206" y="58" font-size="11" font-weight="bold" fill="#1d4ed8">+</text>
+        <text x="184" y="70" font-size="11" font-weight="bold" fill="#1d4ed8">+</text>
+        <text x="208" y="114" font-size="11" font-weight="bold" fill="#1d4ed8">+</text>
+        <text x="186" y="124" font-size="11" font-weight="bold" fill="#1d4ed8">+</text>
+        <text x="204" y="140" font-size="11" font-weight="bold" fill="#1d4ed8">+</text>
+        <text x="218" y="30" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">+σ (Plane Sheet)</text>
+        <!-- Gaussian Cylindrical Pillbox piercing sheet -->
+        <ellipse cx="92" cy="88" rx="14" ry="28" fill="#fef3c7" fill-opacity="0.7" stroke="#111" stroke-width="1.4"/>
+        <ellipse cx="302" cy="88" rx="14" ry="28" fill="#fef3c7" fill-opacity="0.7" stroke="#111" stroke-width="1.4"/>
+        <line x1="92" y1="60" x2="302" y2="60" stroke="#111" stroke-width="1.4" stroke-dasharray="4 2"/>
+        <line x1="92" y1="116" x2="302" y2="116" stroke="#111" stroke-width="1.4" stroke-dasharray="4 2"/>
+        <!-- Intersection patch A on sheet -->
+        <ellipse cx="198" cy="88" rx="11" ry="26" fill="#fde68a" fill-opacity="0.75" stroke="#b45309" stroke-width="1.3"/>
+        <text x="193" y="92" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">A</text>
+        <!-- Left & Right E and dS arrows -->
+        <line x1="92" y1="88" x2="30" y2="88" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+        <text x="26" y="76" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold" fill="#1d4ed8">E, dS</text>
+        <line x1="302" y1="88" x2="364" y2="88" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+        <text x="328" y="76" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold" fill="#1d4ed8">E, dS</text>
+        <!-- Curved surface normal perpendicular to E -->
+        <line x1="252" y1="60" x2="252" y2="34" stroke="#64748b" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <text x="258" y="44" font-size="9.5" font-family="Times New Roman, serif" fill="#475569">dS ⊥ E (Φ=0)</text>
+        <text x="96" y="168" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">EA + EA = σA / ε₀  ⇒  E = σ / (2ε₀)</text>
+      </svg>`;
+  }
+
+  // 27. ELECTRIC DIPOLE TORQUE IN UNIFORM ELECTRIC FIELD (NCERT Fig. 1.22)
+  if (key === "dipole_torque") {
+    return `
+      <svg viewBox="0 0 385 174" class="exam-svg-diag" aria-label="Electric dipole experiencing torque in uniform electric field">
+        ${SVG_DEFS(uid)}
+        <!-- Uniform Horizontal Electric Field Lines E -->
+        <line x1="26" y1="36" x2="352" y2="36" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="26" y1="74" x2="352" y2="74" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="26" y1="112" x2="352" y2="112" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="26" y1="146" x2="352" y2="146" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <text x="356" y="40" font-size="12" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">E</text>
+        <!-- Tilted Dipole Rod (-q at bottom-left, +q at top-right) -->
+        <line x1="138" y1="128" x2="238" y2="48" stroke="#111" stroke-width="2.6"/>
+        <circle cx="138" cy="128" r="9.5" fill="#dbeafe" stroke="#111" stroke-width="1.6"/>
+        <text x="131" y="132" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">−q</text>
+        <circle cx="238" cy="48" r="9.5" fill="#fee2e2" stroke="#111" stroke-width="1.6"/>
+        <text x="231" y="52" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">+q</text>
+        <text x="176" y="84" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">2a</text>
+        <!-- Couple Forces +qE and -qE -->
+        <line x1="248" y1="48" x2="318" y2="48" stroke="#b91c1c" stroke-width="2" marker-end="url(#arr-${uid})"/>
+        <text x="268" y="42" font-size="11" font-family="Times New Roman, serif" font-weight="bold" fill="#b91c1c">+qE</text>
+        <line x1="128" y1="128" x2="58" y2="128" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-${uid})"/>
+        <text x="68" y="122" font-size="11" font-family="Times New Roman, serif" font-weight="bold" fill="#1d4ed8">−qE</text>
+        <!-- Perpendicular lever arm 2a sin(theta) -->
+        <line x1="238" y1="58" x2="238" y2="128" stroke="#111" stroke-width="1.2" stroke-dasharray="4 2"/>
+        <line x1="148" y1="128" x2="238" y2="128" stroke="#111" stroke-width="1.1" stroke-dasharray="3 2"/>
+        <text x="170" y="124" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">θ</text>
+        <text x="244" y="96" font-size="10.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">2a sinθ</text>
+        <text x="114" y="166" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">F_net = 0  |  τ = p × E = pE sinθ</text>
+      </svg>`;
+  }
+
+  // 28. FORCE BETWEEN TWO PARALLEL CURRENT-CARRYING CONDUCTORS (NCERT Fig. 4.18)
+  if (key === "parallel_wires") {
+    return `
+      <svg viewBox="0 0 385 174" class="exam-svg-diag" aria-label="Force between two parallel current-carrying conductors">
+        ${SVG_DEFS(uid)}
+        <!-- Conductor 1 (Left) -->
+        <line x1="126" y1="148" x2="126" y2="24" stroke="#111" stroke-width="2.4" marker-end="url(#arr-${uid})"/>
+        <text x="106" y="40" font-size="12" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">I₁</text>
+        <!-- Conductor 2 (Right) -->
+        <line x1="258" y1="148" x2="258" y2="24" stroke="#111" stroke-width="2.4" marker-end="url(#arr-${uid})"/>
+        <text x="266" y="40" font-size="12" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">I₂</text>
+        <!-- Separation d -->
+        <line x1="128" y1="138" x2="256" y2="138" stroke="#111" stroke-width="1.1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="188" y="151" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">d</text>
+        <!-- Attractive Forces F12 and F21 -->
+        <line x1="126" y1="84" x2="176" y2="84" stroke="#b91c1c" stroke-width="2" marker-end="url(#arr-${uid})"/>
+        <text x="142" y="76" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold" fill="#b91c1c">F₁₂</text>
+        <line x1="258" y1="84" x2="208" y2="84" stroke="#b91c1c" stroke-width="2" marker-end="url(#arr-${uid})"/>
+        <text x="220" y="76" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold" fill="#b91c1c">F₂₁</text>
+        <!-- Field B1 (into page at wire 2) & B2 (out of page at wire 1) -->
+        <circle cx="278" cy="84" r="7" fill="none" stroke="#1d4ed8" stroke-width="1.3"/>
+        <text x="274.5" y="88" font-size="10" font-weight="bold" fill="#1d4ed8">×</text>
+        <text x="290" y="88" font-size="10.5" font-family="Times New Roman, serif" font-style="italic" fill="#1d4ed8">B₁ (in)</text>
+        <circle cx="106" cy="84" r="7" fill="none" stroke="#1d4ed8" stroke-width="1.3"/>
+        <circle cx="106" cy="84" r="2" fill="#1d4ed8"/>
+        <text x="58" y="88" font-size="10.5" font-family="Times New Roman, serif" font-style="italic" fill="#1d4ed8">B₂ (out)</text>
+        <text x="90" y="168" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">Same direction ⇒ ATTRACT  |  F/l = μ₀ I₁ I₂ / (2πd)</text>
+      </svg>`;
+  }
+
   // 1. PRISM REFRACTION & ANGLE OF DEVIATION
   if (t.includes("prism") || t.includes("deviation") || t.includes("dispersion")) {
     return `
@@ -851,7 +997,11 @@ export const TEXTBOOK_DIAGRAM_META = {
   pn_diode: "NCERT Fig. — p-n Junction Diode V–I Characteristics",
   rectifier: "NCERT Fig. — Centre-Tap Full-Wave Rectifier Circuit",
   faraday_lenz: "NCERT Fig. 6.2 — Faraday's & Lenz's Law (Induced EMF)",
-  em_wave: "NCERT Fig. 8.4 — Transverse Electromagnetic Wave (E ⊥ B ⊥ c)"
+  em_wave: "NCERT Fig. 8.4 — Transverse Electromagnetic Wave (E ⊥ B ⊥ c)",
+  lens_maker: "NCERT Fig. 9.18 — Lens Maker's Formula (Two-Surface Refraction & Intermediate Image I₁)",
+  gauss_sheet: "NCERT Fig. 1.28 — Gauss's Law for Infinite Uniformly Charged Plane Sheet",
+  dipole_torque: "NCERT Fig. 1.22 — Torque on an Electric Dipole in a Uniform Electric Field",
+  parallel_wires: "NCERT Fig. 4.18 — Force Between Two Parallel Current-Carrying Conductors"
 };
 
 /**
@@ -882,7 +1032,11 @@ export const TEXTBOOK_DIAGRAM_LEGENDS = {
   pn_diode: "Key Formula: Forward bias lowers barrier V_b; Reverse bias widens depletion layer",
   rectifier: "Key Formula: Centre-tap full-wave rectifier · Output ripple frequency = 2f",
   faraday_lenz: "Key Formula: ε = −N(dΦ_B/dt) · Lenz's law enforces conservation of energy",
-  em_wave: "Key Formula: c = E₀ / B₀ = 1 / √(μ₀ε₀) · E ⊥ B ⊥ direction of propagation"
+  em_wave: "Key Formula: c = E₀ / B₀ = 1 / √(μ₀ε₀) · E ⊥ B ⊥ direction of propagation",
+  lens_maker: "Key Formula: 1/f = (n₂/n₁ − 1)(1/R₁ − 1/R₂) · Intermediate image I₁ at v₁ acts as virtual object for surface 2",
+  gauss_sheet: "Key Formula: EA + EA = σA / ε₀ ⇒ E = σ / (2ε₀) (Uniform & independent of distance r)",
+  dipole_torque: "Key Formula: τ = p × E = pE sinθ · F_net = 0 in uniform E · U = −pE cosθ",
+  parallel_wires: "Key Formula: F/l = μ₀ I₁ I₂ / (2πd) · Parallel currents attract; antiparallel currents repel"
 };
 
 const DIAGRAM_TOPIC_RULES = [
@@ -893,7 +1047,8 @@ const DIAGRAM_TOPIC_RULES = [
   ["microscope", /compound microscope/],
   ["telescope", /astronomical telescope|refracting telescope|magnifying power of.*telescope/],
   ["prism", /glass prism|angle of minimum deviation|prism formula|refracting prism/],
-  ["ray_lens", /lens maker|convex lens|concave lens|thin lens formula|focal length of.*lens|refracting surface/],
+  ["lens_maker", /lens maker|two spherical surfaces|refraction.*double convex|intermediate image.*lens/],
+  ["ray_lens", /convex lens|concave lens|thin lens formula|focal length of.*lens|image formation.*lens/],
   ["ydse", /young'?s double slit|ydse|fringe width|double slit/],
   ["bohr_spectrum", /lyman|balmer|paschen|hydrogen spectr|bohr.*energy level|bohr.*postulate/],
   ["binding_energy", /binding energy per nucleon|nuclear stability curve|mass defect.*nucle/],
@@ -902,13 +1057,16 @@ const DIAGRAM_TOPIC_RULES = [
   ["ac_generator", /a\.?c\.?\s*generator|alternating.*generator|slip ring/],
   ["lcr_circuit", /series lcr|lcr circuit|phasor diagram|impedance.*resonance|resonant frequency/],
   ["galvanometer", /moving coil galvanometer|radial magnetic field|convert.*galvanometer|current sensitivity/],
+  ["parallel_wires", /parallel.*current[- ]?carrying|two parallel.*wire|two parallel.*conductor|definition of.*ampere/],
   ["biot_savart_loop", /biot[- ]?savart|circular.*loop.*axis|magnetic field on the axis of.*circular/],
   ["wheatstone", /wheatstone bridge|metre bridge|balanced bridge/],
   ["capacitor_dielectric", /parallel plate capacitor|dielectric slab|capacitance.*dielectric/],
+  ["gauss_sheet", /infinite.*plane sheet|plane sheet.*charge|surface charge density.*gauss|pillbox/],
   ["gauss_cylinder", /infinite.*line charge|infinitely long.*wire|cylindrical gaussian|linear charge density/],
   ["gauss_sphere", /gauss'?s law|gauss'?s theorem|gaussian sphere|electric flux.*closed surface/],
   ["magnetic_dipole", /magnetic dipole|bar magnet|magnetic moment|current loop.*torque|m\s*=\s*nia/],
-  ["dipole", /electric dipole|axial line.*dipole|equatorial line.*dipole|torque on.*electric dipole/],
+  ["dipole_torque", /torque on.*electric dipole|electric dipole.*uniform.*field|dipole.*couple/],
+  ["dipole", /electric dipole|axial line.*dipole|equatorial line.*dipole/],
   ["coulomb_vector", /coulomb'?s law.*vector|vector form.*coulomb/]
 ];
 
@@ -931,6 +1089,12 @@ export function resolveRelevantDiagramKey(requestedKey, contextText = "", replyT
   const ctx = String(contextText || "").toLowerCase();
   const combined = `${ctx}
 ${String(replyText || "").toLowerCase()}`;
+
+  // Smart derivation-specific auto-upgrades (never show a generic diagram when an exact derivation diagram exists)
+  if (key === "ray_lens" && /lens maker|two spherical surfaces|r₁|r1.*r2/i.test(combined)) return "lens_maker";
+  if (key === "gauss_sphere" && /plane sheet|infinite sheet|surface charge density/i.test(ctx)) return "gauss_sheet";
+  if (key === "gauss_sphere" && /line charge|long.*wire|linear charge density/i.test(ctx)) return "gauss_cylinder";
+  if (key === "dipole" && /torque/i.test(ctx) && !/axial|equatorial/i.test(ctx)) return "dipole_torque";
 
   // Smart disambiguation: magnetic dipole vs electric dipole
   if (key === "dipole" && /magnetic dipole|bar magnet|magnetic moment|south pole|north pole|m\s*=\s*n?ia/i.test(combined) && !/electric dipole/i.test(ctx)) {

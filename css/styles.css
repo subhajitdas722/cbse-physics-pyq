@@ -4872,3 +4872,41 @@ body.dark-mode .theory-card-colorful .theory-formula-box code,
   .theory-hero-vibrant { padding: 16px !important; }
   .theory-mentor-card { flex: 1 1 100%; }
 }
+
+/* v7.3 Separate Background Custom Diagram Engine */
+.ai-bg-diag-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #eef2ff, #ecfeff, #eef2ff);
+  border: 1px dashed #6366f1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #312e81;
+}
+.ai-bg-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2.5px solid #c7d2fe;
+  border-top-color: #4f46e5;
+  border-radius: 50%;
+  animation: aiSpin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes aiSpin { to { transform: rotate(360deg); } }
+.ai-custom-fig { border-color: #a5b4fc !important; }
+.ai-fig-badge-custom { color: #4f46e5 !important; }
+.ai-custom-svg-wrap svg { max-width: 100%; height: auto; display: block; margin: 4px auto; }
+.ai-custom-fig-tools { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.ai-bg-diag-note {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 0.8rem;
+}

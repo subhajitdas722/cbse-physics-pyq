@@ -730,3 +730,129 @@ export async function verifyAndReleaseExamSubmission(submissionId, verifiedPatch
   }
   return patch;
 }
+
+
+/* ============================================================================
+   AUTO-GROWING AI QUESTION BANK VAULT (v5.8)
+   Saves every AI-generated exam question silently in the background with
+   deterministic fingerprint deduplication (Firestore + localStorage).
+   ============================================================================ */
+const LOCAL_AI_BANK_KEY = "cbse_phy_ai_qbank_v58";
+
+export function normalizeQuestionFingerprint(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function quickHashStr(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return "aiq_" + (h >>> 0).toString(36);
+}
+
+function readLocalAiBank() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_AI_BANK_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalAiBank(list) {
+  try {
+    localStorage.setItem(LOCAL_AI_BANK_KEY, JSON.stringify(list));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export async function saveGeneratedQuestionsToBank(questionsList = [], meta = {}) {
+  if (!Array.isArray(questionsList) || !questionsList.length) return 0;
+
+  const localBank = readLocalAiBank();
+  const existingIds = new Set(localBank.map((q) => q.id));
+  const existingPrints = new Set(localBank.map((q) => q.fingerprint || normalizeQuestionFingerprint(q.text)));
+
+  const toSave = [];
+  for (const q of questionsList) {
+    const fp = normalizeQuestionFingerprint(q.text);
+    if (!fp || fp.length < 18) continue;
+    const id = quickHashStr(`ch${q.chapterNo || 1}_${q.marks || 1}_${fp.slice(0, 140)}`);
+    if (existingIds.has(id) || existingPrints.has(fp)) continue;
+
+    const record = {
+      id,
+      fingerprint: fp,
+      chapter_no: Number(q.chapterNo) || 1,
+      marks: Number(q.marks) || 1,
+      section: String(q.section || (Number(q.marks) === 1 ? "A" : "B")).toUpperCase(),
+      q_type: String(q.type || (Number(q.marks) === 1 ? "mcq" : "subjective")).toLowerCase(),
+      text: String(q.text || ""),
+      options: Array.isArray(q.options) ? q.options : [],
+      correctOption: String(q.correctOption || ""),
+      diagramType: String(q.diagramType || "none"),
+      markingScheme: String(q.markingScheme || ""),
+      source: meta.source || "AI Competency Paper",
+      createdAt: new Date().toISOString()
+    };
+    existingIds.add(id);
+    existingPrints.add(fp);
+    localBank.unshift(record);
+    toSave.push(record);
+  }
+
+  if (toSave.length) {
+    writeLocalAiBank(localBank);
+    if (USE_FIREBASE) {
+      try {
+        await ensureFirebase();
+        await Promise.all(
+          toSave.map((item) =>
+            fbFsMod.setDoc(fbFsMod.doc(db, "ai_question_bank", item.id), item, { merge: true }).catch(() => {})
+          )
+        );
+      } catch {
+        // fail silently so background save never interrupts the user
+      }
+    }
+  }
+  return toSave.length;
+}
+
+export async function fetchAllAiBankQuestions() {
+  const localList = readLocalAiBank();
+  if (!USE_FIREBASE) return localList;
+  try {
+    await ensureFirebase();
+    const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "ai_question_bank"));
+    const map = new Map();
+    snap.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
+    for (const loc of localList) {
+      if (!map.has(loc.id)) map.set(loc.id, loc);
+    }
+    return [...map.values()].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  } catch {
+    return localList;
+  }
+}
+
+export async function deleteAiBankQuestion(qId) {
+  if (!qId) return;
+  const next = readLocalAiBank().filter((q) => q.id !== qId);
+  writeLocalAiBank(next);
+  if (USE_FIREBASE) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.deleteDoc(fbFsMod.doc(db, "ai_question_bank", qId));
+    } catch {
+      // ignore
+    }
+  }
+}

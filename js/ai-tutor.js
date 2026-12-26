@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — AI Physics Tutor, Adaptive Mock Analyzer & Handwritten Answer Evaluator (v5.7)
+ * CBSE Class XII Physics (042) — AI Physics Tutor, Adaptive Mock Analyzer & Handwritten Answer Evaluator (v5.8)
  * Created by Subhajit Das (The Future Scholars Academy · Physics Tuition by Subhajit · PHYLAB BY SUBHA)
  *
  * Features:
@@ -10,7 +10,7 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.7";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=5.8";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 const DIRECT_GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -450,7 +450,7 @@ export function analyzeStudentWeakSpots(questions, records) {
 }
 
 /**
- * Call Shared Cloudflare Worker Proxy (preferred) or Direct Gemini API (v5.7)
+ * Call Shared Cloudflare Worker Proxy (preferred) or Direct Gemini API (v5.8)
  */
 async function askGeminiLive(prompt, apiKey, imagePayload = null) {
   if (AI_PROXY_URL && !apiKey) {
@@ -500,7 +500,7 @@ async function askGeminiLive(prompt, apiKey, imagePayload = null) {
 }
 
 /* ============================================================================
-   QUESTION-CARD INLINE AI SOLUTION CACHE & GENERATOR (v5.7)
+   QUESTION-CARD INLINE AI SOLUTION CACHE & GENERATOR (v5.8)
    ============================================================================ */
 const AI_SOLUTIONS_CACHE_KEY = "cbse_phy_ai_solutions_v55";
 
@@ -711,7 +711,7 @@ function buildSmartLocalReply(userPrompt, questions, records, activeQuestion = n
 }
 
 /* ============================================================================
-   TEXTBOOK-GRADE MARKDOWN + KATEX EQUATIONS + TABLES RENDERER (v5.7)
+   TEXTBOOK-GRADE MARKDOWN + KATEX EQUATIONS + TABLES RENDERER (v5.8)
    ============================================================================ */
 function renderMathTex(tex, displayMode, escapeHtml) {
   const clean = String(tex || "").trim();

@@ -10,17 +10,22 @@ import {
   seedQuestionsFromJson,
   fetchAllStudents,
   fetchAllExamSubmissions,
-  verifyAndReleaseExamSubmission
-} from "./firebase-service.js?v=5.7";
-import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=5.7";
+  verifyAndReleaseExamSubmission,
+  fetchAllAiBankQuestions,
+  deleteAiBankQuestion,
+  normalizeQuestionFingerprint
+} from "./firebase-service.js?v=5.8";
+import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=5.8";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=5.7";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=5.8";
 
 const state = {
   user: null,
   questions: [],
   students: [],
   examSubmissions: [],
+  aiBankQuestions: [],
+  bankMatrixScope: "combined",
   selectedSubId: null,
   editingId: null,
   hwSelected: new Set()
@@ -150,14 +155,16 @@ async function checkAccessAndLoad() {
 
 async function refreshAllData() {
   try {
-    const [{ questions }, students, examSubs] = await Promise.all([
+    const [{ questions }, students, examSubs, aiBank] = await Promise.all([
       fetchAllQuestions(),
       fetchAllStudents(),
-      fetchAllExamSubmissions()
+      fetchAllExamSubmissions(),
+      fetchAllAiBankQuestions()
     ]);
     state.questions = questions;
     state.students = students;
     state.examSubmissions = examSubs || [];
+    state.aiBankQuestions = aiBank || [];
     populateChapterFilters();
     renderStats();
     renderQuestionsTable();
@@ -165,6 +172,7 @@ async function refreshAllData() {
     renderBatchAnalytics();
     renderHomeworkTable();
     renderExamVerificationQueue();
+    renderBankMatrixAndDuplicates();
   } catch (err) {
     showToast("Error loading data: " + err.message);
   }
@@ -456,6 +464,7 @@ async function init() {
       els.hwResultBox.classList.add("hidden");
       renderHomeworkTable();
     renderExamVerificationQueue();
+    renderBankMatrixAndDuplicates();
     });
     els.hwGenerateBtn.addEventListener("click", () => {
       if (!state.hwSelected.size) {
@@ -565,7 +574,7 @@ init();
 
 
 /* ============================================================================
-   ADMIN EXAM COPY VERIFICATION & RELEASE WORKSPACE (v5.7)
+   ADMIN EXAM COPY VERIFICATION & RELEASE WORKSPACE (v5.8)
    ============================================================================ */
 function renderExamVerificationQueue() {
   const rootEl = document.getElementById("adminExamVerifyRoot");
@@ -668,6 +677,7 @@ function renderExamVerificationQueue() {
     rootEl.querySelector("#admBackQueueBtn")?.addEventListener("click", () => {
       state.selectedSubId = null;
       renderExamVerificationQueue();
+    renderBankMatrixAndDuplicates();
     });
 
     rootEl.querySelector("#admPrintSubBtn")?.addEventListener("click", () => {
@@ -779,6 +789,269 @@ function renderExamVerificationQueue() {
     btn.addEventListener("click", () => {
       state.selectedSubId = btn.getAttribute("data-adm-open");
       renderExamVerificationQueue();
+    renderBankMatrixAndDuplicates();
+    });
+  });
+}
+
+
+/* ============================================================================
+   ADMIN CHAPTER-WISE & TYPE-WISE QUESTION BANK MATRIX + DUPLICATE CHECKER (v5.8)
+   ============================================================================ */
+const NCERT_CH_NAMES = {
+  1: "Electric Charges & Fields",
+  2: "Electrostatic Potential & Capacitance",
+  3: "Current Electricity",
+  4: "Moving Charges & Magnetism",
+  5: "Magnetism & Matter",
+  6: "Electromagnetic Induction",
+  7: "Alternating Current",
+  8: "Electromagnetic Waves",
+  9: "Ray Optics & Optical Instruments",
+  10: "Wave Optics",
+  11: "Dual Nature of Radiation & Matter",
+  12: "Atoms",
+  13: "Nuclei",
+  14: "Semiconductor Electronics"
+};
+
+function jaccardSimilarity(fpA, fpB) {
+  if (!fpA || !fpB) return 0;
+  if (fpA === fpB) return 1;
+  const setA = new Set(fpA.split(" ").filter((w) => w.length > 2));
+  const setB = new Set(fpB.split(" ").filter((w) => w.length > 2));
+  if (!setA.size || !setB.size) return 0;
+  let inter = 0;
+  for (const w of setA) if (setB.has(w)) inter++;
+  return inter / (setA.size + setB.size - inter);
+}
+
+function findDuplicateQuestionPairs(verifiedList, aiList) {
+  const unified = [
+    ...verifiedList.map((q) => ({
+      id: q.id,
+      bank: "verified",
+      chapter_no: Number(q.chapter_no) || 1,
+      marks: Number(q.marks) || 1,
+      text: String(q.question_text || "").replace(/<[^>]+>/g, " ").trim(),
+      fp: normalizeQuestionFingerprint(q.question_text)
+    })),
+    ...aiList.map((q) => ({
+      id: q.id,
+      bank: "ai_vault",
+      chapter_no: Number(q.chapter_no) || 1,
+      marks: Number(q.marks) || 1,
+      text: String(q.text || "").replace(/<[^>]+>/g, " ").trim(),
+      fp: q.fingerprint || normalizeQuestionFingerprint(q.text)
+    }))
+  ];
+
+  // Compare within same chapter for fast, accurate duplicate detection
+  const byChapter = new Map();
+  for (const item of unified) {
+    if (!byChapter.has(item.chapter_no)) byChapter.set(item.chapter_no, []);
+    byChapter.get(item.chapter_no).push(item);
+  }
+
+  const pairs = [];
+  for (const [, list] of byChapter.entries()) {
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const sim = jaccardSimilarity(list[i].fp, list[j].fp);
+        if (sim >= 0.78) {
+          pairs.push({
+            a: list[i],
+            b: list[j],
+            similarity: Math.round(sim * 100)
+          });
+        }
+      }
+    }
+  }
+  pairs.sort((x, y) => y.similarity - x.similarity);
+  return pairs;
+}
+
+function renderBankMatrixAndDuplicates() {
+  const rootEl = document.getElementById("adminBankAuditRoot");
+  if (!rootEl) return;
+
+  const verified = state.questions || [];
+  const aiVault = state.aiBankQuestions || [];
+  const scope = state.bankMatrixScope || "combined";
+  const dupPairs = findDuplicateQuestionPairs(verified, aiVault);
+
+  const rows = [];
+  const totals = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, ver: 0, ai: 0, all: 0 };
+
+  for (let ch = 1; ch <= 14; ch++) {
+    const vQs = verified.filter((q) => Number(q.chapter_no) === ch);
+    const aQs = aiVault.filter((q) => Number(q.chapter_no) === ch);
+    const activeSet = scope === "verified" ? vQs : scope === "ai_vault" ? aQs : [...vQs, ...aQs];
+
+    const m1 = activeSet.filter((q) => Number(q.marks) === 1).length;
+    const m2 = activeSet.filter((q) => Number(q.marks) === 2).length;
+    const m3 = activeSet.filter((q) => Number(q.marks) === 3).length;
+    const m4 = activeSet.filter((q) => Number(q.marks) === 4).length;
+    const m5 = activeSet.filter((q) => Number(q.marks) >= 5).length;
+
+    const r = { ch, name: NCERT_CH_NAMES[ch] || `Chapter ${ch}`, m1, m2, m3, m4, m5, ver: vQs.length, ai: aQs.length, all: vQs.length + aQs.length };
+    rows.push(r);
+    totals.m1 += m1;
+    totals.m2 += m2;
+    totals.m3 += m3;
+    totals.m4 += m4;
+    totals.m5 += m5;
+    totals.ver += r.ver;
+    totals.ai += r.ai;
+    totals.all += r.all;
+  }
+
+  rootEl.innerHTML = `
+    <div class="stats-grid" style="margin-bottom:16px;">
+      <div class="stat-card">
+        <div class="stat-label">Verified Board PYQs</div>
+        <div class="stat-value">${verified.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Auto-Saved AI Question Vault</div>
+        <div class="stat-value" style="color:#7c3aed;">${aiVault.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Combined Total Bank</div>
+        <div class="stat-value" style="color:var(--teal);">${verified.length + aiVault.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Duplicate Pairs Found</div>
+        <div class="stat-value" style="color:${dupPairs.length ? "#dc2626" : "#10b981"};">${dupPairs.length}</div>
+      </div>
+    </div>
+
+    <div class="results-toolbar" style="margin-bottom:12px;">
+      <div class="q-action-group">
+        <button type="button" class="v-ch-pill ${scope === "combined" ? "active" : ""}" data-bmscope="combined">Combined (${verified.length + aiVault.length})</button>
+        <button type="button" class="v-ch-pill ${scope === "verified" ? "active" : ""}" data-bmscope="verified">Verified PYQs (${verified.length})</button>
+        <button type="button" class="v-ch-pill ${scope === "ai_vault" ? "active" : ""}" data-bmscope="ai_vault">AI Auto-Saved Vault (${aiVault.length})</button>
+      </div>
+      <div class="q-action-group">
+        <button type="button" class="btn btn-secondary btn-sm" id="admExportAiBankBtn">Export AI Vault JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="admRescanBankBtn">&#128260; Re-Scan</button>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:22px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Chapter</th>
+            <th>1M MCQ</th>
+            <th>2M VSA</th>
+            <th>3M SA</th>
+            <th>4M Case</th>
+            <th>5M Long</th>
+            <th>Verified PYQs</th>
+            <th>AI Vault</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map(
+              (r) => `
+            <tr>
+              <td><strong>Ch ${String(r.ch).padStart(2, "0")}:</strong> ${escapeHtml(r.name)}</td>
+              <td>${r.m1}</td>
+              <td>${r.m2}</td>
+              <td>${r.m3}</td>
+              <td>${r.m4}</td>
+              <td>${r.m5}</td>
+              <td>${r.ver}</td>
+              <td style="color:#7c3aed;font-weight:700;">${r.ai}</td>
+              <td><strong>${r.all}</strong></td>
+            </tr>`
+            )
+            .join("")}
+          <tr style="background:rgba(37,99,235,0.08);font-weight:800;">
+            <td>GRAND TOTAL (ALL 14 CHAPTERS)</td>
+            <td>${totals.m1}</td>
+            <td>${totals.m2}</td>
+            <td>${totals.m3}</td>
+            <td>${totals.m4}</td>
+            <td>${totals.m5}</td>
+            <td>${totals.ver}</td>
+            <td style="color:#7c3aed;">${totals.ai}</td>
+            <td>${totals.all}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cexam-shell" style="padding:16px 18px;">
+      <div class="cexam-head" style="margin-bottom:10px;">
+        <div>
+          <span class="badge ${dupPairs.length ? "badge-amber" : "badge-teal"}">&#128269; SMART DUPLICATE CHECKER</span>
+          <h3 style="margin:6px 0 2px;">Exact &amp; Near-Duplicate Question Audit (&ge;78% Similarity)</h3>
+          <p>Automatically compares questions inside each chapter across both Verified PYQs and your growing AI Vault.</p>
+        </div>
+      </div>
+
+      ${
+        dupPairs.length
+          ? `<div class="cexam-checked-list">
+              ${dupPairs
+                .slice(0, 30)
+                .map(
+                  (pair) => `
+                <div class="cexam-checked-item">
+                  <div class="cexam-q-top">
+                    <strong>Ch ${pair.a.chapter_no} · ${pair.a.marks}M vs ${pair.b.marks}M</strong>
+                    <span class="badge ${pair.similarity >= 95 ? "badge-purple" : "badge-amber"}">${pair.similarity}% Match</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;font-size:0.83rem;">
+                    <div style="padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border);">
+                      <div style="margin-bottom:4px;"><span class="badge ${pair.a.bank === "verified" ? "badge-teal" : "badge-purple"}">${pair.a.bank === "verified" ? "Verified PYQ" : "AI Vault"}</span> <small>${escapeHtml(pair.a.id)}</small></div>
+                      <div>${escapeHtml(pair.a.text.slice(0, 180))}${pair.a.text.length > 180 ? "…" : ""}</div>
+                      ${pair.a.bank === "ai_vault" ? `<button type="button" class="btn btn-secondary btn-sm" style="margin-top:6px;color:#dc2626;" data-del-aiq="${escapeHtml(pair.a.id)}">Delete AI Duplicate</button>` : ""}
+                    </div>
+                    <div style="padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border);">
+                      <div style="margin-bottom:4px;"><span class="badge ${pair.b.bank === "verified" ? "badge-teal" : "badge-purple"}">${pair.b.bank === "verified" ? "Verified PYQ" : "AI Vault"}</span> <small>${escapeHtml(pair.b.id)}</small></div>
+                      <div>${escapeHtml(pair.b.text.slice(0, 180))}${pair.b.text.length > 180 ? "…" : ""}</div>
+                      ${pair.b.bank === "ai_vault" ? `<button type="button" class="btn btn-secondary btn-sm" style="margin-top:6px;color:#dc2626;" data-del-aiq="${escapeHtml(pair.b.id)}">Delete AI Duplicate</button>` : ""}
+                    </div>
+                  </div>
+                </div>`
+                )
+                .join("")}
+            </div>`
+          : `<div class="empty-state" style="padding:18px;">&#10003; Zero duplicate questions found across all ${verified.length + aiVault.length} questions! Your bank is clean.</div>`
+      }
+    </div>
+  `;
+
+  rootEl.querySelectorAll("[data-bmscope]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.bankMatrixScope = btn.getAttribute("data-bmscope");
+      renderBankMatrixAndDuplicates();
+    });
+  });
+
+  rootEl.querySelector("#admRescanBankBtn")?.addEventListener("click", () => refreshAllData());
+
+  rootEl.querySelector("#admExportAiBankBtn")?.addEventListener("click", () => {
+    downloadTextFile(
+      `cbse_physics_ai_question_vault_${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify({ exported_at: new Date().toISOString(), count: aiVault.length, questions: aiVault }, null, 2),
+      "application/json"
+    );
+    showToast(`Exported ${aiVault.length} AI Vault questions!`);
+  });
+
+  rootEl.querySelectorAll("[data-del-aiq]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const qid = btn.getAttribute("data-del-aiq");
+      await deleteAiBankQuestion(qid);
+      showToast("Duplicate removed from AI Question Vault!");
+      await refreshAllData();
     });
   });
 }

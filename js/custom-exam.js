@@ -1,13 +1,15 @@
 /**
  * CBSE Class XII Physics (042) — AI Custom Competency Exam Generator,
- * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.7)
+ * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.8)
  */
 
-import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=5.7";
+import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=5.8";
 import {
   saveExamSubmission,
-  fetchStudentExamSubmissions
-} from "./firebase-service.js?v=5.7";
+  fetchStudentExamSubmissions,
+  saveGeneratedQuestionsToBank
+} from "./firebase-service.js?v=5.8";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=5.8";
 
 export const TEACHER_BRAND = {
   name: "SUBHAJIT DAS",
@@ -43,105 +45,7 @@ const BLUEPRINTS = {
    EXAM-READY VECTOR SVG PHYSICS DIAGRAMS (CRISP B&W FOR SCREEN + A4 PRINT)
    ============================================================================ */
 export function renderPhysicsDiagramSvg(diagramType) {
-  const t = String(diagramType || "").toLowerCase();
-  if (!t || t === "none") return "";
-
-  if (t.includes("ray") || t.includes("lens") || t.includes("optics")) {
-    return `
-      <svg viewBox="0 0 360 130" class="exam-svg-diag" aria-label="Convex lens ray diagram">
-        <line x1="16" y1="68" x2="344" y2="68" stroke="#111" stroke-width="1.3" stroke-dasharray="4 3"/>
-        <path d="M180,16 Q196,68 180,120 Q164,68 180,16 Z" fill="none" stroke="#111" stroke-width="1.8"/>
-        <line x1="180" y1="16" x2="180" y2="120" stroke="#111" stroke-width="0.9" stroke-dasharray="2 2"/>
-        <circle cx="115" cy="68" r="2.5" fill="#111"/><text x="108" y="84" font-size="11" font-family="serif">F₁</text>
-        <circle cx="55" cy="68" r="2.5" fill="#111"/><text x="45" y="84" font-size="11" font-family="serif">2F₁</text>
-        <circle cx="245" cy="68" r="2.5" fill="#111"/><text x="240" y="84" font-size="11" font-family="serif">F₂</text>
-        <circle cx="305" cy="68" r="2.5" fill="#111"/><text x="296" y="84" font-size="11" font-family="serif">2F₂</text>
-        <line x1="78" y1="68" x2="78" y2="34" stroke="#111" stroke-width="2"/>
-        <polygon points="78,30 74,38 82,38" fill="#111"/><text x="64" y="34" font-size="11" font-family="serif">O</text>
-        <line x1="78" y1="34" x2="180" y2="34" stroke="#111" stroke-width="1.3"/>
-        <line x1="180" y1="34" x2="310" y2="102" stroke="#111" stroke-width="1.3"/>
-        <line x1="78" y1="34" x2="310" y2="102" stroke="#111" stroke-width="1.3"/>
-        <text x="174" y="13" font-size="10" font-family="serif">L</text>
-      </svg>`;
-  }
-  if (t.includes("lcr") || t.includes("ac") || t.includes("circuit")) {
-    return `
-      <svg viewBox="0 0 360 130" class="exam-svg-diag" aria-label="Series LCR AC circuit diagram">
-        <rect x="48" y="28" width="264" height="74" fill="none" stroke="#111" stroke-width="1.5"/>
-        <rect x="78" y="20" width="44" height="16" fill="#fff" stroke="#111" stroke-width="1.5"/>
-        <text x="95" y="15" font-size="11" font-family="serif">R</text>
-        <rect x="148" y="20" width="56" height="16" fill="#fff" stroke="none"/>
-        <path d="M148,28 Q155,14 162,28 Q169,14 176,28 Q183,14 190,28 Q197,14 204,28" fill="none" stroke="#111" stroke-width="1.6"/>
-        <text x="172" y="15" font-size="11" font-family="serif">L</text>
-        <rect x="238" y="20" width="20" height="16" fill="#fff" stroke="none"/>
-        <line x1="244" y1="16" x2="244" y2="40" stroke="#111" stroke-width="2"/>
-        <line x1="252" y1="16" x2="252" y2="40" stroke="#111" stroke-width="2"/>
-        <text x="243" y="13" font-size="11" font-family="serif">C</text>
-        <circle cx="180" cy="102" r="15" fill="#fff" stroke="#111" stroke-width="1.5"/>
-        <path d="M171,102 Q175,94 180,102 T189,102" fill="none" stroke="#111" stroke-width="1.4"/>
-        <text x="142" y="126" font-size="11" font-family="serif">V = V₀ sin(ωt)</text>
-      </svg>`;
-  }
-  if (t.includes("wheatstone") || t.includes("bridge") || t.includes("kirchhoff") || t.includes("resistor")) {
-    return `
-      <svg viewBox="0 0 340 135" class="exam-svg-diag" aria-label="Wheatstone bridge circuit">
-        <polygon points="170,18 265,68 170,118 75,68" fill="none" stroke="#111" stroke-width="1.6"/>
-        <line x1="170" y1="18" x2="170" y2="118" stroke="#111" stroke-width="1.3"/>
-        <circle cx="170" cy="68" r="12" fill="#fff" stroke="#111" stroke-width="1.4"/>
-        <text x="165" y="72" font-size="12" font-family="serif">G</text>
-        <text x="108" y="38" font-size="11" font-family="serif">P</text>
-        <text x="224" y="38" font-size="11" font-family="serif">Q</text>
-        <text x="108" y="106" font-size="11" font-family="serif">R</text>
-        <text x="224" y="106" font-size="11" font-family="serif">S</text>
-        <line x1="30" y1="68" x2="75" y2="68" stroke="#111" stroke-width="1.5"/>
-        <line x1="265" y1="68" x2="310" y2="68" stroke="#111" stroke-width="1.5"/>
-        <text x="20" y="72" font-size="11" font-family="serif">A</text>
-        <text x="314" y="72" font-size="11" font-family="serif">B</text>
-      </svg>`;
-  }
-  if (t.includes("diode") || t.includes("pn") || t.includes("semi") || t.includes("rectifier")) {
-    return `
-      <svg viewBox="0 0 340 120" class="exam-svg-diag" aria-label="p-n junction I-V characteristics">
-        <line x1="35" y1="68" x2="305" y2="68" stroke="#111" stroke-width="1.3"/>
-        <line x1="170" y1="12" x2="170" y2="112" stroke="#111" stroke-width="1.3"/>
-        <path d="M170,68 Q210,68 230,52 Q245,35 258,16" fill="none" stroke="#111" stroke-width="2"/>
-        <path d="M170,68 L95,72 Q82,73 78,105" fill="none" stroke="#111" stroke-width="2"/>
-        <text x="280" y="62" font-size="11" font-family="serif">+V (V)</text>
-        <text x="176" y="22" font-size="11" font-family="serif">+I (mA)</text>
-        <text x="42" y="62" font-size="11" font-family="serif">−V</text>
-        <text x="176" y="108" font-size="11" font-family="serif">−I (μA)</text>
-        <text x="218" y="82" font-size="10" font-family="serif">V_knee</text>
-        <text x="82" y="96" font-size="10" font-family="serif">V_br</text>
-      </svg>`;
-  }
-  if (t.includes("photoelectric") || t.includes("dual") || t.includes("stopping")) {
-    return `
-      <svg viewBox="0 0 340 125" class="exam-svg-diag" aria-label="Stopping potential vs frequency graph">
-        <line x1="50" y1="92" x2="310" y2="92" stroke="#111" stroke-width="1.4"/>
-        <line x1="90" y1="14" x2="90" y2="116" stroke="#111" stroke-width="1.4"/>
-        <line x1="138" y1="92" x2="270" y2="22" stroke="#111" stroke-width="2"/>
-        <line x1="90" y1="114" x2="138" y2="92" stroke="#111" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <text x="260" y="108" font-size="11" font-family="serif">Frequency (ν)</text>
-        <text x="16" y="26" font-size="11" font-family="serif">V₀ (V)</text>
-        <text x="134" y="106" font-size="11" font-family="serif">ν₀</text>
-        <text x="180" y="52" font-size="10" font-family="serif">Slope = h / e</text>
-      </svg>`;
-  }
-  // Default clean Electric Field / Dipole / Wave Graph diagram
-  return `
-    <svg viewBox="0 0 340 120" class="exam-svg-diag" aria-label="Electric dipole axial geometry">
-      <line x1="30" y1="64" x2="310" y2="64" stroke="#111" stroke-width="1.3" stroke-dasharray="4 3"/>
-      <circle cx="95" cy="64" r="9" fill="#fff" stroke="#111" stroke-width="1.6"/>
-      <text x="88" y="68" font-size="12" font-family="serif">−q</text>
-      <circle cx="185" cy="64" r="9" fill="#fff" stroke="#111" stroke-width="1.6"/>
-      <text x="178" y="68" font-size="12" font-family="serif">+q</text>
-      <line x1="140" y1="58" x2="140" y2="70" stroke="#111" stroke-width="1.4"/>
-      <text x="135" y="85" font-size="11" font-family="serif">O</text>
-      <text x="110" y="50" font-size="10" font-family="serif">a</text>
-      <text x="160" y="50" font-size="10" font-family="serif">a</text>
-      <circle cx="285" cy="64" r="3" fill="#111"/>
-      <text x="280" y="52" font-size="11" font-family="serif">P (r)</text>
-    </svg>`;
+  return renderTextbookDiagramSvg(diagramType);
 }
 
 function parseJsonFromAi(rawText) {
@@ -218,7 +122,7 @@ Return STRICT JSON ONLY with this exact schema:
       "text": "Question text with clean LaTeX math ($...$)",
       "options": ["Option A text", "Option B text", "Option C text", "Option D text"],
       "correctOption": "A",
-      "diagramType": "none | ray_lens | lcr_circuit | wheatstone | pn_diode | photoelectric | dipole",
+      "diagramType": "none | ray_lens | prism | ydse | lcr_circuit | wheatstone | rectifier | pn_diode | photoelectric | binding_energy | dipole",
       "markingScheme": "Concise official CBSE step-marking answer with LaTeX and SI units"
     }
   ]
@@ -259,6 +163,9 @@ Rules:
         markingScheme: String(q.markingScheme || "Refer to NCERT step-marking scheme.")
       };
     });
+    // Silently save all newly generated AI questions in the background to grow the Question Bank
+    saveGeneratedQuestionsToBank(normalized, { source: "Live AI Competency Paper" }).catch(() => {});
+
     return {
       id: `paper_${Date.now()}`,
       title: parsed.title || `CBSE Class XII Physics (${fullMarks} Marks)`,

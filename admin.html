@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <link rel="stylesheet" href="./css/styles.css?v=5.7" />
+  <link rel="stylesheet" href="./css/styles.css?v=5.8" />
 </head>
 <body>
   <div id="modeBanner" class="mode-banner hidden">
@@ -61,6 +61,7 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="tabQuestions">Manage Questions &amp; Answers</button>
         <button class="tab-btn" data-tab="tabExamVerify">&#128221; Exam Copy Verification</button>
+        <button class="tab-btn" data-tab="tabBankAudit">&#128218; Bank Matrix &amp; Duplicates</button>
         <button class="tab-btn" data-tab="tabStudents">Student Records</button>
         <button class="tab-btn" data-tab="tabAnalytics">Batch Analytics</button>
         <button class="tab-btn" data-tab="tabAssignments">Homework Builder</button>
@@ -101,9 +102,14 @@
         </div>
       </section>
 
-      <!-- TAB 1B: AI EXAM COPY VERIFICATION & RELEASE (v5.7) -->
+      <!-- TAB 1B: AI EXAM COPY VERIFICATION & RELEASE (v5.8) -->
       <section id="tabExamVerify" class="tab-panel">
         <div id="adminExamVerifyRoot"></div>
+      </section>
+
+      <!-- TAB 1C: CHAPTER-WISE & TYPE-WISE MATRIX + DUPLICATE DETECTOR (v5.8) -->
+      <section id="tabBankAudit" class="tab-panel">
+        <div id="adminBankAuditRoot"></div>
       </section>
 
       <!-- TAB 2: STUDENT RECORDS -->
@@ -347,6 +353,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/admin.js?v=5.7"></script>
+  <script type="module" src="./js/admin.js?v=5.8"></script>
 </body>
 </html>

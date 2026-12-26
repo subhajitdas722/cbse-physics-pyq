@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=7.6";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=7.6";
+import * as fbService from "./firebase-service.js?v=7.8";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=7.8";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,11 +7,11 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=7.6";
-import { createMockTestController } from "./mock-test.js?v=7.6";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=7.6";
-import { mountTheoryHub } from "./theory-hub.js?v=7.6";
-import { mountBoardBoosters } from "./board-boosters.js?v=7.6";
+} from "./physics-vault.js?v=7.8";
+import { createMockTestController } from "./mock-test.js?v=7.8";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=7.8";
+import { mountTheoryHub } from "./theory-hub.js?v=7.8";
+import { mountBoardBoosters } from "./board-boosters.js?v=7.8";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -22,14 +22,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=7.6";
+} from "./ai-tutor.js?v=7.8";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=7.6";
+} from "./student-tools.js?v=7.8";
 
 const {
   USE_FIREBASE,
@@ -747,9 +747,11 @@ function getQuestionTypeMeta(q, mcq) {
   if (mcq?.isAR) return { label: "Assertion–Reason", cls: "qtype-ar" };
   if (mcq) return { label: "Interactive MCQ", cls: "qtype-mcq" };
   const txt = q.question_text || "";
-  if (Number(q.marks) === 4 || /^Case\s+Study/i.test(txt)) return { label: "Case Study", cls: "qtype-case" };
+  const marks = Number(q.marks);
+  if (marks === 4 || /^Case\s+Study/i.test(txt)) return { label: "Case Study", cls: "qtype-case" };
+  if (marks === 1) return { label: "1M Objective", cls: "qtype-mcq" };
   if (/\*\*OR(?:\s*\([a-z0-9ivx]+\))?\*\*|\nOR\n/i.test(txt)) return { label: "Choice (OR)", cls: "qtype-or" };
-  if (/\([a-b]\)|\((?:i|ii)\)/i.test(txt)) return { label: "Multi-Part", cls: "qtype-sub" };
+  if (/\([a-b]\)|\((?:i|ii)\)/.test(txt)) return { label: "Multi-Part", cls: "qtype-sub" };
   return null;
 }
 
@@ -2132,7 +2134,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=7.6`
+        ? `./${q.diagram_path}?v=7.8`
         : null;
 
       const diagramHtml = imgUrl

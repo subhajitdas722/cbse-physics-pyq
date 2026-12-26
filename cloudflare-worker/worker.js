@@ -54,7 +54,7 @@ function corsHeaders(origin, allowedOrigin) {
 const DIAGRAM_SYSTEM_INSTRUCTION =
   "You are an expert NCERT Class XII Physics Technical Illustrator using a strict TWO-STEP GEOMETRY-BLUEPRINT workflow. " +
   "Given a student's physics question and the exact written theory/symbols, you MUST FIRST compute exact 2D pixel coordinates in a 'geometry_plan' object (verifying ray intersections, surface boundaries, arrow directions, and >=18px label clearance so NO text overlaps any line), and THEN render the exact inline vector SVG from those verified coordinates. " +
-  "Return STRICT JSON ONLY with keys in this exact order: { \"geometry_plan\": { \"elements\": [\"list of exact (x,y) coordinates of axes, lenses/surfaces, rays, and non-overlapping label positions\"] }, \"title\": \"short NCERT figure title\", \"caption\": \"1-line explanation linking exact diagram labels to the theory formula\", \"svg\": \"<svg viewBox=\\\"0 0 420 220\\\" xmlns=\\\"http://www.w3.org/2000/svg\\\">...</svg>\" }. " +
+  "Return STRICT JSON ONLY with keys in this exact order: { \"geometry_plan\": [\"4-6 brief (x,y) anchor coordinates for main elements & non-overlapping labels\"], \"title\": \"short NCERT figure title\", \"caption\": \"1-line explanation linking exact diagram labels to the theory formula\", \"svg\": \"<svg viewBox=\\\"0 0 420 220\\\" xmlns=\\\"http://www.w3.org/2000/svg\\\">...</svg>\" }. " +
   "SVG Rules: (1) Always use viewBox=\"0 0 420 220\" with a clean white background <rect width=\"420\" height=\"220\" fill=\"#ffffff\"/>; " +
   "(2) Include <defs> with arrow <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"#0f172a\"/></marker>; " +
   "(3) Use crisp #0f172a lines for main geometry, #1d4ed8 blue for electric/magnetic fields or incident rays, #b91c1c red for forces/emergent rays/images, stroke-dasharray=\"5 3\" for normals/virtual rays/Gaussian surfaces; " +
@@ -71,11 +71,18 @@ async function callGeminiModel(modelId, apiKey, parts, jsonMode = false, customS
   if (jsonMode) {
     payload.generationConfig = { responseMimeType: "application/json" };
   }
-  return fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort("upstream_timeout"), 24000);
+  try {
+    return await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function callGeminiWithFailover(primaryModel, apiKey, parts, jsonMode = false, customSystemInstruction = "") {
@@ -84,13 +91,18 @@ async function callGeminiWithFailover(primaryModel, apiKey, parts, jsonMode = fa
   let usedModel = chain[0];
   for (const modelId of chain) {
     usedModel = modelId;
-    const res = await callGeminiModel(modelId, apiKey, parts, jsonMode, customSystemInstruction);
-    if (res.ok) {
-      return { res, model: modelId };
-    }
-    lastRes = res;
-    if (![404, 429, 500, 502, 503, 504].includes(res.status)) {
-      break;
+    try {
+      const res = await callGeminiModel(modelId, apiKey, parts, jsonMode, customSystemInstruction);
+      if (res.ok) {
+        return { res, model: modelId };
+      }
+      lastRes = res;
+      if (![404, 429, 500, 502, 503, 504].includes(res.status)) {
+        break;
+      }
+    } catch {
+      // Upstream model timed out or network stalled — immediately fail over to next model in chain
+      lastRes = new Response(JSON.stringify({ error: { message: `${modelId} timed out` } }), { status: 504 });
     }
   }
   return { res: lastRes, model: usedModel };

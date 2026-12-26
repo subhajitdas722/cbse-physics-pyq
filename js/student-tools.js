@@ -7,7 +7,7 @@
  *  4. Hands-Free Audio Revision Mode (Web Speech API)
  */
 
-import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=6.7";
+import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=7.0";
 import {
   TTS_VOICES,
   getSelectedTtsVoice,
@@ -17,7 +17,7 @@ import {
   pauseHumanAiVoice,
   resumeHumanAiVoice,
   setHumanAiVoiceRate
-} from "./ai-tutor.js?v=6.7";
+} from "./ai-tutor.js?v=7.0";
 
 const BLITZ_BEST_KEY = "cbse_phy_blitz_best_v52";
 const FLASH_MASTERED_KEY = "cbse_phy_flash_mastered_v52";

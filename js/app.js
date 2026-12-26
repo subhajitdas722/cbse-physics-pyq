@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=6.7";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=6.7";
+import * as fbService from "./firebase-service.js?v=7.0";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=7.0";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,11 +7,11 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=6.7";
-import { createMockTestController } from "./mock-test.js?v=6.7";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=6.7";
-import { mountTheoryHub } from "./theory-hub.js?v=6.7";
-import { mountBoardBoosters } from "./board-boosters.js?v=6.7";
+} from "./physics-vault.js?v=7.0";
+import { createMockTestController } from "./mock-test.js?v=7.0";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=7.0";
+import { mountTheoryHub } from "./theory-hub.js?v=7.0";
+import { mountBoardBoosters } from "./board-boosters.js?v=7.0";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -22,14 +22,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=6.7";
+} from "./ai-tutor.js?v=7.0";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=6.7";
+} from "./student-tools.js?v=7.0";
 
 const {
   USE_FIREBASE,
@@ -562,7 +562,7 @@ function renderSubpartsBlock(rawText, isCaseStudy = false, caseMeta = null) {
   let text = normalizeJoinedSubLabels(rawText).trim();
   let caseHeaderHtml = "";
 
-  const csMatch = text.match(/^Case\s+Study\s*\(([^)]+)\)\s*:\s*(.*)$/is);
+  const csMatch = text.match(/^Case\s+Study\s*\((.+?)\)\s*:\s*(.*)$/is);
   if (csMatch) {
     caseHeaderHtml = `
       <div class="case-study-banner">
@@ -575,11 +575,19 @@ function renderSubpartsBlock(rawText, isCaseStudy = false, caseMeta = null) {
   }
 
   if (isCaseStudy) {
+    if (!caseHeaderHtml) {
+      caseHeaderHtml = `
+        <div class="case-study-banner">
+          <span class="case-study-pill">CASE STUDY</span>
+          <span class="case-study-title">Read the passage carefully and answer the questions that follow</span>
+        </div>
+      `;
+    }
     const romanFirst = splitBySequentialLabels(text, ["i", "ii", "iii", "iv", "v"]);
     if (romanFirst) {
       return `
         ${caseHeaderHtml}
-        ${romanFirst.intro ? `<div class="q-text q-intro-text">${formatRichText(romanFirst.intro)}</div>` : ""}
+        ${romanFirst.intro ? `<div class="q-text q-intro-text case-study-passage" style="background:#fffbeb;border-left:4px solid #d97706;padding:12px 15px;border-radius:8px;margin:8px 0 12px;line-height:1.65;color:#1e293b;">${formatRichText(romanFirst.intro)}</div>` : ""}
         <div class="subpart-stack level-roman">
           ${romanFirst.items
             .map((item, idx) => {
@@ -2122,7 +2130,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=6.7`
+        ? `./${q.diagram_path}?v=7.0`
         : null;
 
       const diagramHtml = imgUrl

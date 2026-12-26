@@ -3,9 +3,10 @@
  * PYQ-Analyzed Upcoming Important Topics Engine, and Daily Board Theory Hub (v5.9)
  */
 
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=6.7";
-import { speakWithHumanAiVoice } from "./ai-tutor.js?v=6.7";
-import { fetchCloudTheoryTopics } from "./firebase-service.js?v=6.7";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=7.0";
+import { speakWithHumanAiVoice } from "./ai-tutor.js?v=7.0";
+import { fetchCloudTheoryTopics } from "./firebase-service.js?v=7.0";
+import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=7.0";
 
 export const CBSE_SYLLABUS_2026_27 = {
   session: "2026–27",
@@ -191,123 +192,9 @@ export function computeUpcomingImportantTopics(questions = []) {
 }
 
 /* ============================================================================
-   DAY 1 BUILT-IN STARTER PACK (4 COMPLETE CHAPTER 1 TOPICS WITH TEXTBOOK SVGs)
+   COMPLETE 14-CHAPTER ENGAGING THEORY BANK (RE-EXPORTED FOR COMPATIBILITY)
    ============================================================================ */
-export const SEED_THEORY_TOPICS = [
-  {
-    id: "ch1_t1_coulomb_vector",
-    chapterNo: 1,
-    chapterName: "Electric Charges & Fields",
-    topicCode: "1.1",
-    title: "Coulomb's Law in Vector Form & Superposition Principle",
-    dayBatch: "Day 1 · 2026-12-26",
-    priority: "🔥 Must-Do 2027",
-    ncertRef: "NCERT Ch 1 · Sec 1.6 – 1.7",
-    diagramType: "coulomb_vector",
-    diagramCaption: "Fig. 1.1: Position vectors r₁, r₂ and equal & opposite electrostatic forces F₁₂ = −F₂₁.",
-    conceptSummary:
-      "The electrostatic force between two stationary point charges q₁ and q₂ separated by distance r is directly proportional to the product of their magnitudes and inversely proportional to r². Vector form proves that Coulomb's force is a central force obeying Newton's Third Law.",
-    keyPoints: [
-      "<strong>Vector Form:</strong> Force on q₂ due to q₁ is <code>F₂₁ = (1 / 4πε₀) · (q₁q₂ / |r₂₁|²) r̂₂₁</code>, where <code>r₂₁ = r₂ − r₁</code>.",
-      "<strong>Newton's 3rd Law Proof:</strong> Since <code>r̂₁₂ = −r̂₂₁</code>, it follows directly that <code>F₁₂ = −F₂₁</code> (equal in magnitude, opposite in direction, acting along the line joining the charges).",
-      "<strong>Dielectric Medium Effect:</strong> In a medium of dielectric constant <code>K = ε / ε₀</code>, the force reduces by a factor of <code>K</code>: <code>F_med = F_vac / K</code>.",
-      "<strong>Superposition Principle:</strong> Total force on any charge is the vector sum of individual forces due to all other charges; each two-body interaction is unaffected by the presence of other charges."
-    ],
-    formulas: [
-      "F = (1 / 4πε₀) · (|q₁q₂| / r²),  where 1 / 4πε₀ = 9 × 10⁹ N·m²·C⁻²",
-      "ε₀ = 8.854 × 10⁻¹² C²·N⁻¹·m⁻²",
-      "F_net = F₁₂ + F₁₃ + ... + F₁ₙ  (Vector Addition)"
-    ],
-    boardTrap:
-      "In F vs 1/r² graphs, the slope is k|q₁q₂|. A positive slope indicates repulsion (like charges, q₁q₂ > 0) and a negative slope indicates attraction (unlike charges, q₁q₂ < 0). Always check the sign of charges before comparing magnitudes!",
-    pyqKeywords: ["coulomb", "1/r", "superposition", "force"]
-  },
-  {
-    id: "ch1_t2_electric_dipole",
-    chapterNo: 1,
-    chapterName: "Electric Charges & Fields",
-    topicCode: "1.2",
-    title: "Electric Dipole: Axial & Equatorial Field + Torque in Uniform Field",
-    dayBatch: "Day 1 · 2026-12-26",
-    priority: "🔥 Must-Do 2027",
-    ncertRef: "NCERT Ch 1 · Sec 1.11 – 1.12",
-    diagramType: "dipole",
-    diagramCaption: "Fig. 1.2: Electric dipole (−q, +q separated by 2a) and resultant field at axial point P.",
-    conceptSummary:
-      "An electric dipole consists of two equal and opposite point charges (−q and +q) separated by a small distance 2a. Its dipole moment p = q(2a) is a vector directed from −q to +q.",
-    keyPoints: [
-      "<strong>Axial Line Derivation:</strong> At distance r from center O, <code>E₊q = kq/(r − a)²</code> (along p̂) and <code>E₋q = kq/(r + a)²</code> (opposite to p̂). Subtracting gives <code>E_axial = (1/4πε₀) · 2pr / (r² − a²)²</code>.",
-      "<strong>Short Dipole Approximation (r ≫ a):</strong> <code>E_axial = 2kp / r³</code> (along <code>p</code>) and <code>E_equatorial = kp / r³</code> (antiparallel to <code>p</code>). Notice the <strong>2 : 1 ratio</strong> (<code>E_axial = 2 E_eq</code>).",
-      "<strong>Torque in Uniform Electric Field:</strong> Net force <code>F_net = +qE − qE = 0</code>, so no translational motion. The couple produces torque <code>τ = p × E</code> with magnitude <code>τ = pE sinθ</code>.",
-      "<strong>Equilibrium Positions:</strong> <code>θ = 0°</code> → Stable equilibrium (<code>τ = 0, U = −pE</code> minimum); <code>θ = 180°</code> → Unstable equilibrium (<code>τ = 0, U = +pE</code> maximum)."
-    ],
-    formulas: [
-      "p = q · (2a)   [SI Unit: C·m, direction: −q to +q]",
-      "E_axial = (1 / 4πε₀) · (2p / r³)   (for r ≫ a)",
-      "E_eq = −(1 / 4πε₀) · (p / r³)   (for r ≫ a)",
-      "τ = p × E  ⇒  |τ| = pE sinθ   [Max torque at θ = 90°]"
-    ],
-    boardTrap:
-      "CBSE examiners frequently ask what happens to a dipole in a NON-UNIFORM electric field: it experiences BOTH a net translational force AND a torque! Only in a uniform field is net force zero.",
-    pyqKeywords: ["dipole", "axial", "equatorial", "torque"]
-  },
-  {
-    id: "ch1_t3_gauss_law",
-    chapterNo: 1,
-    chapterName: "Electric Charges & Fields",
-    topicCode: "1.3",
-    title: "Electric Flux & Gauss's Theorem (Statement, Proof & Key Properties)",
-    dayBatch: "Day 1 · 2026-12-26",
-    priority: "🔥 Must-Do 2027",
-    ncertRef: "NCERT Ch 1 · Sec 1.10 & 1.14",
-    diagramType: "gauss_sphere",
-    diagramCaption: "Fig. 1.3: Spherical Gaussian surface of radius r enclosing +q with E parallel to dS everywhere.",
-    conceptSummary:
-      "Gauss's Law states that the total outward electric flux through any closed surface (Gaussian surface) in vacuum equals 1/ε₀ times the net charge enclosed inside that surface.",
-    keyPoints: [
-      "<strong>Electric Flux:</strong> Scalar quantity defined as <code>Φ = ∮ E · dS = ∮ E dS cosθ</code> (SI Unit: <code>N·m²·C⁻¹</code> or <code>V·m</code>). Area vector <code>dS</code> always points outward normal to a closed surface.",
-      "<strong>Proof for Point Charge +q:</strong> Take a concentric sphere of radius r. Everywhere on the sphere, <code>E = q / (4πε₀r²)</code> and <code>θ = 0°</code>. Thus <code>Φ = E ∮ dS = [q / (4πε₀r²)] × (4πr²) = q / ε₀</code>.",
-      "<strong>Shape & Size Independence:</strong> Flux depends ONLY on <code>q_enclosed</code>, not on the radius or shape of the Gaussian surface (doubling radius keeps flux unchanged!).",
-      "<strong>External Charges:</strong> Charges outside the Gaussian surface contribute to the electric field <code>E</code> on the surface, but their net contribution to total closed flux <code>Φ</code> is strictly zero."
-    ],
-    formulas: [
-      "Φ_E = ∮ E · dS = q_enclosed / ε₀",
-      "SI Unit of Flux: N·m²·C⁻¹  or  V·m",
-      "Flux through one face of a cube with charge q at center: Φ_face = q / (6ε₀)"
-    ],
-    boardTrap:
-      "A classic 1M/2M CBSE trap: If the radius of a Gaussian sphere enclosing +q is doubled, how does the electric flux change? Answer: Flux remains UNCHANGED (q/ε₀), though electric field E becomes 1/4th!",
-    pyqKeywords: ["gauss", "flux", "cube", "enclosed"]
-  },
-  {
-    id: "ch1_t4_gauss_applications",
-    chapterNo: 1,
-    chapterName: "Electric Charges & Fields",
-    topicCode: "1.4",
-    title: "Applications of Gauss's Law: Infinite Line Charge & Infinite Plane Sheet",
-    dayBatch: "Day 1 · 2026-12-26",
-    priority: "🔥 Must-Do 2027",
-    ncertRef: "NCERT Ch 1 · Sec 1.15.1 – 1.15.2",
-    diagramType: "gauss_cylinder",
-    diagramCaption: "Fig. 1.4: Coaxial cylindrical Gaussian surface of radius r and length l around line charge λ.",
-    conceptSummary:
-      "Using symmetry to choose a Gaussian surface where E is either constant and parallel to dS or perpendicular to dS lets us derive electric fields of continuous charge distributions in 4 clean steps.",
-    keyPoints: [
-      "<strong>1. Infinitely Long Straight Wire (Linear Charge Density λ):</strong> Choose a coaxial cylinder of radius r and length l. Flat circular caps have <code>E ⊥ dS</code> (flux = 0). Curved surface has <code>E ∥ dS</code>, so <code>E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r)</code>.",
-      "<strong>Graph for Line Charge:</strong> <code>E ∝ 1/r</code> (rectangular hyperbola); E vs <code>1/r</code> is a straight line through origin with slope <code>λ / (2πε₀)</code>.",
-      "<strong>2. Uniformly Charged Infinite Plane Sheet (Surface Density σ):</strong> Choose a cylindrical pillbox of cross-section A piercing the sheet. Flux passes only through the two flat ends: <code>EA + EA = σA / ε₀ ⇒ E = σ / (2ε₀)</code>.",
-      "<strong>Key Feature of Plane Sheet:</strong> The electric field <code>E = σ / (2ε₀)</code> is <strong>uniform and independent of distance r</strong> from the sheet!"
-    ],
-    formulas: [
-      "Infinite Line Charge:  E = λ / (2πε₀r)  =  2kλ / r",
-      "Infinite Plane Sheet:  E = σ / (2ε₀)   (Independent of r)",
-      "Between two opposite parallel sheets (+σ, −σ):  E_between = σ / ε₀,  E_outside = 0"
-    ],
-    boardTrap:
-      "Students often confuse a single thin plane sheet (E = σ / 2ε₀) with a charged conducting plate (E = σ / ε₀). Always read carefully whether the question says 'thin plane sheet' or 'conducting plate'!",
-    pyqKeywords: ["line charge", "plane sheet", "infinite", "cylindrical"]
-  }
-];
+export const SEED_THEORY_TOPICS = MASTER_THEORY_TOPICS;
 
 /* ============================================================================
    OFFICIAL SYLLABUS MODAL (ACCESSIBLE FROM DASHBOARD & THEORY HUB)
@@ -401,8 +288,21 @@ export function openOfficialSyllabusModal(escapeHtml) {
 }
 
 /* ============================================================================
-   DAILY BOARD THEORY HUB MOUNT (TOPIC-BY-TOPIC WITH TEXTBOOK SVG DIAGRAMS)
+   COLOURFUL INTERACTIVE MASTER THEORY HUB (ALL 14 NCERT CHAPTERS · v7.0)
    ============================================================================ */
+function getThemeForTopic(topic) {
+  if (topic?.unitTheme && UNIT_THEMES[topic.unitTheme]) return UNIT_THEMES[topic.unitTheme];
+  const ch = Number(topic?.chapterNo) || 1;
+  if (ch <= 2) return UNIT_THEMES.electrostatics;
+  if (ch === 3) return UNIT_THEMES.current;
+  if (ch <= 5) return UNIT_THEMES.magnetism;
+  if (ch <= 7) return UNIT_THEMES.emi_ac;
+  if (ch === 8) return UNIT_THEMES.em_waves;
+  if (ch <= 10) return UNIT_THEMES.optics;
+  if (ch <= 13) return UNIT_THEMES.modern;
+  return UNIT_THEMES.semiconductor;
+}
+
 export async function mountTheoryHub({
   containerEl,
   questions,
@@ -422,7 +322,8 @@ export async function mountTheoryHub({
     return String(a.topicCode || a.title).localeCompare(String(b.topicCode || b.title));
   });
 
-  let activeChapter = 0; // 0 = All published topics
+  let activeChapter = 0; // 0 = All 14 chapters
+  let searchQuery = "";
 
   function printSingleTopic(topic) {
     const win = window.open("", "_blank");
@@ -430,38 +331,52 @@ export async function mountTheoryHub({
       showToast("Please allow pop-ups to print this theory sheet.");
       return;
     }
+    const theme = getThemeForTopic(topic);
+    const legend = topic.diagramType ? TEXTBOOK_DIAGRAM_LEGENDS[topic.diagramType] || "" : "";
     const diagHtml =
       topic.diagramType && topic.diagramType !== "none"
-        ? `<div class="diag">${renderTextbookDiagramSvg(topic.diagramType)}<div class="cap">${escapeHtml(topic.diagramCaption || "")}</div></div>`
+        ? `<div class="diag">${renderTextbookDiagramSvg(topic.diagramType)}<div class="cap">${escapeHtml(topic.diagramCaption || "")}</div>${legend ? `<div class="legend">${escapeHtml(legend)}</div>` : ""}</div>`
         : "";
     win.document.write(`<!DOCTYPE html>
-<html><head><meta charset="UTF-8" /><title>Ch ${topic.chapterNo} · ${escapeHtml(topic.title)}</title>
+<html><head><meta charset="UTF-8" /><title>Ch ${topic.chapterNo} · ${escapeHtml(topic.title)} — Subhajit Das</title>
 <style>
-  @page { size: A4; margin: 14mm; }
-  body { font-family: "Times New Roman", Georgia, serif; color: #111; line-height: 1.5; max-width: 780px; margin: 0 auto; padding: 16px; }
-  .head { border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 12px; }
-  .head h2 { margin: 4px 0; font-size: 16pt; }
-  .meta { font-size: 10pt; color: #333; display: flex; justify-content: space-between; flex-wrap: wrap; }
-  .diag { text-align: center; margin: 12px 0; }
-  .exam-svg-diag { max-width: 360px; height: auto; border: 1px solid #ccc; padding: 6px; }
-  .cap { font-size: 9.5pt; font-style: italic; margin-top: 3px; }
-  .box { border: 1px solid #333; padding: 8px 12px; margin: 10px 0; background: #fafafa; }
-  .trap { border-left: 4px solid #b45309; padding: 8px 12px; background: #fffbeb; margin-top: 10px; }
-  .foot { margin-top: 18px; border-top: 1px solid #333; padding-top: 6px; font-size: 9.5pt; display: flex; justify-content: space-between; }
+  @page { size: A4; margin: 13mm; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #0f172a; line-height: 1.55; max-width: 790px; margin: 0 auto; padding: 14px; }
+  .banner { background: linear-gradient(135deg, ${theme.accent}, ${theme.accent2}); color: #fff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .banner-top { display: flex; justify-content: space-between; font-size: 9.5pt; opacity: 0.92; margin-bottom: 4px; }
+  .banner h2 { margin: 2px 0 4px; font-size: 15.5pt; }
+  .banner-author { font-size: 9pt; opacity: 0.95; border-top: 1px solid rgba(255,255,255,0.28); padding-top: 6px; margin-top: 6px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .hook { background: ${theme.soft}; border-left: 4px solid ${theme.accent}; padding: 9px 13px; border-radius: 6px; margin: 10px 0; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .intuition { background: #f0fdf4; border-left: 4px solid #10b981; padding: 8px 13px; border-radius: 6px; margin: 10px 0; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .diag { text-align: center; margin: 12px 0; padding: 10px; border: 1.5px solid ${theme.border}; border-radius: 8px; background: #fff; }
+  .exam-svg-diag { max-width: 380px; height: auto; }
+  .cap { font-size: 9.2pt; font-style: italic; color: #334155; margin-top: 4px; }
+  .legend { font-size: 9pt; font-weight: 600; color: ${theme.accent}; margin-top: 3px; }
+  .box { border: 1.5px solid ${theme.border}; background: ${theme.soft}; padding: 9px 14px; border-radius: 8px; margin: 11px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .trap { border-left: 4px solid #d97706; padding: 9px 13px; background: #fffbeb; border-radius: 6px; margin-top: 10px; font-size: 9.8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .qc { border: 1px dashed ${theme.accent}; padding: 9px 13px; border-radius: 6px; margin-top: 10px; font-size: 9.8pt; }
+  .foot { margin-top: 16px; border-top: 2px solid ${theme.accent}; padding-top: 7px; font-size: 9pt; color: #334155; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin-bottom: 5px; font-size: 10pt; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 9.5pt; }
   @media print { .no-print { display: none; } }
 </style></head><body>
-  <div class="no-print" style="text-align:right;margin-bottom:10px;"><button onclick="window.print()">&#128424; Print / Save PDF</button></div>
-  <div class="head">
-    <div class="meta"><span>CBSE Class XII Physics (042) · Ch ${topic.chapterNo}: ${escapeHtml(topic.chapterName)}</span><span>${escapeHtml(topic.ncertRef)}</span></div>
-    <h2>Topic ${escapeHtml(topic.topicCode)}: ${escapeHtml(topic.title)}</h2>
+  <div class="no-print" style="text-align:right;margin-bottom:10px;"><button onclick="window.print()" style="padding:7px 14px;border-radius:6px;border:none;background:${theme.accent};color:#fff;font-weight:600;cursor:pointer;">&#128424; Print / Save Colour PDF</button></div>
+  <div class="banner">
+    <div class="banner-top"><span>CBSE Class XII Physics (042) · Ch ${topic.chapterNo}: ${escapeHtml(topic.chapterName)}</span><span>${escapeHtml(topic.ncertRef || "")}</span></div>
+    <h2>Topic ${escapeHtml(topic.topicCode || "")}: ${escapeHtml(topic.title)}</h2>
+    <div class="banner-author"><span><strong>Curated by SUBHAJIT DAS</strong> · PGT Physics, The Future Scholars Academy</span><span>Physics Tuition by Subhajit · &#128222; 8293425307</span></div>
   </div>
-  <p>${escapeHtml(topic.conceptSummary)}</p>
+  ${topic.realLifeHook ? `<div class="hook"><strong>&#128161; Why It Matters in Real Life:</strong> ${escapeHtml(topic.realLifeHook)}</div>` : ""}
+  ${topic.intuition ? `<div class="intuition"><strong>&#129504; 10-Second Mental Picture:</strong> ${escapeHtml(topic.intuition)}</div>` : ""}
+  <p style="font-size:10.2pt;">${escapeHtml(topic.conceptSummary)}</p>
   ${diagHtml}
-  <h3>Key Board Points &amp; Derivation Steps</h3>
+  <h3 style="color:${theme.accent};margin:12px 0 6px;font-size:11.5pt;">&#128214; Board-Ready Concepts &amp; Step-by-Step Derivations</h3>
   <ul>${(topic.keyPoints || []).map((kp) => `<li>${kp}</li>`).join("")}</ul>
-  <div class="box"><strong>NCERT Formula Box:</strong><ul>${(topic.formulas || []).map((fm) => `<li><code>${escapeHtml(fm)}</code></li>`).join("")}</ul></div>
-  ${topic.boardTrap ? `<div class="trap"><strong>CBSE Examiner Trap:</strong> ${escapeHtml(topic.boardTrap)}</div>` : ""}
-  <div class="foot"><span><strong>SUBHAJIT DAS</strong> · PGT Physics at "The Future Scholars Academy"</span><span>Contact: 8293425307</span></div>
+  <div class="box"><strong style="color:${theme.accent};">&#128208; Key NCERT Formulas &amp; Units:</strong><ul>${(topic.formulas || []).map((fm) => `<li><code>${escapeHtml(fm)}</code></li>`).join("")}</ul></div>
+  ${topic.boardTrap ? `<div class="trap"><strong>&#9888;&#65039; CBSE Examiner Trap:</strong> ${escapeHtml(topic.boardTrap)}</div>` : ""}
+  ${topic.quickCheck ? `<div class="qc"><strong>&#127919; Quick Self-Check:</strong> ${escapeHtml(topic.quickCheck.q)}<br/><strong>Answer:</strong> ${escapeHtml(topic.quickCheck.a)}</div>` : ""}
+  <div class="foot"><span><strong>SUBHAJIT DAS</strong> · PGT Physics at "The Future Scholars Academy"</span><span>YouTube: &#2477;&#2503;&#2476;&#2503; &#2470;&#2503;&#2454;&#2503;&#2459;&#2507; ? · Contact: 8293425307</span></div>
 </body></html>`);
     win.document.close();
   }
@@ -469,35 +384,59 @@ export async function mountTheoryHub({
   function render() {
     const countsByCh = {};
     for (const t of allTopics) countsByCh[t.chapterNo] = (countsByCh[t.chapterNo] || 0) + 1;
-    const visible = activeChapter === 0 ? allTopics : allTopics.filter((t) => t.chapterNo === activeChapter);
+
+    const qLower = searchQuery.trim().toLowerCase();
+    const visible = allTopics.filter((t) => {
+      if (activeChapter !== 0 && t.chapterNo !== activeChapter) return false;
+      if (!qLower) return true;
+      const hay = `${t.title} ${t.chapterName} ${t.conceptSummary} ${t.realLifeHook || ""} ${t.intuition || ""} ${(t.formulas || []).join(" ")} ${(t.pyqKeywords || []).join(" ")}`.toLowerCase();
+      return hay.includes(qLower);
+    });
+
+    const diagCount = allTopics.filter((t) => t.diagramType && t.diagramType !== "none").length;
 
     containerEl.innerHTML = `
       <div class="theory-hub-shell">
-        <div class="theory-hub-hero">
-          <div>
-            <span class="badge badge-purple">&#128214; DAILY BOARD THEORY HUB · DRIP-UPDATED</span>
-            <h2>Topic-Wise NCERT Detailed Theory &amp; Textbook Diagrams</h2>
-            <p>Crisp, board-ready derivations, vector textbook diagrams, formulas, and CBSE examiner traps — updated with <strong>3–4 high-yield topics daily</strong> so students revise steadily without overwhelm.</p>
+        <div class="theory-hub-hero theory-hero-vibrant">
+          <div class="theory-hero-left">
+            <span class="theory-hero-pill">&#10024; COMPLETE 14-CHAPTER VISUAL MASTER THEORY · CBSE 042</span>
+            <h2>Colourful, Story-Driven NCERT Physics Theory &amp; Diagrams</h2>
+            <p>Read Physics like an exciting story — every topic pairs a <strong>real-life hook</strong>, a <strong>10-second mental picture</strong>, crisp <strong>NCERT vector diagrams</strong>, board derivations, examiner traps, and an interactive self-check quiz.</p>
+            <div class="theory-hero-stats">
+              <span class="th-stat-chip">&#128218; <strong>14 / 14</strong> NCERT Chapters</span>
+              <span class="th-stat-chip">&#127912; <strong>${allTopics.length}</strong> Colourful Master Notes</span>
+              <span class="th-stat-chip">&#128208; <strong>${diagCount}</strong> Linked NCERT Diagrams</span>
+            </div>
           </div>
-          <div class="q-action-group">
-            <button type="button" class="btn btn-primary btn-sm" id="thOpenSyllabusBtn">&#128216; Official CBSE 042 Syllabus</button>
+
+          <div class="theory-mentor-card">
+            <div class="th-mentor-badge">AUTHOR &amp; MENTOR</div>
+            <div class="th-mentor-name">SUBHAJIT DAS</div>
+            <div class="th-mentor-role">PGT Physics · <strong>The Future Scholars Academy</strong></div>
+            <div class="th-mentor-sub">Physics Tuition by Subhajit · Barasat</div>
+            <div class="th-mentor-links">
+              <span>&#128222; 8293425307</span>
+              <span>&#183;</span>
+              <span>&#9654;&#65039; &#2477;&#2503;&#2476;&#2503; &#2470;&#2503;&#2454;&#2503;&#2459;&#2507; ?</span>
+            </div>
+            <button type="button" class="btn btn-sm th-syl-btn" id="thOpenSyllabusBtn">&#128216; Official CBSE 042 Syllabus</button>
           </div>
         </div>
 
-        <div class="theory-status-strip">
-          <span><strong>${allTopics.length}</strong> Topics Live Now</span>
-          <span>&#183;</span>
-          <span>Daily Drip: <strong>3–4 New Topics / Day</strong></span>
-          <span>&#183;</span>
-          <span>Next Daily Pack: <strong>Ch 1 (Gauss Shell) &amp; Ch 2 (Potential &amp; Capacitance)</strong></span>
+        <div class="theory-toolbar">
+          <div class="theory-search-wrap">
+            <span class="theory-search-icon">&#128269;</span>
+            <input type="text" id="thSearchInput" class="theory-search-input" value="${escapeHtml(searchQuery)}" placeholder="Search any concept, law, formula, or diagram (e.g., Gauss, TIR, Bohr, LCR, Rectifier)..." />
+            ${searchQuery ? `<button type="button" class="theory-search-clear" id="thSearchClear" aria-label="Clear search">&times;</button>` : ""}
+          </div>
         </div>
 
         <div class="theory-ch-pills">
-          <button type="button" class="v-ch-pill ${activeChapter === 0 ? "active" : ""}" data-thch="0">All Live (${allTopics.length})</button>
+          <button type="button" class="v-ch-pill ${activeChapter === 0 ? "active" : ""}" data-thch="0">&#127752; All 14 Chapters (${allTopics.length})</button>
           ${Array.from({ length: 14 }, (_, i) => i + 1)
             .map((no) => {
               const cnt = countsByCh[no] || 0;
-              return `<button type="button" class="v-ch-pill ${activeChapter === no ? "active" : ""}" data-thch="${no}">Ch ${no} ${cnt ? `(${cnt})` : "· Soon"}</button>`;
+              return `<button type="button" class="v-ch-pill ${activeChapter === no ? "active" : ""}" data-thch="${no}">Ch ${no} (${cnt})</button>`;
             })
             .join("")}
         </div>
@@ -507,68 +446,111 @@ export async function mountTheoryHub({
             ? `<div class="theory-cards-grid">
                 ${visible
                   .map((t) => {
+                    const theme = getThemeForTopic(t);
                     const matchedPyqs = (questions || []).filter((q) => {
                       if (Number(q.chapter_no) !== t.chapterNo) return false;
                       const hay = `${q.question_text || ""} ${q.topic || ""}`.toLowerCase();
                       return (t.pyqKeywords || []).some((kw) => hay.includes(kw.toLowerCase()));
                     });
+                    const diagLegend = t.diagramType ? TEXTBOOK_DIAGRAM_LEGENDS[t.diagramType] || "" : "";
                     const diagHtml =
                       t.diagramType && t.diagramType !== "none"
-                        ? `<div class="theory-diag-box">${renderTextbookDiagramSvg(t.diagramType)}<div class="theory-diag-cap">${escapeHtml(t.diagramCaption || "")}</div></div>`
+                        ? `<div class="theory-diag-box">
+                            <div class="theory-diag-ribbon">&#128208; NCERT Textbook Diagram · Linked to Theory</div>
+                            ${renderTextbookDiagramSvg(t.diagramType)}
+                            <div class="theory-diag-cap">${escapeHtml(t.diagramCaption || "")}</div>
+                            ${diagLegend ? `<div class="theory-diag-legend">${escapeHtml(diagLegend)}</div>` : ""}
+                          </div>`
                         : "";
                     return `
-                      <article class="theory-card">
-                        <div class="theory-card-top">
-                          <div class="q-action-group" style="gap:6px;">
-                            <span class="badge badge-blue">Ch ${t.chapterNo} · Topic ${escapeHtml(t.topicCode || "")}</span>
-                            <span class="badge badge-amber">${escapeHtml(t.priority || "High-Yield")}</span>
-                            <span class="badge badge-teal">${escapeHtml(t.dayBatch || "Daily Pack")}</span>
+                      <article class="theory-card theory-card-colorful" style="--th-accent:${theme.accent};--th-accent2:${theme.accent2};--th-soft:${theme.soft};--th-border:${theme.border};">
+                        <div class="theory-card-topbar"></div>
+                        <div class="theory-card-inner">
+                          <div class="theory-card-top">
+                            <div class="q-action-group" style="gap:6px;">
+                              <span class="th-unit-badge">Ch ${t.chapterNo} · ${escapeHtml(t.topicCode || "")}</span>
+                              <span class="th-priority-badge">${escapeHtml(t.priority || "High-Yield")}</span>
+                            </div>
+                            <span class="th-ncert-ref">${escapeHtml(t.ncertRef || "")}</span>
                           </div>
-                          <span style="font-size:0.78rem;color:var(--muted);">${escapeHtml(t.ncertRef || "")}</span>
-                        </div>
 
-                        <h3 class="theory-card-title">${escapeHtml(t.title)}</h3>
-                        <p class="theory-summary">${escapeHtml(t.conceptSummary)}</p>
+                          <h3 class="theory-card-title">${escapeHtml(t.title)}</h3>
+                          <div class="th-ch-subtitle">${escapeHtml(t.chapterName)} · ${escapeHtml(theme.label)}</div>
 
-                        ${diagHtml}
+                          ${
+                            t.realLifeHook
+                              ? `<div class="theory-hook-box">
+                                  <div class="th-box-label">&#128161; Why It Matters in Real Life</div>
+                                  <p>${escapeHtml(t.realLifeHook)}</p>
+                                </div>`
+                              : ""
+                          }
 
-                        <div class="theory-points">
-                          <h4>Board-Ready Concept &amp; Derivation Steps</h4>
-                          <ul>
-                            ${(t.keyPoints || []).map((kp) => `<li>${kp}</li>`).join("")}
-                          </ul>
-                        </div>
+                          ${
+                            t.intuition
+                              ? `<div class="theory-intuition-box">
+                                  <div class="th-box-label">&#129504; 10-Second Mental Picture</div>
+                                  <p>${escapeHtml(t.intuition)}</p>
+                                </div>`
+                              : ""
+                          }
 
-                        <div class="theory-formula-box">
-                          <strong>&#128208; Key NCERT Formulas &amp; Units</strong>
-                          <ul>
-                            ${(t.formulas || []).map((fm) => `<li><code>${escapeHtml(fm)}</code></li>`).join("")}
-                          </ul>
-                        </div>
+                          <p class="theory-summary">${escapeHtml(t.conceptSummary)}</p>
 
-                        ${
-                          t.boardTrap
-                            ? `<div class="theory-trap-box"><strong>&#9888;&#65039; CBSE Examiner Trap:</strong> ${escapeHtml(t.boardTrap)}</div>`
-                            : ""
-                        }
+                          ${diagHtml}
 
-                        <div class="theory-card-actions">
-                          <button type="button" class="btn btn-secondary btn-sm" data-th-voice="${escapeHtml(t.id)}">&#128266; Listen (Human Voice)</button>
-                          <button type="button" class="btn btn-secondary btn-sm" data-th-print="${escapeHtml(t.id)}">&#128424; Print Note</button>
-                          <button type="button" class="btn btn-primary btn-sm" data-th-pyq="${t.chapterNo}" data-th-kw="${escapeHtml((t.pyqKeywords || [])[0] || "")}">
-                            &#128221; Practice Linked PYQs (${matchedPyqs.length})
-                          </button>
+                          <div class="theory-points">
+                            <h4>&#128214; Board-Ready Concepts &amp; Step-by-Step Derivations</h4>
+                            <ul>
+                              ${(t.keyPoints || []).map((kp) => `<li>${kp}</li>`).join("")}
+                            </ul>
+                          </div>
+
+                          <div class="theory-formula-box">
+                            <strong>&#128208; Key NCERT Formulas &amp; SI Units</strong>
+                            <ul>
+                              ${(t.formulas || []).map((fm) => `<li><code>${escapeHtml(fm)}</code></li>`).join("")}
+                            </ul>
+                          </div>
+
+                          ${
+                            t.boardTrap
+                              ? `<div class="theory-trap-box"><strong>&#9888;&#65039; CBSE Examiner Trap:</strong> ${escapeHtml(t.boardTrap)}</div>`
+                              : ""
+                          }
+
+                          ${
+                            t.quickCheck
+                              ? `<div class="theory-quickcheck-box">
+                                  <div class="th-qc-q"><strong>&#127919; Quick Self-Check:</strong> ${escapeHtml(t.quickCheck.q)}</div>
+                                  <button type="button" class="th-qc-toggle" data-qc-btn="${escapeHtml(t.id)}">&#128064; Reveal Answer</button>
+                                  <div class="th-qc-a" id="qc-ans-${escapeHtml(t.id)}" hidden><strong>&#9989; Answer:</strong> ${escapeHtml(t.quickCheck.a)}</div>
+                                </div>`
+                              : ""
+                          }
+
+                          <div class="theory-author-strip">
+                            <span>&#9997;&#65039; Notes by <strong>Subhajit Das</strong> · PGT Physics, The Future Scholars Academy</span>
+                            <span>&#128222; 8293425307</span>
+                          </div>
+
+                          <div class="theory-card-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" data-th-voice="${escapeHtml(t.id)}">&#128266; Listen</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-th-print="${escapeHtml(t.id)}">&#128424; Print Colour Sheet</button>
+                            <button type="button" class="btn btn-primary btn-sm" data-th-pyq="${t.chapterNo}" data-th-kw="${escapeHtml((t.pyqKeywords || [])[0] || "")}">
+                              &#128221; Practice Linked PYQs (${matchedPyqs.length})
+                            </button>
+                          </div>
                         </div>
                       </article>`;
                   })
                   .join("")}
               </div>`
             : `<div class="theory-coming-box">
-                <h3>&#128197; Chapter ${activeChapter} Theory Pack Scheduled</h3>
-                <p>New detailed NCERT topics with textbook SVG diagrams are published in batches of <strong>3–4 topics every day</strong>. Meanwhile, you can practice Chapter ${activeChapter} PYQs or view the Official Syllabus.</p>
+                <h3>&#128269; No matching theory topics for "${escapeHtml(searchQuery)}"</h3>
+                <p>Try searching a broader keyword like <strong>Gauss</strong>, <strong>Dipole</strong>, <strong>LCR</strong>, <strong>Prism</strong>, <strong>Bohr</strong>, or <strong>Rectifier</strong>.</p>
                 <div class="q-action-group" style="justify-content:center;margin-top:10px;">
-                  <button type="button" class="btn btn-primary btn-sm" id="thJumpPyqBtn">Practice Ch ${activeChapter} PYQs</button>
-                  <button type="button" class="btn btn-secondary btn-sm" id="thBackAllBtn">Show Live Topics</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="thBackAllBtn">Show All ${allTopics.length} Topics</button>
                 </div>
               </div>`
         }
@@ -577,6 +559,22 @@ export async function mountTheoryHub({
 
     containerEl.querySelector("#thOpenSyllabusBtn")?.addEventListener("click", () => openOfficialSyllabusModal(escapeHtml));
 
+    const searchInput = containerEl.querySelector("#thSearchInput");
+    searchInput?.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const fresh = containerEl.querySelector("#thSearchInput");
+      if (fresh) {
+        fresh.focus();
+        fresh.setSelectionRange(pos, pos);
+      }
+    });
+    containerEl.querySelector("#thSearchClear")?.addEventListener("click", () => {
+      searchQuery = "";
+      render();
+    });
+
     containerEl.querySelectorAll("[data-thch]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeChapter = Number(btn.getAttribute("data-thch")) || 0;
@@ -584,12 +582,26 @@ export async function mountTheoryHub({
       });
     });
 
-    containerEl.querySelector("#thJumpPyqBtn")?.addEventListener("click", () => {
-      onPracticeTopic?.(activeChapter, "");
-    });
     containerEl.querySelector("#thBackAllBtn")?.addEventListener("click", () => {
       activeChapter = 0;
+      searchQuery = "";
       render();
+    });
+
+    containerEl.querySelectorAll("[data-qc-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-qc-btn");
+        const ans = containerEl.querySelector(`#qc-ans-${CSS.escape(id)}`);
+        if (!ans) return;
+        const isHidden = ans.hasAttribute("hidden");
+        if (isHidden) {
+          ans.removeAttribute("hidden");
+          btn.innerHTML = "&#128584; Hide Answer";
+        } else {
+          ans.setAttribute("hidden", "");
+          btn.innerHTML = "&#128064; Reveal Answer";
+        }
+      });
     });
 
     containerEl.querySelectorAll("[data-th-print]").forEach((btn) => {
@@ -611,7 +623,7 @@ export async function mountTheoryHub({
       btn.addEventListener("click", async () => {
         const t = allTopics.find((x) => x.id === btn.getAttribute("data-th-voice"));
         if (!t) return;
-        const plain = `${t.title}. ${t.conceptSummary}. Key board tip: ${t.boardTrap || ""}`;
+        const plain = `${t.title}. ${t.realLifeHook || ""} ${t.intuition || ""} ${t.conceptSummary}. Key board tip: ${t.boardTrap || ""}`;
         btn.disabled = true;
         btn.textContent = "🔊 Loading Voice…";
         await speakWithHumanAiVoice({
@@ -621,11 +633,11 @@ export async function mountTheoryHub({
           },
           onEnd: () => {
             btn.disabled = false;
-            btn.innerHTML = "&#128266; Listen (Human Voice)";
+            btn.innerHTML = "&#128266; Listen";
           },
           onError: () => {
             btn.disabled = false;
-            btn.innerHTML = "&#128266; Listen (Human Voice)";
+            btn.innerHTML = "&#128266; Listen";
             showToast("Voice playback unavailable right now.");
           },
           showToast

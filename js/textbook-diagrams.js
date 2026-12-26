@@ -19,6 +19,7 @@ let _svgCounter = 0;
 
 export function renderTextbookDiagramSvg(diagramType) {
   const t = String(diagramType || "").toLowerCase().trim();
+  const key = t;
   if (!t || t === "none") return "";
   const uid = ++_svgCounter;
 
@@ -140,7 +141,7 @@ export function renderTextbookDiagramSvg(diagramType) {
   }
 
   // 4. SERIES LCR AC CIRCUIT (ZIGZAG R, HELICAL L, PARALLEL C, AC SOURCE)
-  if (t.includes("lcr") || t.includes("ac") || t.includes("circuit") || t.includes("induct")) {
+  if (key === "lcr" || t.includes("lcr") || key === "ac" || t.includes("circuit") || t.includes("induct")) {
     return `
       <svg viewBox="0 0 390 175" class="exam-svg-diag" aria-label="Series LCR AC Circuit">
         ${SVG_DEFS(uid)}
@@ -221,7 +222,7 @@ export function renderTextbookDiagramSvg(diagramType) {
   }
 
   // 6. FULL-WAVE RECTIFIER (TRANSFORMER + 2 DIODES + LOAD RESISTOR)
-  if (t.includes("rectifier") || t.includes("transformer")) {
+  if (key === "rectifier" || t.includes("rectifier")) {
     return `
       <svg viewBox="0 0 385 170" class="exam-svg-diag" aria-label="Full-wave center-tap rectifier">
         ${SVG_DEFS(uid)}
@@ -700,6 +701,98 @@ export function renderTextbookDiagramSvg(diagramType) {
       </svg>`;
   }
 
+  // 10B. MAGNETIC DIPOLE & CURRENT LOOP IN UNIFORM MAGNETIC FIELD B
+  if (key === "magnetic_dipole") {
+    return `
+    <svg viewBox="0 0 390 175" class="exam-svg-diag" aria-label="Magnetic dipole and current loop in uniform magnetic field">
+      ${SVG_DEFS(uid)}
+      <!-- Uniform B field lines -->
+      <line x1="20" y1="32" x2="365" y2="32" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr-${uid})"/>
+      <line x1="20" y1="88" x2="365" y2="88" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr-${uid})"/>
+      <line x1="20" y1="142" x2="365" y2="142" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr-${uid})"/>
+      <text x="348" y="24" font-size="12" font-family="Times New Roman, serif" font-weight="bold" fill="#1d4ed8">B</text>
+      <!-- Left: Bar magnet magnetic dipole at angle theta -->
+      <g transform="translate(105,88) rotate(-28)">
+        <rect x="-48" y="-11" width="48" height="22" fill="#e2e8f0" stroke="#111" stroke-width="1.5"/>
+        <rect x="0" y="-11" width="48" height="22" fill="#fee2e2" stroke="#111" stroke-width="1.5"/>
+        <text x="-30" y="4" font-size="12" font-family="Times New Roman, serif" font-weight="bold">S</text>
+        <text x="18" y="4" font-size="12" font-family="Times New Roman, serif" font-weight="bold">N</text>
+        <!-- Magnetic dipole moment arrow M from S to N -->
+        <line x1="-22" y1="-19" x2="26" y2="-19" stroke="#111" stroke-width="1.6" marker-end="url(#arr-${uid})"/>
+        <text x="-2" y="-25" font-size="12" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">M</text>
+      </g>
+      <path d="M 136 88 A 30 30 0 0 0 130 72" fill="none" stroke="#111" stroke-width="1.2"/>
+      <text x="142" y="80" font-size="11.5" font-family="Times New Roman, serif" font-style="italic">θ</text>
+      <text x="58" y="164" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">(a) Bar Magnet (M: S → N)</text>
+
+      <!-- Right: Current loop as magnetic dipole -->
+      <ellipse cx="275" cy="88" rx="34" ry="44" fill="#f8fafc" stroke="#111" stroke-width="1.8"/>
+      <path d="M 275 44 L 281 40 M 275 44 L 281 48" stroke="#111" stroke-width="1.5"/>
+      <text x="271" y="37" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">I</text>
+      <!-- Area / M vector normal to loop -->
+      <line x1="275" y1="88" x2="330" y2="58" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+      <text x="304" y="61" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold" fill="#b91c1c">M = NIA</text>
+      <text x="220" y="164" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">(b) Current Loop · τ = M × B</text>
+    </svg>`;
+  }
+
+  // 23. FARADAY'S & LENZ'S LAW (MAGNET APPROACHING COIL — NCERT Fig. 6.2)
+  if (key === "faraday_lenz") {
+    return `
+      <svg viewBox="0 0 385 168" class="exam-svg-diag" aria-label="Faraday and Lenz law bar magnet approaching coil">
+        ${SVG_DEFS(uid)}
+        <path d="M 105 42 C 92 42, 92 122, 105 122" fill="none" stroke="#111" stroke-width="1.8"/>
+        <path d="M 120 42 C 107 42, 107 122, 120 122" fill="none" stroke="#111" stroke-width="1.8"/>
+        <path d="M 135 42 C 122 42, 122 122, 135 122" fill="none" stroke="#111" stroke-width="1.8"/>
+        <path d="M 150 42 C 137 42, 137 122, 150 122" fill="none" stroke="#111" stroke-width="1.8"/>
+        <path d="M 105 42 C 118 42, 118 122, 105 122" fill="none" stroke="#555" stroke-width="1.1" stroke-dasharray="3 2"/>
+        <path d="M 120 42 C 133 42, 133 122, 120 122" fill="none" stroke="#555" stroke-width="1.1" stroke-dasharray="3 2"/>
+        <path d="M 135 42 C 148 42, 148 122, 135 122" fill="none" stroke="#555" stroke-width="1.1" stroke-dasharray="3 2"/>
+        <path d="M 150 42 C 163 42, 163 122, 150 122" fill="none" stroke="#111" stroke-width="1.8"/>
+        <polyline points="105,122 105,148 118,148" fill="none" stroke="#111" stroke-width="1.4"/>
+        <polyline points="150,122 150,148 138,148" fill="none" stroke="#111" stroke-width="1.4"/>
+        <circle cx="128" cy="148" r="11" fill="#fff" stroke="#111" stroke-width="1.5"/>
+        <text x="123.5" y="152" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">G</text>
+        <text x="163" y="86" font-size="11.5" font-family="Times New Roman, serif" font-weight="bold" fill="#b91c1c">N (Induced)</text>
+        <text x="84" y="34" font-size="9.5" font-family="Times New Roman, serif">Anticlockwise I</text>
+        <rect x="242" y="68" width="52" height="28" fill="#fee2e2" stroke="#111" stroke-width="1.6"/>
+        <rect x="294" y="68" width="52" height="28" fill="#dbeafe" stroke="#111" stroke-width="1.6"/>
+        <text x="262" y="87" font-size="13" font-family="Times New Roman, serif" font-weight="bold">N</text>
+        <text x="315" y="87" font-size="13" font-family="Times New Roman, serif" font-weight="bold">S</text>
+        <line x1="296" y1="50" x2="236" y2="50" stroke="#111" stroke-width="1.8" marker-end="url(#arr-${uid})"/>
+        <text x="246" y="42" font-size="10.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">v (Approaching)</text>
+        <line x1="215" y1="112" x2="255" y2="112" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-sm-${uid})"/>
+        <text x="210" y="128" font-size="9.5" font-family="Times New Roman, serif" fill="#b91c1c">Opposes motion (Lenz's Law)</text>
+        <text x="206" y="154" font-size="10.5" font-family="Times New Roman, serif" font-weight="bold">ε = −N (dΦ_B / dt)</text>
+      </svg>`;
+  }
+
+  // 24. TRANSVERSE ELECTROMAGNETIC WAVE (NCERT Fig. 8.4)
+  if (key === "em_wave") {
+    return `
+      <svg viewBox="0 0 385 168" class="exam-svg-diag" aria-label="Transverse electromagnetic wave with orthogonal E and B fields">
+        ${SVG_DEFS(uid)}
+        <line x1="48" y1="88" x2="362" y2="88" stroke="#111" stroke-width="1.4" marker-end="url(#arr-${uid})"/>
+        <line x1="48" y1="152" x2="48" y2="16" stroke="#111" stroke-width="1.4" marker-end="url(#arr-${uid})"/>
+        <line x1="48" y1="88" x2="16" y2="128" stroke="#111" stroke-width="1.4" marker-end="url(#arr-${uid})"/>
+        <text x="355" y="104" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">x (c)</text>
+        <text x="32" y="24" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold" fill="#1d4ed8">y (E)</text>
+        <text x="8" y="142" font-size="11" font-family="Times New Roman, serif" font-style="italic" font-weight="bold" fill="#b91c1c">z (B)</text>
+        <path d="M 48 88 Q 84 22 120 88 T 192 88 T 264 88 T 336 88" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+        <line x1="84" y1="88" x2="84" y2="56" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="156" y1="88" x2="156" y2="120" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="228" y1="88" x2="228" y2="56" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <line x1="300" y1="88" x2="300" y2="120" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#arr-sm-${uid})"/>
+        <path d="M 48 88 Q 74 114 120 88 T 192 88 T 264 88 T 336 88" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="5 2"/>
+        <line x1="84" y1="88" x2="72" y2="102" stroke="#b91c1c" stroke-width="1.2"/>
+        <line x1="156" y1="88" x2="168" y2="74" stroke="#b91c1c" stroke-width="1.2"/>
+        <line x1="228" y1="88" x2="216" y2="102" stroke="#b91c1c" stroke-width="1.2"/>
+        <line x1="84" y1="30" x2="228" y2="30" stroke="#111" stroke-width="1" marker-start="url(#arr-sm-${uid})" marker-end="url(#arr-sm-${uid})"/>
+        <text x="150" y="25" font-size="11.5" font-family="Times New Roman, serif" font-style="italic" font-weight="bold">λ</text>
+        <text x="112" y="156" font-size="10.5" font-family="Times New Roman, serif">E ⊥ B ⊥ c  |  c = E₀ / B₀ = 1 / √(μ₀ε₀)</text>
+      </svg>`;
+  }
+
   // 10. ELECTRIC DIPOLE AXIAL LINE GEOMETRY (DEFAULT FOR ELECTROSTATICS/MAGNETISM)
   return `
     <svg viewBox="0 0 385 160" class="exam-svg-diag" aria-label="Electric dipole axial line geometry">
@@ -737,6 +830,7 @@ export function renderTextbookDiagramSvg(diagramType) {
 export const TEXTBOOK_DIAGRAM_META = {
   coulomb_vector: "NCERT Fig. — Coulomb's Law in Vector Form",
   dipole: "NCERT Fig. — Electric Dipole Axial Field Geometry",
+  magnetic_dipole: "NCERT Fig. — Magnetic Dipole & Current Loop in Uniform Magnetic Field B",
   gauss_sphere: "NCERT Fig. — Spherical Gaussian Surface (Gauss's Law)",
   gauss_cylinder: "NCERT Fig. — Cylindrical Gaussian Surface (Infinite Line Charge)",
   capacitor_dielectric: "NCERT Fig. — Parallel Plate Capacitor with Dielectric Slab",
@@ -755,41 +849,102 @@ export const TEXTBOOK_DIAGRAM_META = {
   bohr_spectrum: "NCERT Fig. — Bohr Hydrogen Atom Energy Levels & Spectra",
   binding_energy: "NCERT Fig. — Binding Energy per Nucleon vs Mass Number",
   pn_diode: "NCERT Fig. — p-n Junction Diode V–I Characteristics",
-  rectifier: "NCERT Fig. — Centre-Tap Full-Wave Rectifier Circuit"
+  rectifier: "NCERT Fig. — Centre-Tap Full-Wave Rectifier Circuit",
+  faraday_lenz: "NCERT Fig. 6.2 — Faraday's & Lenz's Law (Induced EMF)",
+  em_wave: "NCERT Fig. 8.4 — Transverse Electromagnetic Wave (E ⊥ B ⊥ c)"
 };
 
 /**
  * Smartly matches a CBSE Class XII Physics question or AI solution to the exact
  * publication-grade NCERT textbook SVG diagram key (returns null when no diagram is needed).
  */
+export const TEXTBOOK_DIAGRAM_LEGENDS = {
+  coulomb_vector: "Key Formula: F₁₂ = (1/4πε₀)(q₁q₂/r²) r̂₁₂ = −F₂₁",
+  dipole: "Key Formula: p = q(2a) (−q → +q) · E_axial = (1/4πε₀)(2p/r³) · τ = p × E",
+  magnetic_dipole: "Key Formula: M = NIA (S → N) · τ = M × B = MB sinθ · U = −M·B",
+  gauss_sphere: "Key Formula: Φ = ∮ E·dA = q_in / ε₀ (Spherical symmetry)",
+  gauss_cylinder: "Key Formula: E = λ / (2πε₀ r) (Infinite straight line charge)",
+  capacitor_dielectric: "Key Formula: C = ε₀A / (d − t + t/K) · C' = KC (full slab)",
+  wheatstone: "Key Formula: Balanced condition P/Q = R/S (I_g = 0)",
+  biot_savart_loop: "Key Formula: B_axis = μ₀IR² / [2(R² + x²)³/²] · B_centre = μ₀I / 2R",
+  galvanometer: "Key Formula: I = (k/NAB)θ · Radial B keeps τ = NIAB constant",
+  lcr_circuit: "Key Formula: Z = √[R² + (X_L − X_C)²] · Resonance: ω₀ = 1/√(LC)",
+  ac_generator: "Key Formula: ε = NBAω sin(ωt) = ε₀ sin(ωt)",
+  transformer: "Key Formula: V_s / V_p = N_s / N_p = I_p / I_s (ideal)",
+  ray_lens: "Key Formula: 1/f = (n − 1)(1/R₁ − 1/R₂) · 1/v − 1/u = 1/f",
+  prism: "Key Formula: n = sin[(A + δ_m)/2] / sin(A/2) · A + δ = i + e",
+  microscope: "Key Formula: M = (L/f_o)(1 + D/f_e) [near point] or (L/f_o)(D/f_e) [∞]",
+  telescope: "Key Formula: M = f_o / f_e (normal adjustment) · Tube length L = f_o + f_e",
+  ydse: "Key Formula: Fringe width β = λD / d · Δx = nλ (bright)",
+  photoelectric: "Key Formula: K_max = eV₀ = hν − φ₀ = h(ν − ν₀)",
+  bohr_spectrum: "Key Formula: E_n = −13.6 / n² eV · 1/λ = R(1/n₁² − 1/n₂²)",
+  binding_energy: "Key Formula: ΔE_b = Δm · c² · Peak stability near Fe-56 (~8.75 MeV/nucleon)",
+  pn_diode: "Key Formula: Forward bias lowers barrier V_b; Reverse bias widens depletion layer",
+  rectifier: "Key Formula: Centre-tap full-wave rectifier · Output ripple frequency = 2f",
+  faraday_lenz: "Key Formula: ε = −N(dΦ_B/dt) · Lenz's law enforces conservation of energy",
+  em_wave: "Key Formula: c = E₀ / B₀ = 1 / √(μ₀ε₀) · E ⊥ B ⊥ direction of propagation"
+};
+
+const DIAGRAM_TOPIC_RULES = [
+  ["rectifier", /full[- ]?wave rectifier|half[- ]?wave rectifier|centre[- ]?tap|rectification/],
+  ["faraday_lenz", /faraday|lenz|electromagnetic induction|induced emf|motional emf|mutual induct|self induct/],
+  ["em_wave", /electromagnetic wave|em wave|displacement current|em spectrum|transverse.*wave/],
+  ["pn_diode", /p-?n junction|depletion layer|forward bias|reverse bias|v-?i characteristic|knee voltage|zener/],
+  ["microscope", /compound microscope/],
+  ["telescope", /astronomical telescope|refracting telescope|magnifying power of.*telescope/],
+  ["prism", /glass prism|angle of minimum deviation|prism formula|refracting prism/],
+  ["ray_lens", /lens maker|convex lens|concave lens|thin lens formula|focal length of.*lens|refracting surface/],
+  ["ydse", /young'?s double slit|ydse|fringe width|double slit/],
+  ["bohr_spectrum", /lyman|balmer|paschen|hydrogen spectr|bohr.*energy level|bohr.*postulate/],
+  ["binding_energy", /binding energy per nucleon|nuclear stability curve|mass defect.*nucle/],
+  ["photoelectric", /photoelectric|stopping potential|work function|threshold frequency|einstein'?s photoelectric/],
+  ["transformer", /transformer|step[- ]?up|step[- ]?down|turns ratio/],
+  ["ac_generator", /a\.?c\.?\s*generator|alternating.*generator|slip ring/],
+  ["lcr_circuit", /series lcr|lcr circuit|phasor diagram|impedance.*resonance|resonant frequency/],
+  ["galvanometer", /moving coil galvanometer|radial magnetic field|convert.*galvanometer|current sensitivity/],
+  ["biot_savart_loop", /biot[- ]?savart|circular.*loop.*axis|magnetic field on the axis of.*circular/],
+  ["wheatstone", /wheatstone bridge|metre bridge|balanced bridge/],
+  ["capacitor_dielectric", /parallel plate capacitor|dielectric slab|capacitance.*dielectric/],
+  ["gauss_cylinder", /infinite.*line charge|infinitely long.*wire|cylindrical gaussian|linear charge density/],
+  ["gauss_sphere", /gauss'?s law|gauss'?s theorem|gaussian sphere|electric flux.*closed surface/],
+  ["magnetic_dipole", /magnetic dipole|bar magnet|magnetic moment|current loop.*torque|m\s*=\s*nia/],
+  ["dipole", /electric dipole|axial line.*dipole|equatorial line.*dipole|torque on.*electric dipole/],
+  ["coulomb_vector", /coulomb'?s law.*vector|vector form.*coulomb/]
+];
+
 export function detectTextbookDiagramKey(text = "") {
   const s = String(text || "").toLowerCase();
   if (!s) return null;
-  const rules = [
-    ["rectifier", /full[- ]?wave rectifier|half[- ]?wave rectifier|centre[- ]?tap|rectification/],
-    ["pn_diode", /p-?n junction|depletion layer|forward bias|reverse bias|v-?i characteristic|knee voltage|diode/],
-    ["microscope", /compound microscope/],
-    ["telescope", /astronomical telescope|refracting telescope|magnifying power of.*telescope/],
-    ["prism", /glass prism|angle of minimum deviation|prism formula|refracting prism/],
-    ["ray_lens", /lens maker|convex lens|concave lens|thin lens|focal length of.*lens|refracting surface/],
-    ["ydse", /young'?s double slit|ydse|fringe width|double slit|coherent sources.*interference/],
-    ["bohr_spectrum", /lyman|balmer|paschen|hydrogen spectr|bohr.*energy level|n\s*=\s*1.*n\s*=\s*2/],
-    ["binding_energy", /binding energy per nucleon|mass defect.*nucle|fission.*fusion|nuclear stability curve/],
-    ["photoelectric", /photoelectric|stopping potential|work function|threshold frequency|einstein'?s photoelectric/],
-    ["transformer", /transformer|step[- ]?up|step[- ]?down|laminated.*core|copper loss|eddy current.*core/],
-    ["ac_generator", /a\.?c\.?\s*generator|alternating.*generator|slip ring|armature coil/],
-    ["lcr_circuit", /series lcr|lcr circuit|phasor diagram|impedance.*resonance|resonant frequency|wattless/],
-    ["galvanometer", /moving coil galvanometer|radial magnetic field|convert.*galvanometer|ammeter.*shunt/],
-    ["biot_savart_loop", /biot[- ]?savart|circular.*loop.*axis|magnetic field on the axis of.*circular/],
-    ["wheatstone", /wheatstone bridge|metre bridge|balanced bridge/],
-    ["capacitor_dielectric", /parallel plate capacitor|dielectric slab|capacitance.*dielectric/],
-    ["gauss_cylinder", /infinite.*line charge|infinitely long.*wire|cylindrical gaussian|linear charge density/],
-    ["gauss_sphere", /gauss'?s law|gauss'?s theorem|gaussian sphere|electric flux.*closed surface/],
-    ["dipole", /electric dipole|axial line|equatorial line|torque on.*dipole/],
-    ["coulomb_vector", /coulomb'?s law.*vector|vector form.*coulomb|f_?12.*f_?21/]
-  ];
-  for (const [key, rx] of rules) {
+  for (const [key, rx] of DIAGRAM_TOPIC_RULES) {
     if (rx.test(s)) return key;
   }
   return null;
+}
+
+/**
+ * Validates whether a requested [[DIAGRAM:key]] actually matches the physics topic
+ * of the user's question + AI reply. Auto-corrects common confusions (e.g., electric vs
+ * magnetic dipole) and rejects unrelated diagrams so students never see a mismatched figure.
+ */
+export function resolveRelevantDiagramKey(requestedKey, contextText = "", replyText = "") {
+  const key = String(requestedKey || "").trim().toLowerCase();
+  const ctx = String(contextText || "").toLowerCase();
+  const combined = `${ctx}
+${String(replyText || "").toLowerCase()}`;
+
+  // Smart disambiguation: magnetic dipole vs electric dipole
+  if (key === "dipole" && /magnetic dipole|bar magnet|magnetic moment|south pole|north pole|m\s*=\s*n?ia/i.test(combined) && !/electric dipole/i.test(ctx)) {
+    return "magnetic_dipole";
+  }
+  if (key === "magnetic_dipole" && /electric dipole|\+q.*-q|p\s*=\s*2aq/i.test(combined) && !/magnetic dipole/i.test(ctx)) {
+    return "dipole";
+  }
+
+  if (!key || !TEXTBOOK_DIAGRAM_META[key]) return null;
+  const rule = DIAGRAM_TOPIC_RULES.find(([k]) => k === key);
+  if (!rule) return key;
+  // Verify the diagram's topic actually appears in the user question or AI reply
+  if (rule[1].test(combined)) return key;
+  // Otherwise try to find the exact matching diagram from the user's prompt alone
+  return detectTextbookDiagramKey(ctx);
 }

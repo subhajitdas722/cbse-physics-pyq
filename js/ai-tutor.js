@@ -10,8 +10,8 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=6.7";
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, detectTextbookDiagramKey } from "./textbook-diagrams.js?v=6.7";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=7.0";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, TEXTBOOK_DIAGRAM_LEGENDS, detectTextbookDiagramKey, resolveRelevantDiagramKey } from "./textbook-diagrams.js?v=7.0";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 const DIRECT_GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -453,21 +453,54 @@ export function analyzeStudentWeakSpots(questions, records) {
 /**
  * Call Shared Cloudflare Worker Proxy (preferred) or Direct Gemini API (v5.8)
  */
+async function fetchWithTimeout(url, options, timeoutMs = 28000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function askGeminiLive(prompt, apiKey, imagePayload = null) {
   if (AI_PROXY_URL && !apiKey) {
-    const proxyRes = await fetch(AI_PROXY_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, imagePayload })
-    });
-    const proxyData = await proxyRes.json().catch(() => ({}));
-    if (!proxyRes.ok) {
-      throw new Error(proxyData.error || `AI Proxy error (${proxyRes.status})`);
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const proxyRes = await fetchWithTimeout(
+          AI_PROXY_URL,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt, imagePayload })
+          },
+          28000
+        );
+        const proxyData = await proxyRes.json().catch(() => ({}));
+        if (!proxyRes.ok) {
+          const msg = proxyData.error || `AI Proxy error (${proxyRes.status})`;
+          if (attempt === 0 && [429, 500, 502, 503, 504].includes(proxyRes.status)) {
+            await new Promise((r) => setTimeout(r, 900));
+            continue;
+          }
+          throw new Error(msg);
+        }
+        const replyText = String(proxyData.reply || "").trim();
+        if (!replyText) throw new Error("Empty response from AI Proxy.");
+        return {
+          reply: replyText,
+          model: proxyData.model || DIRECT_GEMINI_MODEL
+        };
+      } catch (err) {
+        lastErr = err?.name === "AbortError" ? new Error("AI request timed out. Please try again.") : err;
+        if (attempt === 0) {
+          await new Promise((r) => setTimeout(r, 800));
+          continue;
+        }
+      }
     }
-    return {
-      reply: proxyData.reply || "No response received from AI Proxy.",
-      model: proxyData.model || DIRECT_GEMINI_MODEL
-    };
+    throw lastErr || new Error("AI Proxy unavailable.");
   }
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${DIRECT_GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -780,11 +813,12 @@ function splitTableRow(line) {
 }
 
 
-function renderAiTextbookFigureHtml(diagramKey, escapeHtml) {
-  const key = String(diagramKey || "").trim().toLowerCase();
-  if (!key || key === "none" || !TEXTBOOK_DIAGRAM_META[key]) return "";
-  const caption = TEXTBOOK_DIAGRAM_META[key];
-  return `<figure class="ai-textbook-fig"><div class="ai-textbook-svg">${renderTextbookDiagramSvg(key)}</div><figcaption class="ai-textbook-cap">${escapeHtml(caption)}</figcaption></figure>`;
+function renderAiTextbookFigureHtml(diagramKey, escapeHtml, contextText = "", replyText = "") {
+  const resolved = resolveRelevantDiagramKey(diagramKey, contextText, replyText);
+  if (!resolved || !TEXTBOOK_DIAGRAM_META[resolved]) return "";
+  const caption = TEXTBOOK_DIAGRAM_META[resolved];
+  const legend = TEXTBOOK_DIAGRAM_LEGENDS[resolved] || "";
+  return `<figure class="ai-textbook-fig"><div style="font-size:0.7rem;font-weight:700;letter-spacing:0.6px;color:#0f766e;text-transform:uppercase;margin-bottom:4px;">&#128208; NCERT Exam Diagram · Linked to Theory</div><div class="ai-textbook-svg">${renderTextbookDiagramSvg(resolved)}</div><figcaption class="ai-textbook-cap"><strong>${escapeHtml(caption)}</strong>${legend ? `<div style="margin-top:3px;font-size:0.78rem;color:#334155;">${escapeHtml(legend)}</div>` : ""}</figcaption></figure>`;
 }
 
 export function renderRichAiOutput(md, escapeHtml, opts = {}) {
@@ -831,7 +865,7 @@ export function renderRichAiOutput(md, escapeHtml, opts = {}) {
     // Inline NCERT Textbook Diagram tag [[DIAGRAM:key]]
     const diagTagMatch = trimmed.match(/^\[\[DIAGRAM:([a-z0-9_]+)\]\]$/i);
     if (diagTagMatch) {
-      const figHtml = renderAiTextbookFigureHtml(diagTagMatch[1], escapeHtml);
+      const figHtml = renderAiTextbookFigureHtml(diagTagMatch[1], escapeHtml, opts?.contextText || "", md || "");
       if (figHtml) blocks.push(figHtml);
       i++;
       continue;
@@ -941,10 +975,10 @@ export function renderRichAiOutput(md, escapeHtml, opts = {}) {
 
   let outHtml = blocks.join("");
   if (opts && opts.autoDiagram && !outHtml.includes("ai-textbook-fig")) {
-    const detected = detectTextbookDiagramKey(`${opts.contextText || ""}
-${md || ""}`);
+    // Only auto-attach a diagram when the user's actual question directly matches a core NCERT diagram topic
+    const detected = detectTextbookDiagramKey(opts.contextText || "");
     if (detected) {
-      const figHtml = renderAiTextbookFigureHtml(detected, escapeHtml);
+      const figHtml = renderAiTextbookFigureHtml(detected, escapeHtml, opts.contextText || "", md || "");
       if (figHtml) {
         // Place neatly before Board Tip blockquote if present, otherwise at the top of the solution
         const tipIdx = outHtml.lastIndexOf("<blockquote");
@@ -1166,11 +1200,19 @@ export function mountAiTutorPanel({
     });
   });
 
-  function appendMsg(role, content, modelBadge = "") {
+  function appendMsg(role, content, modelBadge = "", contextPrompt = "", retryPrompt = "") {
     history.push({ role, content });
     const div = document.createElement("div");
     div.className = `ai-msg ai-msg-${role}`;
-    const bodyHtml = role === "user" ? escapeHtml(content).replace(/\n/g, "<br>") : renderRichAiOutput(content, escapeHtml, { autoDiagram: true });
+    let bodyHtml = "";
+    try {
+      bodyHtml =
+        role === "user"
+          ? escapeHtml(content).replace(/\n/g, "<br>")
+          : renderRichAiOutput(content, escapeHtml, { autoDiagram: true, contextText: contextPrompt });
+    } catch {
+      bodyHtml = `<p class="ai-p">${escapeHtml(content).replace(/\n/g, "<br>")}</p>`;
+    }
 
     div.innerHTML = `
       <div class="ai-msg-head-row">
@@ -1183,12 +1225,16 @@ export function mountAiTutorPanel({
         <div class="ai-msg-actions">
           <button type="button" class="ai-mini-act" data-ai-copy>&#128203; Copy</button>
           <button type="button" class="ai-mini-act" data-ai-speak>&#128266; Listen</button>
+          ${retryPrompt ? `<button type="button" class="ai-mini-act" data-ai-retry>&#128260; Retry Live AI</button>` : ""}
         </div>
       `
           : ""
       }
     `;
 
+    div.querySelector("[data-ai-retry]")?.addEventListener("click", () => {
+      if (retryPrompt) handleAsk(retryPrompt, initialQuestion);
+    });
     div.querySelector("[data-ai-copy]")?.addEventListener("click", () => {
       navigator.clipboard?.writeText(content);
       showToast?.("AI answer copied!");
@@ -1228,7 +1274,13 @@ export function mountAiTutorPanel({
     msgBox.scrollTop = msgBox.scrollHeight;
   }
 
+  let isAsking = false;
   async function handleAsk(promptText, contextQuestion = null) {
+    if (isAsking) {
+      showToast?.("Please wait for the current AI answer to finish…");
+      return;
+    }
+    isAsking = true;
     appendMsg("user", promptText);
     sendBtn.disabled = true;
     sendBtn.textContent = "Working…";
@@ -1253,12 +1305,18 @@ export function mountAiTutorPanel({
         usedModel = "Built-in Smart AI";
       }
       thinking.stop();
-      appendMsg("bot", reply, usedModel);
+      appendMsg("bot", reply, usedModel, promptText);
     } catch (err) {
       thinking.stop();
-      const fallback = buildSmartLocalReply(promptText, getQuestions(), getRecords(), contextQuestion);
-      appendMsg("bot", `*Live API unavailable (${err.message}). Showing Smart Built-in AI answer:*\n\n${fallback}`, "Offline Fallback");
+      let fallback = "";
+      try {
+        fallback = buildSmartLocalReply(promptText, getQuestions(), getRecords(), contextQuestion);
+      } catch {
+        fallback = "Please check your internet connection and click **Retry Live AI** below.";
+      }
+      appendMsg("bot", `*Live API temporarily busy (${err?.message || "network error"}). Showing Smart Built-in AI answer:*\n\n${fallback}`, "Offline Fallback", promptText, promptText);
     } finally {
+      isAsking = false;
       sendBtn.disabled = false;
       sendBtn.innerHTML = "Ask AI &rarr;";
     }

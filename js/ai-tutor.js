@@ -10,8 +10,8 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=6.1";
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, detectTextbookDiagramKey } from "./textbook-diagrams.js?v=6.1";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=6.2";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, detectTextbookDiagramKey } from "./textbook-diagrams.js?v=6.2";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 const DIRECT_GEMINI_MODEL = "gemini-3.5-flash-lite";

@@ -7,8 +7,8 @@
  *  4. Mistake DNA Chart (Top Mark-Leak Analytics + 1-Click Fix Drill)
  */
 
-import { CHAPTER_FORMULAS } from "./physics-vault.js?v=6.1";
-import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=6.1";
+import { CHAPTER_FORMULAS } from "./physics-vault.js?v=6.2";
+import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=6.2";
 
 // Official CBSE Class XII Physics (Code 042) 70-Mark Blueprint distributed across 14 NCERT Chapters
 const CBSE_CHAPTER_WEIGHT_70 = {

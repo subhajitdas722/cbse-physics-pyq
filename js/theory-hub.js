@@ -3,9 +3,9 @@
  * PYQ-Analyzed Upcoming Important Topics Engine, and Daily Board Theory Hub (v5.9)
  */
 
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=6.1";
-import { speakWithGeminiTts } from "./ai-tutor.js?v=6.1";
-import { fetchCloudTheoryTopics } from "./firebase-service.js?v=6.1";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=6.2";
+import { speakWithHumanAiVoice } from "./ai-tutor.js?v=6.2";
+import { fetchCloudTheoryTopics } from "./firebase-service.js?v=6.2";
 
 export const CBSE_SYLLABUS_2026_27 = {
   session: "2026–27",
@@ -613,15 +613,23 @@ export async function mountTheoryHub({
         if (!t) return;
         const plain = `${t.title}. ${t.conceptSummary}. Key board tip: ${t.boardTrap || ""}`;
         btn.disabled = true;
-        btn.textContent = "🔊 Speaking…";
-        try {
-          await speakWithGeminiTts(plain);
-        } catch {
-          showToast("Voice playback unavailable right now.");
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = "&#128266; Listen (Human Voice)";
-        }
+        btn.textContent = "🔊 Loading Voice…";
+        await speakWithHumanAiVoice({
+          text: plain,
+          onStart: () => {
+            btn.textContent = "🔊 Speaking…";
+          },
+          onEnd: () => {
+            btn.disabled = false;
+            btn.innerHTML = "&#128266; Listen (Human Voice)";
+          },
+          onError: () => {
+            btn.disabled = false;
+            btn.innerHTML = "&#128266; Listen (Human Voice)";
+            showToast("Voice playback unavailable right now.");
+          },
+          showToast
+        });
       });
     });
   }

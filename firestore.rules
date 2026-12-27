@@ -62,6 +62,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Live Classroom Quiz Battle Rooms (v8.6): signed-in teachers host & students join by 4-digit code
+    match /live_rooms/{roomCode} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+      allow delete: if isAdmin();
+    }
+
     // Student profiles: each student manages their own profile; admin can view all
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;

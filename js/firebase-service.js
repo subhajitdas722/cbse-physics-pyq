@@ -39,6 +39,12 @@ export function enterOfflineStudyMode() {
   return guest;
 }
 
+export async function getFirestoreContext() {
+  const ok = await ensureFirebase();
+  if (!ok || !db || !fbFsMod) return null;
+  return { db, fs: fbFsMod };
+}
+
 export function resetFirebaseRetry() {
   offlineFallbackActive = false;
   app = null;

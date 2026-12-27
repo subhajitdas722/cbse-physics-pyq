@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=8.4";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=8.4";
+import * as fbService from "./firebase-service.js?v=8.6";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=8.6";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,11 +7,17 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=8.4";
-import { createMockTestController } from "./mock-test.js?v=8.4";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=8.4";
-import { mountTheoryHub } from "./theory-hub.js?v=8.4";
-import { mountBoardBoosters } from "./board-boosters.js?v=8.4";
+} from "./physics-vault.js?v=8.6";
+import { createMockTestController } from "./mock-test.js?v=8.6";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=8.6";
+import {
+  openDerivationBuilderModal,
+  openPrintablePdfModal,
+  openLiveBattleModal,
+  openProgressCardModal
+} from "./pro-features.js?v=8.6";
+import { mountTheoryHub } from "./theory-hub.js?v=8.6";
+import { mountBoardBoosters } from "./board-boosters.js?v=8.6";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -22,14 +28,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=8.4";
+} from "./ai-tutor.js?v=8.6";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=8.4";
+} from "./student-tools.js?v=8.6";
 
 const {
   USE_FIREBASE,
@@ -2188,7 +2194,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=8.4`
+        ? `./${q.diagram_path}?v=8.6`
         : null;
 
       const diagramHtml = imgUrl
@@ -2838,7 +2844,7 @@ async function init() {
 
   els.dashContinueBtn.addEventListener("click", () => openFilteredQuestions({ status: "unattempted" }));
 
-  // v8.4 Instant Smart Dashboard Search & Trending Chips
+  // v8.6 Instant Smart Dashboard Search & Trending Chips
   const runDashQuickSearch = (queryStr) => {
     const qVal = String(queryStr || "").trim();
     state.filters.chapter = "";
@@ -2906,7 +2912,19 @@ async function init() {
       const tool = btn.getAttribute("data-pt-tool");
       if (tool === "calc") calcDrawer.open();
       else if (tool === "evaluator") switchView("aitutor", { mode: "evaluator" });
-      else switchView("vault", { tab: tool });
+      else if (tool === "derivations") openDerivationBuilderModal({ escapeHtml, showToast });
+      else if (tool === "pdf_export") openPrintablePdfModal({ questions: state.questions, records: state.records, escapeHtml, showToast });
+      else if (tool === "live_battle") openLiveBattleModal({ questions: state.questions, user: state.user, escapeHtml, showToast });
+      else if (tool === "progress_card") {
+        openProgressCardModal({
+          user: state.user,
+          questions: state.questions,
+          records: state.records,
+          summary: computeSummaryCounts(),
+          escapeHtml,
+          showToast
+        });
+      } else switchView("vault", { tab: tool });
     });
   });
 

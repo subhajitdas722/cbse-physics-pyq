@@ -4972,3 +4972,670 @@ body.dark-mode .theory-card-colorful .theory-formula-box code,
   font-weight: 600;
   color: var(--text);
 }
+
+
+/* =====================================================================
+   v8.4 FUTURISTIC QUANTUM COMMAND CENTER DASHBOARD
+   Stylish, Intelligent, Glassmorphic & User-Friendly (Light + Dark)
+   ===================================================================== */
+
+.dash-v84 {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* --- 1. FUTURISTIC COSMIC BENTO HERO --- */
+.dash-hero-v84 {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 28px 30px;
+  background:
+    radial-gradient(110% 130% at 8% 0%, rgba(56, 189, 248, 0.28) 0%, transparent 52%),
+    radial-gradient(95% 120% at 96% 100%, rgba(139, 92, 246, 0.34) 0%, transparent 55%),
+    linear-gradient(135deg, #0b1120 0%, #111c3a 48%, #1e1b4b 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow:
+    0 22px 48px -18px rgba(15, 23, 42, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  color: #f8fafc;
+}
+
+.dash-hero-bg-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, #000 35%, transparent 100%);
+}
+
+.dash-hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  pointer-events: none;
+  opacity: 0.45;
+  animation: dashOrbFloat 11s ease-in-out infinite alternate;
+}
+.dash-hero-orb-1 {
+  width: 240px;
+  height: 240px;
+  top: -80px;
+  right: 120px;
+  background: rgba(56, 189, 248, 0.55);
+}
+.dash-hero-orb-2 {
+  width: 210px;
+  height: 210px;
+  bottom: -90px;
+  left: -40px;
+  background: rgba(167, 139, 250, 0.5);
+  animation-delay: -4s;
+}
+@keyframes dashOrbFloat {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(16px, -12px) scale(1.08); }
+}
+
+.dash-hero-main {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.dash-hero-top-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dash-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+
+.dash-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+
+.dash-pulse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75);
+  animation: dashPulse 2s infinite;
+}
+@keyframes dashPulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+.dash-hero-v84 h2 {
+  font-size: clamp(1.55rem, 2.6vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin: 0 0 6px;
+  background: linear-gradient(90deg, #ffffff 0%, #bae6fd 55%, #ddd6fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dash-hero-v84 #dashSubtitle {
+  color: rgba(226, 232, 240, 0.88);
+  font-size: 0.94rem;
+  max-width: 660px;
+  margin: 0 0 16px;
+}
+
+/* Instant Command Search Bar */
+.dash-cmd-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 14px;
+  padding: 5px 6px 5px 14px;
+  max-width: 640px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.dash-cmd-search:focus-within {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
+}
+.dash-cmd-icon {
+  font-size: 1rem;
+  opacity: 0.85;
+}
+.dash-cmd-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 0.92rem;
+  outline: none;
+  padding: 8px 4px;
+}
+.dash-cmd-search input::placeholder {
+  color: rgba(203, 213, 225, 0.68);
+}
+.dash-cmd-go {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0b1120;
+  background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%);
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+  white-space: nowrap;
+}
+.dash-cmd-go:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.dash-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 18px;
+}
+.dash-qchip-lbl {
+  font-size: 0.76rem;
+  color: rgba(203, 213, 225, 0.72);
+  font-weight: 600;
+}
+.dash-qchip {
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.dash-qchip:hover {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.dash-hero-v84 .btn-hero-white {
+  background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%);
+  color: #0f172a;
+  border: none;
+  box-shadow: 0 10px 24px -8px rgba(56, 189, 248, 0.55);
+}
+.dash-hero-v84 .btn-hero-ai {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(56, 189, 248, 0.34));
+  border-color: rgba(196, 181, 253, 0.5);
+}
+
+/* Dual-Ring Telemetry Box */
+.dash-hero-telemetry {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  min-width: 196px;
+}
+
+.mastery-ring-v84 {
+  width: 132px;
+  height: 132px;
+  margin: 0;
+}
+.mastery-ring-v84 .ring-orbit-dashed {
+  fill: none;
+  stroke: rgba(125, 211, 252, 0.28);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  transform-origin: 66px 66px;
+  animation: dashOrbitSpin 28s linear infinite;
+}
+@keyframes dashOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.mastery-ring-v84 .ring-fg {
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+}
+
+.dash-hero-mini-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.dash-mini-stat {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.dash-mini-stat span {
+  display: block;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(203, 213, 225, 0.76);
+}
+.dash-mini-stat strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #7dd3fc;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 2. AI NEXT-BEST-ACTION STUDY COPILOT --- */
+.copilot-card-v84 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(139, 92, 246, 0.09) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow: 0 10px 30px -16px rgba(37, 99, 235, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="dark"] .copilot-card-v84 {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(139, 92, 246, 0.16) 100%);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.copilot-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.copilot-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #0284c7;
+  background: rgba(14, 165, 233, 0.14);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+[data-theme="dark"] .copilot-ai-badge {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.18);
+}
+.copilot-readiness-chip,
+.copilot-warmup-chip {
+  font-size: 0.75rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.copilot-title {
+  margin: 2px 0 4px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.copilot-desc {
+  margin: 0 0 12px;
+  font-size: 0.87rem;
+  color: var(--muted);
+  max-width: 740px;
+}
+.copilot-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.copilot-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.copilot-pill:hover {
+  border-color: #38bdf8;
+  color: #0284c7;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -8px rgba(14, 165, 233, 0.45);
+}
+[data-theme="dark"] .copilot-pill:hover {
+  color: #7dd3fc;
+}
+
+.copilot-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 22px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  box-shadow: 0 12px 26px -10px rgba(79, 70, 229, 0.65);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.copilot-launch-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -10px rgba(79, 70, 229, 0.8);
+}
+
+/* --- 3. FUTURISTIC COUNTDOWN HUD --- */
+.cd-hud-v84 {
+  border-radius: 20px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: 0 12px 30px -20px rgba(15, 23, 42, 0.25);
+}
+.cd-hud-v84 .cd-unit-box {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 41, 59, 0.96) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 18px -10px rgba(15, 23, 42, 0.55);
+}
+.cd-hud-v84 .cd-unit-box strong {
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+.cd-hud-v84 .cd-unit-box span {
+  color: #cbd5e1;
+}
+
+/* --- 4. NEON POWER TOOLS DOCK --- */
+.pt-dock-v84 .pt-chip {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.pt-dock-v84 .pt-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+.pt-cyan .pt-ico { background: rgba(6, 182, 212, 0.15); }
+.pt-amber .pt-ico { background: rgba(245, 158, 11, 0.16); }
+.pt-violet .pt-ico { background: rgba(139, 92, 246, 0.16); }
+.pt-emerald .pt-ico { background: rgba(16, 185, 129, 0.16); }
+.pt-rose .pt-ico { background: rgba(244, 63, 94, 0.15); }
+.pt-blue .pt-ico { background: rgba(59, 130, 246, 0.16); }
+
+.pt-dock-v84 .pt-chip:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 14px 26px -14px rgba(14, 165, 233, 0.45);
+}
+
+/* --- 5. GLASS TELEMETRY KPI CARDS --- */
+.kpi-v84 .dash-kpi-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.kpi-v84 .dash-kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  opacity: 0.9;
+}
+.kpi-accent-teal::before { background: linear-gradient(90deg, #14b8a6, #34d399); }
+.kpi-accent-blue::before { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+.kpi-accent-cyan::before { background: linear-gradient(90deg, #06b6d4, #38bdf8); }
+.kpi-accent-amber::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.kpi-accent-rose::before { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+.kpi-accent-purple::before { background: linear-gradient(90deg, #8b5cf6, #c084fc); }
+
+.kpi-v84 .dash-kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 14px 28px -16px rgba(15, 23, 42, 0.35);
+}
+
+/* --- 6. INTELLIGENCE WORKSPACE FOCUS LENS BAR --- */
+.cc-lens-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.cc-lens-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}
+.cc-lens-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cc-lens-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.cc-lens-tab:hover {
+  color: var(--text);
+  background: rgba(56, 189, 248, 0.1);
+}
+.cc-lens-tab.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.65);
+}
+
+.cc-grid-1 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.cc-glass-v84 {
+  border-radius: 20px !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 14px 32px -22px rgba(15, 23, 42, 0.3);
+}
+
+.cc-glass-v84 .cc-gauge-fill {
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+}
+
+/* 5-Unit Blueprint Mini-Matrix inside Score Predictor */
+.cc-unit-matrix {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.cc-unit-row {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 8px;
+}
+.cc-unit-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.cc-unit-top strong {
+  color: var(--text);
+  font-size: 0.74rem;
+}
+.cc-unit-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+.cc-unit-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #10b981);
+  transition: width 0.35s ease;
+}
+
+/* Mini Progress Bar on 14-Chapter Heatmap Tiles */
+.cc-hm-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+  margin: 5px 0 6px;
+}
+.cc-hm-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.insight-v84 {
+  border-radius: 20px !important;
+  box-shadow: 0 12px 28px -20px rgba(15, 23, 42, 0.26);
+}
+
+.section-head-v84 {
+  margin-top: 4px;
+}
+
+/* --- RESPONSIVE BREAKPOINTS --- */
+@media (max-width: 960px) {
+  .dash-hero-v84 {
+    grid-template-columns: 1fr;
+    padding: 22px 20px;
+  }
+  .dash-hero-telemetry {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .dash-hero-mini-stats {
+    max-width: 220px;
+    grid-template-columns: 1fr;
+  }
+  .copilot-card-v84 {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .copilot-launch-btn {
+    justify-content: center;
+  }
+  .cc-unit-matrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .dash-cmd-search {
+    flex-wrap: nowrap;
+  }
+  .dash-cmd-go {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+  .cc-lens-bar {
+    padding: 10px;
+  }
+  .cc-lens-tab {
+    font-size: 0.74rem;
+    padding: 5px 9px;
+  }
+}

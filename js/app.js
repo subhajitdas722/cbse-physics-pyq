@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=8.3";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=8.3";
+import * as fbService from "./firebase-service.js?v=8.4";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=8.4";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,11 +7,11 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=8.3";
-import { createMockTestController } from "./mock-test.js?v=8.3";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=8.3";
-import { mountTheoryHub } from "./theory-hub.js?v=8.3";
-import { mountBoardBoosters } from "./board-boosters.js?v=8.3";
+} from "./physics-vault.js?v=8.4";
+import { createMockTestController } from "./mock-test.js?v=8.4";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=8.4";
+import { mountTheoryHub } from "./theory-hub.js?v=8.4";
+import { mountBoardBoosters } from "./board-boosters.js?v=8.4";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -22,14 +22,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=8.3";
+} from "./ai-tutor.js?v=8.4";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=8.3";
+} from "./student-tools.js?v=8.4";
 
 const {
   USE_FIREBASE,
@@ -1431,7 +1431,11 @@ function renderDashboard() {
   const pct = total ? Math.round((solvedCount / total) * 100) : 0;
 
   const firstName = (state.user?.displayName || state.user?.email?.split("@")[0] || "Student").split(" ")[0];
-  els.dashGreeting.textContent = `Welcome back, ${firstName}!`;
+  const hr = new Date().getHours();
+  const timeGreet = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  els.dashGreeting.textContent = `${timeGreet}, ${firstName}!`;
+  const heroTotalPill = document.getElementById("dashHeroTotalPill");
+  if (heroTotalPill && total) heroTotalPill.textContent = `${total.toLocaleString()} Verified PYQs · 2023–2026`;
   els.dashSubtitle.textContent =
     solvedCount === 0
       ? "Choose any NCERT chapter below, start an AI-adaptive mock test, or explore colourful formula cards linked directly to PYQs."
@@ -1453,8 +1457,9 @@ function renderDashboard() {
     els.dashMcqVal.textContent = `${Math.round((mcqCorrect / mcqAttempted) * 100)}%`;
     els.dashMcqSub.textContent = `${mcqCorrect} / ${mcqAttempted} correct`;
   } else {
+    const totalMcqReady = state.questions.filter((q) => Number(q.marks) === 1).length;
     els.dashMcqVal.textContent = "—";
-    els.dashMcqSub.textContent = "123 MCQs & A–R ready";
+    els.dashMcqSub.textContent = `${totalMcqReady || 440} MCQs & A–R ready`;
   }
 
   if (els.dashErrorTagsGrid) {
@@ -1477,6 +1482,7 @@ function renderDashboard() {
     records: state.records,
     errorTagsList: ERROR_TAGS,
     errorSummary,
+    dueCount,
     escapeHtml,
     showToast,
     onOpenChapterRescue: (chNo) => {
@@ -1537,6 +1543,15 @@ function renderDashboard() {
       setTimeout(() => {
         document.querySelector('[data-vtab="diagrams"]')?.click();
       }, 60);
+    },
+    onOpenTheoryHub: () => {
+      switchView("theory");
+    },
+    onOpenDueReview: () => {
+      openFilteredQuestions({ status: "due_review" });
+    },
+    onOpenMockTest: () => {
+      switchView("mocktest");
     }
   });
 
@@ -2173,7 +2188,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=8.3`
+        ? `./${q.diagram_path}?v=8.4`
         : null;
 
       const diagramHtml = imgUrl
@@ -2822,6 +2837,39 @@ async function init() {
   });
 
   els.dashContinueBtn.addEventListener("click", () => openFilteredQuestions({ status: "unattempted" }));
+
+  // v8.4 Instant Smart Dashboard Search & Trending Chips
+  const runDashQuickSearch = (queryStr) => {
+    const qVal = String(queryStr || "").trim();
+    state.filters.chapter = "";
+    state.filters.year = "";
+    state.filters.marks = "";
+    state.filters.status = "";
+    state.filters.search = qVal;
+    state.page = 1;
+    if (els.fChapter) els.fChapter.value = "";
+    if (els.fYear) els.fYear.value = "";
+    if (els.fMarks) els.fMarks.value = "";
+    if (els.fStatus) els.fStatus.value = "";
+    if (els.fSearch) els.fSearch.value = qVal;
+    if (els.mobileSearchInput) els.mobileSearchInput.value = qVal;
+    switchView("questions");
+    renderQuestions();
+    if (qVal) showToast(`Showing PYQs matching "${qVal}"`);
+  };
+  document.getElementById("dashQuickSearchForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("dashQuickSearchInput");
+    runDashQuickSearch(inp?.value || "");
+  });
+  document.querySelectorAll("[data-dash-q]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const term = chip.getAttribute("data-dash-q") || "";
+      const inp = document.getElementById("dashQuickSearchInput");
+      if (inp) inp.value = term;
+      runDashQuickSearch(term);
+    });
+  });
   if (els.dashMockBtn) els.dashMockBtn.addEventListener("click", () => switchView("mocktest"));
   els.dashMcqDrillBtn.addEventListener("click", () => openFilteredQuestions({ status: "mcq_only" }));
   if (els.dashAiBtn) els.dashAiBtn.addEventListener("click", () => switchView("aitutor"));

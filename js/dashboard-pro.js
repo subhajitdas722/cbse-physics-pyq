@@ -1,36 +1,39 @@
 /**
- * CBSE Class XII Physics (042) — Pro Student Command Center Dashboard (v5.8)
+ * CBSE Class XII Physics (042) — Futuristic Quantum Command Center Dashboard (v8.4)
  * Modules:
- *  1. Live 0-70 CBSE Board Score Predictor Gauge (Official 70-Mark Unit Weightage)
- *  2. Daily 10-Minute Board Warm-Up Card (1 MCQ + 1 Formula Recall + 1 Diagram Trap)
- *  3. Interactive 14-Chapter Mastery Heatmap (1-Click Rescue Drill)
- *  4. Mistake DNA Chart (Top Mark-Leak Analytics + 1-Click Fix Drill)
+ *  0. AI Next-Best-Action Study Copilot & Board Readiness Engine (#dashAiCopilot)
+ *  1. Interactive Focus Lens Bar (All | Score & Sprint | 14-Ch Heatmap | Mistake DNA | 2027 Predictor)
+ *  2. Live 0-70 CBSE Board Score Predictor Gauge + 5-Unit Mastery Breakdown
+ *  3. Daily 10-Minute Board Warm-Up Sprint (1 MCQ + 1 Formula Recall + 1 Diagram Trap)
+ *  4. Interactive 14-Chapter Mastery Heatmap (Per-Chapter Progress Bars + 1-Click Rescue Drill)
+ *  5. Mistake DNA Analytics Chart (Top Mark-Leak Analytics + 1-Click Fix Drill)
+ *  6. 2027 Upcoming Board Exam High-Yield Topic Intelligence & Official Syllabus
  */
 
-import { CHAPTER_FORMULAS } from "./physics-vault.js?v=8.3";
-import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=8.3";
+import { CHAPTER_FORMULAS } from "./physics-vault.js?v=8.4";
+import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=8.4";
 
-// Official CBSE Class XII Physics (Code 042) 70-Mark Blueprint distributed across 14 NCERT Chapters
 const CBSE_CHAPTER_WEIGHT_70 = {
-  1: { short: "Charges & Fields", wt: 5.5 },
-  2: { short: "Potential & Cap.", wt: 5.5 },
-  3: { short: "Current Elec.", wt: 5.0 },
-  4: { short: "Moving Charges", wt: 5.0 },
-  5: { short: "Magnetism", wt: 3.0 },
-  6: { short: "EMI", wt: 4.5 },
-  7: { short: "AC Circuits", wt: 4.5 },
-  8: { short: "EM Waves", wt: 3.0 },
-  9: { short: "Ray Optics", wt: 9.0 },
-  10: { short: "Wave Optics", wt: 6.0 },
-  11: { short: "Dual Nature", wt: 4.0 },
-  12: { short: "Atoms", wt: 4.0 },
-  13: { short: "Nuclei", wt: 4.0 },
-  14: { short: "Semiconductors", wt: 7.0 }
+  1: { short: "Charges & Fields", wt: 5.5, unit: "Electrostatics" },
+  2: { short: "Potential & Cap.", wt: 5.5, unit: "Electrostatics" },
+  3: { short: "Current Elec.", wt: 5.0, unit: "Current & Mag" },
+  4: { short: "Moving Charges", wt: 5.0, unit: "Current & Mag" },
+  5: { short: "Magnetism", wt: 3.0, unit: "Current & Mag" },
+  6: { short: "EMI", wt: 4.5, unit: "EMI & AC" },
+  7: { short: "AC Circuits", wt: 4.5, unit: "EMI & AC" },
+  8: { short: "EM Waves", wt: 3.0, unit: "EMI & AC" },
+  9: { short: "Ray Optics", wt: 9.0, unit: "Optics" },
+  10: { short: "Wave Optics", wt: 6.0, unit: "Optics" },
+  11: { short: "Dual Nature", wt: 4.0, unit: "Modern & Semi" },
+  12: { short: "Atoms", wt: 4.0, unit: "Modern & Semi" },
+  13: { short: "Nuclei", wt: 4.0, unit: "Modern & Semi" },
+  14: { short: "Semiconductors", wt: 7.0, unit: "Modern & Semi" }
 };
 
 const TARGET_SCORE_KEY = "cbse_phy_target_score_v56";
 const WARMUP_STATE_KEY = "cbse_phy_daily_warmup_v56";
 const ACTIVITY_DAYS_KEY = "cbse_phy_activity_days_v56";
+const LENS_STATE_KEY = "cbse_phy_dash_lens_v84";
 
 function getTodayIso() {
   const d = new Date();
@@ -58,6 +61,22 @@ function saveTargetScore(val) {
   const v = Math.max(40, Math.min(70, Number(val) || 65));
   localStorage.setItem(TARGET_SCORE_KEY, String(v));
   return v;
+}
+
+function getActiveLens() {
+  try {
+    return sessionStorage.getItem(LENS_STATE_KEY) || "all";
+  } catch {
+    return "all";
+  }
+}
+
+function saveActiveLens(lens) {
+  try {
+    sessionStorage.setItem(LENS_STATE_KEY, lens);
+  } catch {
+    // ignore
+  }
 }
 
 function getWarmupState() {
@@ -156,7 +175,7 @@ function computeBoardPrediction(questions, records) {
     const rawMastery = total ? Math.min(1, (solved + revise * 0.42) / total) : 0;
     const accFactor = mcqAtt >= 2 ? 0.85 + 0.15 * (mcqRight / mcqAtt) : 1.0;
     const effectivePct = Math.round(rawMastery * accFactor * 100);
-    const meta = CBSE_CHAPTER_WEIGHT_70[chNo] || { short: `Chapter ${chNo}`, wt: 5 };
+    const meta = CBSE_CHAPTER_WEIGHT_70[chNo] || { short: `Chapter ${chNo}`, wt: 5, unit: "Physics" };
     const earnedMarks = meta.wt * (effectivePct / 100);
     const potentialGain = meta.wt - earnedMarks;
     weightedScore += earnedMarks;
@@ -164,6 +183,7 @@ function computeBoardPrediction(questions, records) {
     chStats.push({
       no: chNo,
       short: meta.short,
+      unit: meta.unit,
       fullName: chQs[0]?.chapter_name || meta.short,
       wt: meta.wt,
       total,
@@ -171,9 +191,20 @@ function computeBoardPrediction(questions, records) {
       revise,
       pct: total ? Math.round((solved / total) * 100) : 0,
       effectivePct,
+      earnedMarks,
       potentialGain
     });
   }
+
+  // Group into 5 CBSE Unit Pillars
+  const unitOrder = ["Electrostatics", "Current & Mag", "EMI & AC", "Optics", "Modern & Semi"];
+  const unitStats = unitOrder.map((uName) => {
+    const members = chStats.filter((c) => c.unit === uName);
+    const totalWt = members.reduce((s, c) => s + c.wt, 0);
+    const earned = members.reduce((s, c) => s + c.earnedMarks, 0);
+    const pct = totalWt ? Math.round((earned / totalWt) * 100) : 0;
+    return { name: uName, totalWt, earned, pct };
+  });
 
   const predicted = Math.min(70, Math.round(weightedScore));
   const bestRoi = [...chStats]
@@ -181,39 +212,143 @@ function computeBoardPrediction(questions, records) {
     .sort((a, b) => b.potentialGain - a.potentialGain)
     .slice(0, 2);
 
-  let tier = { label: "Foundation Stage", color: "#ef4444" };
-  if (predicted >= 63) tier = { label: "95%+ Topper Zone", color: "#10b981" };
-  else if (predicted >= 55) tier = { label: "Distinction Track", color: "#2563eb" };
-  else if (predicted >= 38) tier = { label: "Board Ready Track", color: "#f59e0b" };
+  let tier = { label: "Foundation Stage", color: "#ef4444", rank: "Quantum Initiate" };
+  if (predicted >= 63) tier = { label: "95%+ Topper Zone", color: "#10b981", rank: "Board Topper 95%" };
+  else if (predicted >= 52) tier = { label: "Distinction Track", color: "#38bdf8", rank: "Field Master" };
+  else if (predicted >= 35) tier = { label: "Board Ready Track", color: "#f59e0b", rank: "Wave Explorer" };
 
-  return { predicted, tier, chStats, bestRoi };
+  return { predicted, tier, chStats, unitStats, bestRoi };
 }
 
-export function renderDashboardCommandCenter({
-  containerEl,
+function renderAiStudyCopilot({
   questions,
   records,
-  errorTagsList,
-  errorSummary,
+  predicted,
+  tier,
+  bestRoi,
+  topLeak,
+  dueCount,
+  warmupDoneCount,
   escapeHtml,
-  showToast,
   onOpenChapterRescue,
   onOpenErrorTagDrill,
-  onOpenQuestionDirect,
-  onOpenDiagramDrill,
+  onOpenDueReview,
+  onOpenMockTest,
   onOpenTheoryHub
 }) {
+  const copilotEl = document.getElementById("dashAiCopilot");
+  const rankEl = document.getElementById("dashRankTierVal");
+  const readyMiniEl = document.getElementById("dashReadinessMiniVal");
+
+  const readinessPct = Math.min(100, Math.round((predicted / 70) * 100));
+  if (rankEl) rankEl.textContent = tier.rank;
+  if (readyMiniEl) readyMiniEl.textContent = `${readinessPct}%`;
+  if (!copilotEl) return;
+
+  const topCh = bestRoi[0];
+  let missionTitle = "";
+  let missionDesc = "";
+  let missionCta = "";
+  let missionAction = "rescue";
+
+  if (dueCount > 0) {
+    missionTitle = `Clear ${dueCount} Spaced-Repetition Review${dueCount === 1 ? "" : "s"}`;
+    missionDesc = `Memory retention drops after 48 hours. Clearing your due queue locks in recent derivations and protects your ${predicted}/70 score.`;
+    missionCta = `Clear ${dueCount} Due Now`;
+    missionAction = "due";
+  } else if (topLeak && topLeak.count >= 2) {
+    missionTitle = `Eliminate Your #1 Mark-Leak: ${topLeak.tag}`;
+    missionDesc = `${topLeak.tag} appears in ${topLeak.count} of your tagged mistakes. A focused 10-minute fix drill directly raises your board accuracy.`;
+    missionCta = `Fix ${topLeak.tag}`;
+    missionAction = "leak";
+  } else if (topCh) {
+    missionTitle = `High-ROI Boost: Ch ${topCh.no} ${topCh.short} (+${topCh.potentialGain.toFixed(1)}M potential)`;
+    missionDesc = `Carries ${topCh.wt} marks in the CBSE 042 blueprint and is currently at ${topCh.pct}%. Solving 5 PYQs here gives the fastest jump toward your target.`;
+    missionCta = `Launch Ch ${topCh.no} Rescue`;
+    missionAction = "rescue";
+  } else {
+    missionTitle = `Run a Full 70-Mark CBSE Board Simulation`;
+    missionDesc = `Your chapter mastery is looking strong! Test your exam temperament under real 3-hour CBSE Section A–E conditions.`;
+    missionCta = `Start 70M Mock`;
+    missionAction = "mock";
+  }
+
+  copilotEl.innerHTML = `
+    <div class="copilot-card-v84">
+      <div class="copilot-left">
+        <div class="copilot-badge-row">
+          <span class="copilot-ai-badge"><i class="dash-pulse-dot"></i> AI STUDY COPILOT · NEXT BEST ACTION</span>
+          <span class="copilot-readiness-chip">Board Readiness: <strong>${readinessPct}%</strong></span>
+          <span class="copilot-warmup-chip">Daily Sprint: <strong>${warmupDoneCount}/3</strong></span>
+        </div>
+        <h3 class="copilot-title">${escapeHtml(missionTitle)}</h3>
+        <p class="copilot-desc">${escapeHtml(missionDesc)}</p>
+        <div class="copilot-mode-pills">
+          <button type="button" class="copilot-pill" data-cp-mode="weakest">&#127919; Weakest Chapter${topCh ? ` (Ch ${topCh.no})` : ""}</button>
+          <button type="button" class="copilot-pill" data-cp-mode="sprint">&#9889; Jump to Daily Sprint</button>
+          <button type="button" class="copilot-pill" data-cp-mode="theory">&#128214; Daily Theory Hub</button>
+          <button type="button" class="copilot-pill" data-cp-mode="mock">&#128221; 70M Exam Mode</button>
+        </div>
+      </div>
+      <div class="copilot-right">
+        <button type="button" class="copilot-launch-btn" id="cpPrimaryLaunchBtn">
+          <span>${escapeHtml(missionCta)}</span>
+          <span class="cp-arrow">&rarr;</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  copilotEl.querySelector("#cpPrimaryLaunchBtn")?.addEventListener("click", () => {
+    if (missionAction === "due") onOpenDueReview?.();
+    else if (missionAction === "leak" && topLeak) onOpenErrorTagDrill?.(topLeak.tag);
+    else if (missionAction === "mock") onOpenMockTest?.();
+    else onOpenChapterRescue?.(topCh ? String(topCh.no) : "");
+  });
+
+  copilotEl.querySelectorAll("[data-cp-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-cp-mode");
+      if (mode === "weakest") onOpenChapterRescue?.(topCh ? String(topCh.no) : "");
+      else if (mode === "theory") onOpenTheoryHub?.();
+      else if (mode === "mock") onOpenMockTest?.();
+      else if (mode === "sprint") {
+        const el = document.querySelector(".cc-warmup-card");
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+  });
+}
+
+export function renderDashboardCommandCenter(args) {
+  const {
+    containerEl,
+    questions,
+    records,
+    errorTagsList,
+    errorSummary,
+    dueCount = 0,
+    escapeHtml,
+    showToast,
+    onOpenChapterRescue,
+    onOpenErrorTagDrill,
+    onOpenQuestionDirect,
+    onOpenDiagramDrill,
+    onOpenTheoryHub,
+    onOpenDueReview,
+    onOpenMockTest
+  } = args;
+
   if (!containerEl) return;
 
-  const { predicted, tier, chStats, bestRoi } = computeBoardPrediction(questions, records);
+  const { predicted, tier, chStats, unitStats, bestRoi } = computeBoardPrediction(questions, records);
   const targetScore = getSavedTargetScore();
   const gapToTarget = Math.max(0, targetScore - predicted);
+  const activeLens = getActiveLens();
 
-  // Semi-circle SVG arc length for r=72 is pi*72 = 226.19
   const arcLen = 226.19;
   const gaugeOffset = arcLen - (predicted / 70) * arcLen;
 
-  // Daily 10-Minute Board Warm-Up deterministic picks
   const today = getTodayIso();
   const seed = hashSeed(`cbse-phy-warmup-${today}`);
 
@@ -239,7 +374,6 @@ export function renderDashboardCommandCenter({
   const warmupDoneCount = (warmup.mcqDone ? 1 : 0) + (warmup.formulaDone ? 1 : 0) + (warmup.diagramDone ? 1 : 0);
   const activityDays = getRecentActivityDays(14);
 
-  // Mistake DNA calculations
   const dnaRows = (errorTagsList || [])
     .map((tag) => ({ tag, count: Number(errorSummary?.[tag] || 0) }))
     .sort((a, b) => b.count - a.count);
@@ -248,10 +382,50 @@ export function renderDashboardCommandCenter({
   const topLeak = dnaRows[0]?.count > 0 ? dnaRows[0] : null;
   const upcomingTopics = computeUpcomingImportantTopics(questions).slice(0, 8);
 
+  // Render the AI Next-Best-Action Study Copilot right below the Hero
+  renderAiStudyCopilot({
+    questions,
+    records,
+    predicted,
+    tier,
+    bestRoi,
+    topLeak,
+    dueCount,
+    warmupDoneCount,
+    escapeHtml,
+    onOpenChapterRescue,
+    onOpenErrorTagDrill,
+    onOpenDueReview,
+    onOpenMockTest,
+    onOpenTheoryHub
+  });
+
+  const showScoreSprint = activeLens === "all" || activeLens === "overview";
+  const showHeatmap = activeLens === "all" || activeLens === "heatmap";
+  const showDna = activeLens === "all" || activeLens === "dna";
+  const showUpcoming = activeLens === "all" || activeLens === "predictor";
+
   containerEl.innerHTML = `
+    <!-- FUTURISTIC FOCUS LENS BAR (v8.4) -->
+    <div class="cc-lens-bar" role="tablist" aria-label="Dashboard intelligence views">
+      <div class="cc-lens-title">
+        <span class="cc-lens-kicker">&#10024; INTELLIGENCE WORKSPACE</span>
+      </div>
+      <div class="cc-lens-tabs">
+        <button type="button" class="cc-lens-tab ${activeLens === "all" ? "active" : ""}" data-cc-lens="all">All Modules</button>
+        <button type="button" class="cc-lens-tab ${activeLens === "overview" ? "active" : ""}" data-cc-lens="overview">&#128200; Score &amp; Sprint</button>
+        <button type="button" class="cc-lens-tab ${activeLens === "heatmap" ? "active" : ""}" data-cc-lens="heatmap">&#128506; 14-Ch Heatmap</button>
+        <button type="button" class="cc-lens-tab ${activeLens === "dna" ? "active" : ""}" data-cc-lens="dna">&#129516; Mistake DNA</button>
+        <button type="button" class="cc-lens-tab ${activeLens === "predictor" ? "active" : ""}" data-cc-lens="predictor">&#128293; 2027 Predictor</button>
+      </div>
+    </div>
+
+    ${
+      showScoreSprint
+        ? `
     <div class="cc-grid-2">
-      <!-- 1. LIVE 0-70 CBSE BOARD SCORE PREDICTOR GAUGE -->
-      <article class="cc-card cc-gauge-card">
+      <!-- 1. LIVE 0-70 CBSE BOARD SCORE PREDICTOR GAUGE + 5-UNIT RADAR BARS -->
+      <article class="cc-card cc-gauge-card cc-glass-v84">
         <div class="cc-card-head">
           <div>
             <span class="badge badge-teal">CBSE BLUEPRINT ANALYTICS</span>
@@ -269,9 +443,16 @@ export function renderDashboardCommandCenter({
 
         <div class="cc-gauge-stage">
           <svg class="cc-gauge-svg" viewBox="0 0 180 108" aria-label="Predicted Board Score ${predicted} out of 70">
+            <defs>
+              <linearGradient id="ccGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="55%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
             <path class="cc-gauge-track" d="M 18 92 A 72 72 0 0 1 162 92" />
             <path class="cc-gauge-fill" d="M 18 92 A 72 72 0 0 1 162 92"
-              style="stroke:${tier.color}; stroke-dasharray:${arcLen}; stroke-dashoffset:${gaugeOffset.toFixed(1)};" />
+              style="stroke:url(#ccGaugeGrad); stroke-dasharray:${arcLen}; stroke-dashoffset:${gaugeOffset.toFixed(1)};" />
           </svg>
           <div class="cc-gauge-center">
             <strong style="color:${tier.color};">${predicted}<span>/70</span></strong>
@@ -288,6 +469,23 @@ export function renderDashboardCommandCenter({
           }
         </p>
 
+        <!-- 5-UNIT BLUEPRINT PROGRESS MINI-MATRIX -->
+        <div class="cc-unit-matrix">
+          ${unitStats
+            .map(
+              (u) => `
+            <div class="cc-unit-row">
+              <div class="cc-unit-top">
+                <span>${escapeHtml(u.name)}</span>
+                <strong>${u.earned.toFixed(1)} / ${u.totalWt}M</strong>
+              </div>
+              <div class="cc-unit-bar"><div class="cc-unit-fill" style="width:${u.pct}%;"></div></div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+
         ${
           bestRoi.length
             ? `
@@ -298,7 +496,7 @@ export function renderDashboardCommandCenter({
                 .map(
                   (c) => `
                 <button type="button" class="cc-roi-btn" data-cc-rescue="${c.no}">
-                  <span><strong>Ch ${c.no}: ${escapeHtml(c.short)}</strong> (${c.wt}M weightage · ${c.pct}% done)</span>
+                  <span><strong>Ch ${c.no}: ${escapeHtml(c.short)}</strong> (${c.wt}M · ${c.pct}% done)</span>
                   <span class="cc-roi-go">Boost &rarr;</span>
                 </button>
               `
@@ -312,7 +510,7 @@ export function renderDashboardCommandCenter({
       </article>
 
       <!-- 2. DAILY 10-MINUTE BOARD WARM-UP CARD -->
-      <article class="cc-card cc-warmup-card">
+      <article class="cc-card cc-warmup-card cc-glass-v84">
         <div class="cc-card-head">
           <div>
             <span class="badge badge-purple">&#9889; DAILY 10-MINUTE WARM-UP</span>
@@ -322,7 +520,6 @@ export function renderDashboardCommandCenter({
         </div>
 
         <div class="cc-warmup-steps">
-          <!-- Step 1: Daily MCQ -->
           <div class="cc-w-step ${warmup.mcqDone ? "done" : ""}">
             <div class="cc-w-head">
               <strong>1. Past Board MCQ ${dailyMcqQ ? `(Ch ${dailyMcqQ.chapter_no} · ${dailyMcqQ.year})` : ""}</strong>
@@ -349,7 +546,6 @@ export function renderDashboardCommandCenter({
             }
           </div>
 
-          <!-- Step 2: Daily Formula Recall -->
           <div class="cc-w-step ${warmup.formulaDone ? "done" : ""}">
             <div class="cc-w-head">
               <strong>2. Formula Recall · ${dailyFormula ? escapeHtml(dailyFormula.label) : "NCERT Formula"}</strong>
@@ -370,7 +566,6 @@ export function renderDashboardCommandCenter({
             }
           </div>
 
-          <!-- Step 3: Daily Diagram / Graph Trap -->
           <div class="cc-w-step ${warmup.diagramDone ? "done" : ""}">
             <div class="cc-w-head">
               <strong>3. Diagram / Graph Trap ${dailyDiag ? `(${dailyDiag.year} · Ch ${dailyDiag.chapter_no})` : ""}</strong>
@@ -405,10 +600,19 @@ export function renderDashboardCommandCenter({
         </div>
       </article>
     </div>
+    `
+        : ""
+    }
 
-    <div class="cc-grid-2" style="margin-top:16px;">
+    ${
+      showHeatmap || showDna
+        ? `
+    <div class="${showHeatmap && showDna ? "cc-grid-2" : "cc-grid-1"}" style="margin-top:16px;">
+      ${
+        showHeatmap
+          ? `
       <!-- 3. INTERACTIVE 14-CHAPTER MASTERY HEATMAP -->
-      <article class="cc-card cc-heatmap-card">
+      <article class="cc-card cc-heatmap-card cc-glass-v84">
         <div class="cc-card-head">
           <div>
             <span class="badge badge-blue">14-CHAPTER HEATMAP</span>
@@ -432,6 +636,7 @@ export function renderDashboardCommandCenter({
                     <span class="cc-hm-wt">${c.wt}M</span>
                   </div>
                   <div class="cc-hm-name">${escapeHtml(c.short)}</div>
+                  <div class="cc-hm-bar"><span style="width:${c.pct}%;"></span></div>
                   <div class="cc-hm-foot">
                     <strong>${c.pct}%</strong>
                     <small>${c.solved}/${c.total}</small>
@@ -442,9 +647,15 @@ export function renderDashboardCommandCenter({
             .join("")}
         </div>
       </article>
+      `
+          : ""
+      }
 
+      ${
+        showDna
+          ? `
       <!-- 4. MISTAKE DNA ANALYTICS CHART -->
-      <article class="cc-card cc-dna-card">
+      <article class="cc-card cc-dna-card cc-glass-v84">
         <div class="cc-card-head">
           <div>
             <span class="badge badge-amber">&#129516; MISTAKE DNA</span>
@@ -501,10 +712,19 @@ export function renderDashboardCommandCenter({
         `
         }
       </article>
+      `
+          : ""
+      }
     </div>
+    `
+        : ""
+    }
 
-    <!-- 5. UPCOMING BOARD EXAM IMPORTANT TOPICS (PYQ INTELLIGENCE) & OFFICIAL SYLLABUS (v5.9) -->
-    <article class="cc-card cc-upcoming-card" style="margin-top:16px;">
+    ${
+      showUpcoming
+        ? `
+    <!-- 5. UPCOMING BOARD EXAM IMPORTANT TOPICS (PYQ INTELLIGENCE) & OFFICIAL SYLLABUS -->
+    <article class="cc-card cc-upcoming-card cc-glass-v84" style="margin-top:16px;">
       <div class="cc-card-head" style="flex-wrap:wrap;gap:10px;">
         <div>
           <span class="badge badge-purple">&#127919; PYQ TREND INTELLIGENCE · UPCOMING 2027 BOARDS</span>
@@ -540,24 +760,22 @@ export function renderDashboardCommandCenter({
           .join("")}
       </div>
     </article>
+    `
+        : ""
+    }
   `;
 
   // Event wiring
+  containerEl.querySelectorAll("[data-cc-lens]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      saveActiveLens(btn.getAttribute("data-cc-lens") || "all");
+      renderDashboardCommandCenter(args);
+    });
+  });
+
   containerEl.querySelector("#ccTargetSel")?.addEventListener("change", (e) => {
     saveTargetScore(e.target.value);
-    renderDashboardCommandCenter({
-      containerEl,
-      questions,
-      records,
-      errorTagsList,
-      errorSummary,
-      escapeHtml,
-      showToast,
-      onOpenChapterRescue,
-      onOpenErrorTagDrill,
-      onOpenQuestionDirect,
-      onOpenDiagramDrill
-    });
+    renderDashboardCommandCenter(args);
     showToast?.(`Target Board Score set to ${e.target.value}/70!`);
   });
 
@@ -576,19 +794,7 @@ export function renderDashboardCommandCenter({
       recordTodayActivity();
       const isRight = dailyMcq && pick === dailyMcq.correctKey;
       showToast?.(isRight ? "Warm-Up MCQ Spot On! (+1/3)" : `Correct option is (${dailyMcq?.correctKey}). Warm-Up step logged!`);
-      renderDashboardCommandCenter({
-        containerEl,
-        questions,
-        records,
-        errorTagsList,
-        errorSummary,
-        escapeHtml,
-        showToast,
-        onOpenChapterRescue,
-        onOpenErrorTagDrill,
-        onOpenQuestionDirect,
-        onOpenDiagramDrill
-      });
+      renderDashboardCommandCenter(args);
     });
   });
 
@@ -597,19 +803,7 @@ export function renderDashboardCommandCenter({
     saveWarmupState(next);
     recordTodayActivity();
     showToast?.("Formula Recall completed! (+1/3)");
-    renderDashboardCommandCenter({
-      containerEl,
-      questions,
-      records,
-      errorTagsList,
-      errorSummary,
-      escapeHtml,
-      showToast,
-      onOpenChapterRescue,
-      onOpenErrorTagDrill,
-      onOpenQuestionDirect,
-      onOpenDiagramDrill
-    });
+    renderDashboardCommandCenter(args);
   });
 
   containerEl.querySelector("#ccOpenDailyDiagBtn")?.addEventListener("click", () => {
@@ -651,7 +845,8 @@ export function renderDashboardCommandCenter({
 
   containerEl.querySelectorAll("[data-imp-ch]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      onOpenChapterRescue?.(btn.getAttribute("data-imp-ch"));
+      const ch = btn.getAttribute("data-imp-ch");
+      if (ch) onOpenChapterRescue?.(ch);
     });
   });
 

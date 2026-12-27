@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./css/styles.css?v=8.3" />
+  <link rel="stylesheet" href="./css/styles.css?v=8.4" />
 </head>
 <body>
   <!-- ====================================================================
@@ -28,7 +28,7 @@
         <div>
           <div class="auth-brand-row">
             <span class="auth-brand-pill">CBSE 042</span>
-            <span class="auth-brand-label">CLASS XII PHYSICS PORTAL · v8.3 AI</span>
+            <span class="auth-brand-label">CLASS XII PHYSICS PORTAL · v8.4 AI</span>
           </div>
 
           <div class="auth-hero" style="margin-top:22px;">
@@ -178,40 +178,86 @@
       </div>
     </header>
 
-    <!-- VIEW 1: ORGANIZED STUDENT DASHBOARD -->
-    <section id="viewDashboard" class="dashboard-wrap">
-      <div class="dash-hero">
-        <div>
-          <div class="dash-greeting-kicker">CBSE Class XII Physics (Code 042) · AI Command Center v5.8</div>
+    <!-- VIEW 1: FUTURISTIC QUANTUM STUDENT DASHBOARD (v8.4) -->
+    <section id="viewDashboard" class="dashboard-wrap dash-v84">
+      <div class="dash-hero dash-hero-v84">
+        <div class="dash-hero-bg-grid" aria-hidden="true"></div>
+        <div class="dash-hero-orb dash-hero-orb-1" aria-hidden="true"></div>
+        <div class="dash-hero-orb dash-hero-orb-2" aria-hidden="true"></div>
+
+        <div class="dash-hero-main">
+          <div class="dash-hero-top-pills">
+            <span class="dash-live-pill"><i class="dash-pulse-dot"></i> CBSE CLASS XII PHYSICS (042) · QUANTUM HUB v8.4</span>
+            <span class="dash-meta-pill" id="dashHeroTotalPill">1,150 Verified PYQs · 2023–2026</span>
+          </div>
           <h2 id="dashGreeting">Welcome back!</h2>
-          <p id="dashSubtitle">Pick any NCERT chapter below, launch an AI-adaptive 70-mark mock test, or explore colourful formula cards linked to PYQs.</p>
+          <p id="dashSubtitle">Pick any NCERT chapter below, launch an AI-adaptive 70-mark mock test, or search any formula or board topic instantly.</p>
+
+          <!-- INSTANT SMART COMMAND SEARCH BAR -->
+          <form id="dashQuickSearchForm" class="dash-cmd-search" role="search">
+            <span class="dash-cmd-icon" aria-hidden="true">&#128269;</span>
+            <input type="search" id="dashQuickSearchInput" placeholder="Instant PYQ Search: try &quot;Gauss's Law&quot;, &quot;LCR&quot;, &quot;Lens Maker&quot;, &quot;2026&quot;..." autocomplete="off" />
+            <button type="submit" class="dash-cmd-go">Search &rarr;</button>
+          </form>
+          <div class="dash-quick-chips" aria-label="Popular physics searches">
+            <span class="dash-qchip-lbl">Trending:</span>
+            <button type="button" class="dash-qchip" data-dash-q="Gauss">Gauss's Law</button>
+            <button type="button" class="dash-qchip" data-dash-q="LCR">LCR Resonance</button>
+            <button type="button" class="dash-qchip" data-dash-q="prism">Ray Optics &amp; Prism</button>
+            <button type="button" class="dash-qchip" data-dash-q="Bohr">Bohr Atom</button>
+            <button type="button" class="dash-qchip" data-dash-q="diode">p-n Diode</button>
+          </div>
+
           <div class="dash-cta-row">
-            <button type="button" class="btn-hero-white" id="dashContinueBtn">Start / Continue Practice &rarr;</button>
-            <button type="button" class="btn-hero-glass" id="dashMockBtn">AI &amp; 70M Mock Test</button>
-            <button type="button" class="btn-hero-glass" id="dashMcqDrillBtn">123 MCQs &amp; A–R</button>
-            <button type="button" class="btn-hero-glass" id="dashAiBtn">&#10024; Ask AI Tutor</button>
+            <button type="button" class="btn-hero-white" id="dashContinueBtn">&#9654; Start / Continue Practice</button>
+            <button type="button" class="btn-hero-glass" id="dashMockBtn">&#128221; 70M Mock Test</button>
+            <button type="button" class="btn-hero-glass" id="dashMcqDrillBtn">&#9889; MCQs &amp; A–R Drill</button>
+            <button type="button" class="btn-hero-glass btn-hero-ai" id="dashAiBtn">&#10024; Ask AI Tutor</button>
           </div>
         </div>
 
-        <div class="mastery-ring-box" aria-label="Overall mastery percentage">
-          <svg class="mastery-ring-svg" viewBox="0 0 120 120">
-            <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
-            <circle class="ring-fg" id="masteryRingFg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
-          </svg>
-          <div class="ring-center">
-            <strong id="ringPct">0%</strong>
-            <span>Mastered</span>
+        <div class="dash-hero-telemetry">
+          <div class="mastery-ring-box mastery-ring-v84" aria-label="Overall mastery percentage">
+            <svg class="mastery-ring-svg" viewBox="0 0 132 132">
+              <defs>
+                <linearGradient id="dashRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#818cf8" />
+                  <stop offset="100%" stop-color="#34d399" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-orbit-dashed" cx="66" cy="66" r="60"></circle>
+              <circle class="ring-bg" cx="66" cy="66" r="50"></circle>
+              <circle class="ring-fg" id="masteryRingFg" cx="66" cy="66" r="50" stroke="url(#dashRingGrad)" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+            </svg>
+            <div class="ring-center">
+              <strong id="ringPct">0%</strong>
+              <span>Mastered</span>
+            </div>
+          </div>
+          <div class="dash-hero-mini-stats">
+            <div class="dash-mini-stat">
+              <span>Rank Tier</span>
+              <strong id="dashRankTierVal">Quantum Initiate</strong>
+            </div>
+            <div class="dash-mini-stat">
+              <span>Readiness</span>
+              <strong id="dashReadinessMiniVal">0%</strong>
+            </div>
           </div>
         </div>
       </div>
 
-            <!-- BOARD EXAM COUNTDOWN & SMART DAILY TARGET PLANNER (v5.8) -->
-      <section class="countdown-planner-card" id="examCountdownCard">
+      <!-- AI NEXT-BEST-ACTION STUDY COPILOT (v8.4) -->
+      <section id="dashAiCopilot" class="dash-copilot-mount"></section>
+
+      <!-- BOARD EXAM COUNTDOWN HUD & SMART DAILY TARGET PLANNER -->
+      <section class="countdown-planner-card cd-hud-v84" id="examCountdownCard">
         <div class="cd-left">
           <div class="cd-top-row">
-            <span class="badge badge-amber">BOARD EXAM COUNTDOWN &amp; DAILY TARGET</span>
+            <span class="badge badge-amber">&#9201; BOARD EXAM COUNTDOWN HUD</span>
             <label class="cd-date-picker-label">
-              Exam Date:
+              Target Exam Date:
               <input type="date" id="examDateInput" class="cd-date-input" />
             </label>
           </div>
@@ -237,65 +283,66 @@
         </div>
       </section>
 
-      <!-- STUDENT POWER TOOLS QUICK-LAUNCH STRIP (v5.8) -->
-      <div class="power-tools-strip">
-        <button type="button" class="pt-chip" data-pt-tool="flashcards"><span>&#127183;</span><div><strong>Flip Flashcards</strong><small>73 NCERT 3D Cards</small></div></button>
-        <button type="button" class="pt-chip" data-pt-tool="blitz"><span>&#9889;</span><div><strong>60s Formula Blitz</strong><small>Timed Streak Drill</small></div></button>
-        <button type="button" class="pt-chip" data-pt-tool="diagrams"><span>&#128208;</span><div><strong>Diagram Drill</strong><small>35 Exam 300-DPI Figs</small></div></button>
-        <button type="button" class="pt-chip" data-pt-tool="audio"><span>&#127911;</span><div><strong>Audio Revision</strong><small>Hands-Free Voice Mode</small></div></button>
-        <button type="button" class="pt-chip" data-pt-tool="evaluator"><span>&#128248;</span><div><strong>Answer Evaluator</strong><small>CBSE Step-Marking AI</small></div></button>
-        <button type="button" class="pt-chip" data-pt-tool="calc"><span>&#129518;</span><div><strong>Sci Calculator</strong><small>Constants &amp; SI Units</small></div></button>
+      <!-- STUDENT POWER TOOLS NEON DOCK -->
+      <div class="power-tools-strip pt-dock-v84">
+        <button type="button" class="pt-chip pt-cyan" data-pt-tool="flashcards"><span class="pt-ico">&#127183;</span><div><strong>Flip Flashcards</strong><small>73 NCERT 3D Cards</small></div></button>
+        <button type="button" class="pt-chip pt-amber" data-pt-tool="blitz"><span class="pt-ico">&#9889;</span><div><strong>60s Formula Blitz</strong><small>Timed Streak Drill</small></div></button>
+        <button type="button" class="pt-chip pt-violet" data-pt-tool="diagrams"><span class="pt-ico">&#128208;</span><div><strong>Diagram Drill</strong><small>35 Exam 300-DPI Figs</small></div></button>
+        <button type="button" class="pt-chip pt-emerald" data-pt-tool="audio"><span class="pt-ico">&#127911;</span><div><strong>Audio Revision</strong><small>Hands-Free Voice Mode</small></div></button>
+        <button type="button" class="pt-chip pt-rose" data-pt-tool="evaluator"><span class="pt-ico">&#128248;</span><div><strong>Answer Evaluator</strong><small>CBSE Step-Marking AI</small></div></button>
+        <button type="button" class="pt-chip pt-blue" data-pt-tool="calc"><span class="pt-ico">&#129518;</span><div><strong>Sci Calculator</strong><small>Constants &amp; SI Units</small></div></button>
       </div>
 
-      <div class="dash-kpi-grid kpi-6">
-        <div class="dash-kpi-card" data-quick-filter="solved">
+      <!-- 6-CARD GLASS TELEMETRY KPI GRID -->
+      <div class="dash-kpi-grid kpi-6 kpi-v84">
+        <div class="dash-kpi-card kpi-accent-teal" data-quick-filter="solved">
           <div class="dash-kpi-top">
-            <span class="dash-kpi-label">Solved PYQs</span>
+            <span class="dash-kpi-label">&#9989; Solved PYQs</span>
             <span class="dash-kpi-pill badge-teal">Progress</span>
           </div>
-          <div class="dash-kpi-val" id="dashSolvedVal">0 / 284</div>
+          <div class="dash-kpi-val" id="dashSolvedVal">0 / 1150</div>
           <div class="dash-kpi-sub">Tap to view solved</div>
         </div>
 
-        <div class="dash-kpi-card" data-quick-filter="mcq_only">
+        <div class="dash-kpi-card kpi-accent-blue" data-quick-filter="mcq_only">
           <div class="dash-kpi-top">
-            <span class="dash-kpi-label">MCQ Accuracy</span>
+            <span class="dash-kpi-label">&#127919; MCQ Accuracy</span>
             <span class="dash-kpi-pill badge-blue">Self-Test</span>
           </div>
           <div class="dash-kpi-val" id="dashMcqVal">—</div>
-          <div class="dash-kpi-sub" id="dashMcqSub">123 MCQs &amp; A–R ready</div>
+          <div class="dash-kpi-sub" id="dashMcqSub">440+ MCQs &amp; A–R ready</div>
         </div>
 
-        <div class="dash-kpi-card" id="dashPredictedCard">
+        <div class="dash-kpi-card kpi-accent-cyan" id="dashPredictedCard">
           <div class="dash-kpi-top">
-            <span class="dash-kpi-label">Predicted Score</span>
+            <span class="dash-kpi-label">&#128200; Predicted Score</span>
             <span class="dash-kpi-pill badge-teal">Board / 70</span>
           </div>
           <div class="dash-kpi-val" id="dashPredictedVal">0 / 70</div>
           <div class="dash-kpi-sub" id="dashPredictedSub">Weighted by 4-yr blueprint</div>
         </div>
 
-        <div class="dash-kpi-card" id="dashStreakCard">
+        <div class="dash-kpi-card kpi-accent-amber" id="dashStreakCard">
           <div class="dash-kpi-top">
-            <span class="dash-kpi-label">Study Streak</span>
+            <span class="dash-kpi-label">&#128293; Study Streak</span>
             <span class="dash-kpi-pill badge-amber">Daily</span>
           </div>
           <div class="dash-kpi-val" id="dashStreakVal">1 Day</div>
           <div class="dash-kpi-sub" id="dashStreakSub">Keep practicing daily!</div>
         </div>
 
-        <div class="dash-kpi-card" data-quick-filter="due_review">
+        <div class="dash-kpi-card kpi-accent-rose" data-quick-filter="due_review">
           <div class="dash-kpi-top">
-            <span class="dash-kpi-label">Due for Review</span>
+            <span class="dash-kpi-label">&#128257; Due for Review</span>
             <span class="dash-kpi-pill badge-amber">Spaced Rep</span>
           </div>
           <div class="dash-kpi-val" id="dashDueVal">0</div>
           <div class="dash-kpi-sub" id="dashDueSub">2d &rarr; 7d &rarr; 15d queue</div>
         </div>
 
-        <div class="dash-kpi-card" data-quick-filter="bookmarked">
+        <div class="dash-kpi-card kpi-accent-purple" data-quick-filter="bookmarked">
           <div class="dash-kpi-top">
-            <span class="dash-kpi-label">Saved &amp; Notes</span>
+            <span class="dash-kpi-label">&#11088; Saved &amp; Notes</span>
             <span class="dash-kpi-pill badge-purple">Library</span>
           </div>
           <div class="dash-kpi-val" id="dashBookmarkVal">0</div>
@@ -303,37 +350,41 @@
         </div>
       </div>
 
-      <!-- PRO COMMAND CENTER SUITE (v5.8): SCORE PREDICTOR, DAILY WARM-UP, 14-CH HEATMAP & MISTAKE DNA -->
+      <!-- INTELLIGENT QUANTUM COMMAND CENTER SUITE (v8.4) -->
       <section id="dashCommandCenter" class="dash-cc-suite"></section>
 
       <!-- INSIGHTS ROW: ERROR-LEAK TRACKER + BATCH LEADERBOARD -->
       <div class="dash-insights-grid">
-        <div class="insight-card">
+        <div class="insight-card insight-v84">
           <div class="insight-head">
-            <h3>Mistake &amp; Error-Leak Summary</h3>
+            <h3>&#129516; Mistake &amp; Error-Leak Summary</h3>
             <span class="badge badge-amber">Tag mistakes in notes</span>
           </div>
           <div id="dashErrorTagsGrid" class="error-summary-grid"></div>
         </div>
 
-        <div class="insight-card">
+        <div class="insight-card insight-v84">
           <div class="insight-head">
-            <h3>Batch Leaderboard</h3>
+            <h3>&#127942; Batch Leaderboard</h3>
             <span class="badge badge-teal">Top Scholars</span>
           </div>
           <div id="dashLeaderboardList" class="leaderboard-list"></div>
         </div>
       </div>
 
-      <div class="section-head">
-        <h3>NCERT Chapters &amp; 4-Year Board Weightage</h3>
-        <span>Tap any chapter to practice topic-wise PYQs</span>
+      <div class="section-head section-head-v84">
+        <div>
+          <h3>&#128218; NCERT Chapters &amp; 4-Year Board Weightage</h3>
+          <span>Tap any chapter to practice topic-wise verified PYQs</span>
+        </div>
       </div>
       <div id="dashChapterGrid" class="chapter-cards-grid"></div>
 
-      <div class="section-head">
-        <h3>Browse by Board &amp; Compartment Paper (2023–2026)</h3>
-        <span>8 complete verified papers · 560 total marks</span>
+      <div class="section-head section-head-v84">
+        <div>
+          <h3>&#128196; Browse by Board &amp; Compartment Paper (2023–2026)</h3>
+          <span id="dashPapersSubtitle">Complete verified CBSE Main &amp; Compartment sets · 1,150 questions</span>
+        </div>
       </div>
       <div id="dashYearGrid" class="year-papers-grid"></div>
     </section>
@@ -534,6 +585,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/app.js?v=8.3"></script>
+  <script type="module" src="./js/app.js?v=8.4"></script>
 </body>
 </html>

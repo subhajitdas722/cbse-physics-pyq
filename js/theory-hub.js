@@ -3,10 +3,10 @@
  * PYQ-Analyzed Upcoming Important Topics Engine, and Daily Board Theory Hub (v5.9)
  */
 
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=8.1";
-import { speakWithHumanAiVoice } from "./ai-tutor.js?v=8.1";
-import { fetchCloudTheoryTopics } from "./firebase-service.js?v=8.1";
-import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=8.1";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=8.2";
+import { speakWithHumanAiVoice } from "./ai-tutor.js?v=8.2";
+import { fetchCloudTheoryTopics } from "./firebase-service.js?v=8.2";
+import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=8.2";
 
 export const CBSE_SYLLABUS_2026_27 = {
   session: "2026–27",

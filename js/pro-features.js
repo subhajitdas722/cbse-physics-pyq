@@ -1,12 +1,12 @@
 /**
- * CBSE Class XII Physics (042) — Pro Features Suite (v8.6)
+ * CBSE Class XII Physics (042) — Pro Features Suite (v8.7)
  * 1. CBSE Derivation Step-Builder (Tap-to-Order Mode with Official Step Marks)
  * 2. 1-Click Printable Revision Sheet & Branded Custom Test PDF Generator
  * 3. Live Classroom Quiz / Kahoot-Style Battle Mode (Firestore Live Rooms + Solo Speed-Battle)
  * 4. WhatsApp / Parent Weekly Progress Card (1080x1350 Canvas PNG + 1-Click WhatsApp Share)
  */
 
-import { getFirestoreContext } from "./firebase-service.js?v=8.6";
+import { getFirestoreContext } from "./firebase-service.js?v=8.7";
 
 const DERIV_DONE_KEY = "cbse_phy_deriv_done_v86";
 

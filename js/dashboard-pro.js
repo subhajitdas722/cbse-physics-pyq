@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — Futuristic Quantum Command Center Dashboard (v8.6)
+ * CBSE Class XII Physics (042) — Futuristic Quantum Command Center Dashboard (v8.7)
  * Modules:
  *  0. AI Next-Best-Action Study Copilot & Board Readiness Engine (#dashAiCopilot)
  *  1. Interactive Focus Lens Bar (All | Score & Sprint | 14-Ch Heatmap | Mistake DNA | 2027 Predictor)
@@ -10,8 +10,8 @@
  *  6. 2027 Upcoming Board Exam High-Yield Topic Intelligence & Official Syllabus
  */
 
-import { CHAPTER_FORMULAS } from "./physics-vault.js?v=8.6";
-import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=8.6";
+import { CHAPTER_FORMULAS } from "./physics-vault.js?v=8.7";
+import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=8.7";
 
 const CBSE_CHAPTER_WEIGHT_70 = {
   1: { short: "Charges & Fields", wt: 5.5, unit: "Electrostatics" },
@@ -406,7 +406,7 @@ export function renderDashboardCommandCenter(args) {
   const showUpcoming = activeLens === "all" || activeLens === "predictor";
 
   containerEl.innerHTML = `
-    <!-- FUTURISTIC FOCUS LENS BAR (v8.6) -->
+    <!-- FUTURISTIC FOCUS LENS BAR (v8.7) -->
     <div class="cc-lens-bar" role="tablist" aria-label="Dashboard intelligence views">
       <div class="cc-lens-title">
         <span class="cc-lens-kicker">&#10024; INTELLIGENCE WORKSPACE</span>

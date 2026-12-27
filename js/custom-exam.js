@@ -3,7 +3,7 @@
  * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.8)
  */
 
-import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=8.7";
+import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=8.8";
 import {
   saveExamSubmission,
   fetchStudentExamSubmissions,
@@ -11,13 +11,13 @@ import {
   saveGeneratedPaper,
   fetchGeneratedPaperByCode,
   fetchUserGeneratedPapers
-} from "./firebase-service.js?v=8.7";
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=8.7";
+} from "./firebase-service.js?v=8.8";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=8.8";
 
 export const TEACHER_BRAND = {
   name: "SUBHAJIT DAS",
   phone: "8293425307",
-  designation: 'PGT Physics at "The Future Scholars Academy"'
+  designation: "Physics Tuition by Subhajit · Senior Secondary Physics"
 };
 
 const NCERT_CHAPTERS = [
@@ -777,13 +777,13 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
       Roll No.
       <span class="cbse-roll-boxes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
     </div>
-    <span class="cbse-series">SERIES: FSA-042</span>
+    <span class="cbse-series">SERIES: PHY-042</span>
     <span class="cbse-qp-box">Q.P. Code: ${escapeHtml(qpCode)}</span>
   </div>
 
   <div class="cbse-masthead">
     <div class="cbse-mast-top">
-      <div class="cbse-academy">THE FUTURE SCHOLARS ACADEMY</div>
+      <div class="cbse-academy">PHYSICS TUITION BY SUBHAJIT</div>
       <div class="cbse-dept">Department of Physics &middot; Senior Secondary Board Assessment Cell</div>
     </div>
     <div class="cbse-mast-mid">
@@ -1258,9 +1258,119 @@ export function mountCustomExamHub({
         showToast("Please select at least 1 chapter.");
         return;
       }
-      const btn = bodyEl.querySelector("#ceGenerateBtn");
-      btn.disabled = true;
-      btn.innerHTML = "&#9203; Crafting Competency Paper &amp; Diagrams…";
+
+      const FORGE_TIPS = [
+        { tag: "BOARD EXAMINER TRAP", title: "Gauss's Law Flux Trick", text: "Electric flux Φ = q_enclosed / ε₀ depends ONLY on enclosed charge — never on the shape, size, or position of the charge inside the Gaussian surface." },
+        { tag: "1-MARK SURESHOT", title: "YDSE Immersed in Water", text: "When Young's Double-Slit apparatus is immersed in a liquid of refractive index μ, fringe width shrinks to β' = β / μ because wavelength becomes λ/μ." },
+        { tag: "NUMERICAL SHORTCUT", title: "de Broglie Wavelength vs Voltage", text: "For an electron accelerated through V volts: λ = 12.27 / √V Å. Doubling V reduces λ by a factor of √2." },
+        { tag: "CONCEPT SPARK", title: "Why Soft Iron in Transformers?", text: "Soft iron has high magnetic permeability and a narrow hysteresis loop, minimizing hysteresis energy loss per AC cycle." },
+        { tag: "BOARD EXAMINER TRAP", title: "Work Done on Equipotential Surface", text: "Moving any charge q along an equipotential surface does ZERO work (W = qΔV = 0) because electric field E is always perpendicular to the surface." },
+        { tag: "HIGH-YIELD FORMULA", title: "Series LCR at Resonance", text: "At ω₀ = 1/√(LC), inductive and capacitive reactances cancel (X_L = X_C), impedance is minimum (Z = R), current is maximum, and power factor cos φ = 1." },
+        { tag: "CONCEPT SPARK", title: "Brewster's Law & Polarisation", text: "At polarising angle i_B, reflected and refracted rays are perpendicular (i_B + r = 90°), giving μ = tan i_B." },
+        { tag: "1-MARK SURESHOT", title: "Nuclear Density Is Constant", text: "Since R = R₀ A^(1/3), nuclear volume V ∝ A and mass M ∝ A — so nuclear density ρ ≈ 2.3 × 10¹⁷ kg/m³ is independent of mass number A!" },
+        { tag: "BOARD EXAMINER TRAP", title: "Photoelectric Stopping Potential", text: "Increasing light intensity raises photocurrent (more photons/sec) but NEVER changes stopping potential V₀ — only frequency ν changes K_max and V₀." },
+        { tag: "HIGH-YIELD FORMULA", title: "Mass Action Law in Semiconductors", text: "In thermal equilibrium, n_e · n_h = n_i² holds for both intrinsic and doped semiconductors. Trivalent doping → p-type; pentavalent → n-type." }
+      ];
+
+      const FORGE_STEPS = [
+        `Scanning ${selectedChapters.size} selected NCERT chapter${selectedChapters.size > 1 ? "s" : ""} & CBSE 2023–2026 PYQ blueprint`,
+        `Calibrating ${fullMarks}-Mark CBSE Sections A–E competency & case-study mix`,
+        `Drafting fresh numericals, derivations & 300-DPI textbook diagrams`,
+        `Verifying SI units, official step-marking scheme & locking unique Q.P. Code`
+      ];
+
+      let tipIdx = Math.floor(Math.random() * FORGE_TIPS.length);
+      let stepIdx = 0;
+      let elapsedSec = 0;
+
+      bodyEl.innerHTML = `
+        <div class="cexam-forge-stage">
+          <div class="cexam-forge-orbit" aria-hidden="true">
+            <svg viewBox="0 0 120 120" class="cexam-orbit-svg">
+              <defs>
+                <radialGradient id="forgeCoreGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="65%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#a855f7"/>
+                </radialGradient>
+              </defs>
+              <ellipse cx="60" cy="60" rx="50" ry="18" class="forge-ring r1" />
+              <ellipse cx="60" cy="60" rx="50" ry="18" class="forge-ring r2" />
+              <ellipse cx="60" cy="60" rx="50" ry="18" class="forge-ring r3" />
+              <circle cx="60" cy="60" r="14" fill="url(#forgeCoreGrad)" class="forge-core" />
+              <circle cx="110" cy="60" r="4.2" fill="#38bdf8" class="forge-e e1" />
+              <circle cx="60" cy="18" r="3.8" fill="#a855f7" class="forge-e e2" />
+              <circle cx="24" cy="92" r="3.8" fill="#10b981" class="forge-e e3" />
+            </svg>
+          </div>
+
+          <div class="cexam-forge-head">
+            <span class="cexam-forge-pill"><i class="dash-pulse-dot"></i> AI QUANTUM EXAM FORGE · ${fullMarks} MARKS</span>
+            <h3>Assembling Your CBSE Competency Paper</h3>
+            <p id="ceForgeTimer">Elapsed: 0s · ${escapeHtml(focusMode)}</p>
+          </div>
+
+          <div class="cexam-forge-bar-wrap">
+            <div class="cexam-forge-bar" id="ceForgeBar" style="width:14%;"></div>
+          </div>
+
+          <div class="cexam-forge-steps" id="ceForgeSteps">
+            ${FORGE_STEPS.map((st, i) => `
+              <div class="cexam-forge-step ${i === 0 ? "is-active" : ""}" data-fstep="${i}">
+                <span class="fstep-dot">${i === 0 ? "&#9889;" : i + 1}</span>
+                <span>${escapeHtml(st)}</span>
+              </div>`).join("")}
+          </div>
+
+          <div class="cexam-forge-tip" id="ceForgeTipBox">
+            <div class="cexam-forge-tip-top">
+              <span class="badge badge-blue" id="ceTipTag">${escapeHtml(FORGE_TIPS[tipIdx].tag)}</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="ceNextTipBtn" style="padding:3px 10px;font-size:0.75rem;">Next Physics Flash &#8594;</button>
+            </div>
+            <strong id="ceTipTitle">${escapeHtml(FORGE_TIPS[tipIdx].title)}</strong>
+            <p id="ceTipText">${escapeHtml(FORGE_TIPS[tipIdx].text)}</p>
+          </div>
+        </div>
+      `;
+
+      const updateTip = () => {
+        const t = FORGE_TIPS[tipIdx % FORGE_TIPS.length];
+        const tagEl = bodyEl.querySelector("#ceTipTag");
+        const titleEl = bodyEl.querySelector("#ceTipTitle");
+        const textEl = bodyEl.querySelector("#ceTipText");
+        if (tagEl) tagEl.textContent = t.tag;
+        if (titleEl) titleEl.textContent = t.title;
+        if (textEl) textEl.textContent = t.text;
+      };
+
+      bodyEl.querySelector("#ceNextTipBtn")?.addEventListener("click", () => {
+        tipIdx = (tipIdx + 1) % FORGE_TIPS.length;
+        updateTip();
+      });
+
+      const forgeTimer = setInterval(() => {
+        elapsedSec++;
+        const tEl = bodyEl.querySelector("#ceForgeTimer");
+        if (tEl) tEl.textContent = `Elapsed: ${elapsedSec}s · ${focusMode}`;
+        const pct = Math.min(92, 14 + elapsedSec * 5.5);
+        const barEl = bodyEl.querySelector("#ceForgeBar");
+        if (barEl) barEl.style.width = `${pct}%`;
+
+        const targetStep = Math.min(FORGE_STEPS.length - 1, Math.floor(elapsedSec / 3));
+        if (targetStep !== stepIdx) {
+          stepIdx = targetStep;
+          bodyEl.querySelectorAll("[data-fstep]").forEach((el, i) => {
+            el.classList.toggle("is-done", i < stepIdx);
+            el.classList.toggle("is-active", i === stepIdx);
+            const dot = el.querySelector(".fstep-dot");
+            if (dot) dot.innerHTML = i < stepIdx ? "&#10003;" : i === stepIdx ? "&#9889;" : String(i + 1);
+          });
+        }
+        if (elapsedSec % 4 === 0) {
+          tipIdx = (tipIdx + 1) % FORGE_TIPS.length;
+          updateTip();
+        }
+      }, 1000);
 
       try {
         currentPaper = await generateCompetencyPaper({
@@ -1270,6 +1380,7 @@ export function mountCustomExamHub({
           allQuestions: getQuestions(),
           parseMcq
         });
+        clearInterval(forgeTimer);
         const user = getUser?.();
         await saveGeneratedPaper(currentPaper, user);
         savedPapers = [currentPaper, ...savedPapers.filter((x) => x.qpCode !== currentPaper.qpCode)];
@@ -1280,9 +1391,9 @@ export function mountCustomExamHub({
         showToast(`Paper ${currentPaper.qpCode} ready & saved (${currentPaper.fullMarks} Marks)!`);
         render();
       } catch (err) {
+        clearInterval(forgeTimer);
         showToast("Could not generate paper. Please try again.");
-        btn.disabled = false;
-        btn.innerHTML = "&#10024; Generate Competency Question Paper";
+        renderBuilder(bodyEl);
       }
     });
 

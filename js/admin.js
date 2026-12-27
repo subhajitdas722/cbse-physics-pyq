@@ -17,10 +17,10 @@ import {
   fetchCustomDiagrams,
   saveCustomDiagram,
   deleteCustomDiagram
-} from "./firebase-service.js?v=8.7";
-import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=8.7";
+} from "./firebase-service.js?v=8.8";
+import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=8.8";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=8.7";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=8.8";
 
 const state = {
   user: null,
@@ -347,8 +347,8 @@ function openStudentReportCardPdf(stu) {
 <body>
   <div class="no-print"><button class="print-btn" onclick="window.print()">&#128424; Print / Save Report Card PDF</button></div>
   <div class="rc-head">
-    <div class="rc-school">THE FUTURE SCHOLARS ACADEMY · PHYSICS PROGRESS REPORT CARD</div>
-    <div class="rc-sub"><strong>SUBHAJIT DAS</strong> · PGT Physics at "The Future Scholars Academy" · Contact: 8293425307</div>
+    <div class="rc-school">PHYSICS TUITION BY SUBHAJIT · PHYSICS PROGRESS REPORT CARD</div>
+    <div class="rc-sub"><strong>SUBHAJIT DAS</strong> · CBSE Class XII Physics (042) · Contact: 8293425307</div>
   </div>
 
   <div class="rc-meta">

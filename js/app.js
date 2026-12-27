@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=8.7";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=8.7";
+import * as fbService from "./firebase-service.js?v=8.8";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=8.8";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,17 +7,17 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=8.7";
-import { createMockTestController } from "./mock-test.js?v=8.7";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=8.7";
+} from "./physics-vault.js?v=8.8";
+import { createMockTestController } from "./mock-test.js?v=8.8";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=8.8";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=8.7";
-import { mountTheoryHub } from "./theory-hub.js?v=8.7";
-import { mountBoardBoosters } from "./board-boosters.js?v=8.7";
+} from "./pro-features.js?v=8.8";
+import { mountTheoryHub } from "./theory-hub.js?v=8.8";
+import { mountBoardBoosters } from "./board-boosters.js?v=8.8";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -28,14 +28,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=8.7";
+} from "./ai-tutor.js?v=8.8";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=8.7";
+} from "./student-tools.js?v=8.8";
 
 const {
   USE_FIREBASE,
@@ -2194,7 +2194,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=8.7`
+        ? `./${q.diagram_path}?v=8.8`
         : null;
 
       const diagramHtml = imgUrl
@@ -2844,7 +2844,7 @@ async function init() {
 
   els.dashContinueBtn.addEventListener("click", () => openFilteredQuestions({ status: "unattempted" }));
 
-  // v8.7 Instant Smart Dashboard Search & Trending Chips
+  // v8.8 Instant Smart Dashboard Search & Trending Chips
   const runDashQuickSearch = (queryStr) => {
     const qVal = String(queryStr || "").trim();
     state.filters.chapter = "";

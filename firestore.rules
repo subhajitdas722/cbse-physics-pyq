@@ -7,7 +7,7 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
-          "your.email@gmail.com"
+          "subhajitdas722@gmail.com"
         ];
     }
 
@@ -54,6 +54,12 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create, update: if request.auth != null;
       allow delete: if isAdmin();
+    }
+
+    // Custom Diagrams Library: anyone can read; ONLY admin can write
+    match /custom_diagrams/{diagramId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Daily Topic-wise Chapter-wise Board Theory Hub (v5.9)

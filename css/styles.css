@@ -6010,3 +6010,160 @@ body.dark-mode .theory-card-colorful .theory-formula-box code,
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================================
+   v8.8 QUANTUM EXAM FORGE — ANIMATED MOCK TEST CREATION STAGE
+   ========================================================================= */
+.cexam-forge-stage {
+  max-width: 680px;
+  margin: 14px auto;
+  padding: 26px 24px;
+  border-radius: 20px;
+  background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 55%),
+              radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.14), transparent 55%),
+              var(--card, #ffffff);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+  text-align: center;
+}
+.cexam-forge-orbit {
+  width: 108px;
+  height: 108px;
+  margin: 0 auto 10px;
+}
+.cexam-orbit-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cexam-orbit-svg .forge-ring {
+  fill: none;
+  stroke: rgba(99, 102, 241, 0.55);
+  stroke-width: 1.8;
+  transform-origin: 60px 60px;
+}
+.cexam-orbit-svg .r1 { animation: forgeSpin1 4.2s linear infinite; stroke: #38bdf8; }
+.cexam-orbit-svg .r2 { transform: rotate(60deg); animation: forgeSpin2 5.4s linear infinite; stroke: #818cf8; }
+.cexam-orbit-svg .r3 { transform: rotate(-60deg); animation: forgeSpin3 6.2s linear infinite; stroke: #c084fc; }
+.cexam-orbit-svg .forge-core {
+  transform-origin: 60px 60px;
+  animation: forgePulse 1.8s ease-in-out infinite;
+}
+.cexam-orbit-svg .forge-e {
+  transform-origin: 60px 60px;
+  animation: forgeOrbitDot 3s linear infinite;
+}
+.cexam-orbit-svg .e2 { animation-duration: 3.8s; animation-direction: reverse; }
+.cexam-orbit-svg .e3 { animation-duration: 4.6s; }
+@keyframes forgeSpin1 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes forgeSpin2 { from { transform: rotate(60deg); } to { transform: rotate(420deg); } }
+@keyframes forgeSpin3 { from { transform: rotate(-60deg); } to { transform: rotate(300deg); } }
+@keyframes forgePulse { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.16); opacity: 1; } }
+@keyframes forgeOrbitDot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.cexam-forge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: rgba(99, 102, 241, 0.12);
+  color: #4f46e5;
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+[data-theme="dark"] .cexam-forge-pill { color: #a5b4fc; background: rgba(99, 102, 241, 0.22); }
+.cexam-forge-head h3 {
+  margin: 10px 0 4px;
+  font-size: 1.25rem;
+}
+.cexam-forge-head p {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: var(--muted, #64748b);
+}
+.cexam-forge-bar-wrap {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  margin: 0 0 16px;
+}
+.cexam-forge-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7);
+  transition: width 0.6s ease;
+}
+.cexam-forge-steps {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+.cexam-forge-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  color: var(--muted, #64748b);
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid transparent;
+  transition: all 0.25s ease;
+}
+.cexam-forge-step .fstep-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(148, 163, 184, 0.25);
+  flex-shrink: 0;
+}
+.cexam-forge-step.is-active {
+  color: var(--text, #0f172a);
+  font-weight: 600;
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+.cexam-forge-step.is-active .fstep-dot { background: #6366f1; color: #fff; }
+.cexam-forge-step.is-done {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+.cexam-forge-step.is-done .fstep-dot { background: #10b981; color: #fff; }
+.cexam-forge-tip {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px dashed rgba(99, 102, 241, 0.38);
+}
+[data-theme="dark"] .cexam-forge-tip { background: rgba(15, 23, 42, 0.45); }
+.cexam-forge-tip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.cexam-forge-tip strong {
+  display: block;
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+}
+.cexam-forge-tip p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted, #475569);
+}

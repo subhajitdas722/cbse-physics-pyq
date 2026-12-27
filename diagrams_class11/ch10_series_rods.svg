@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" width="600" height="330" role="img" aria-label="Two metallic rods copper and steel joined in series between hot furnace T1 and cold ice sink T2">
+
+  <defs>
+    <filter id="sh" x="-15%" y="-15%" width="135%" height="135%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="bgCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="55%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eff6ff"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="35%" stop-color="#f8fafc"/>
+      <stop offset="65%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="steelDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="45%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+    <linearGradient id="blueBlock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="45%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="amberBlock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="emeraldBlock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="50%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.82"/>
+      <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0369a1" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.7"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="80%" stop-color="#bae6fd" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.7"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dbeafe"/>
+      <stop offset="70%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <radialGradient id="sphereBlue" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="45%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </radialGradient>
+    <radialGradient id="earthGrad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="45%" stop-color="#0284c7"/>
+      <stop offset="85%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </radialGradient>
+    <radialGradient id="sunGrad" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </radialGradient>
+    <pattern id="gridPat" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.6"/>
+    </pattern>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="600" height="330" fill="url(#bgCard)" rx="12"/>
+  <rect x="4" y="4" width="592" height="322" fill="none" stroke="#cbd5e1" stroke-width="1.4" rx="10"/>
+  <rect x="8" y="38" width="584" height="284" fill="url(#gridPat)" opacity="0.55" rx="6"/>
+  <rect x="12" y="10" width="576" height="28" rx="7" fill="#1e3a8a" filter="url(#sh)"/>
+  <text x="300.0" y="29" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Steady-State Thermal Conduction — Series Composite Rods (Copper + Steel)</text>
+  <g font-family="Segoe UI, system-ui, Arial, sans-serif" fill="#0f172a">
+
+    <!-- Hot Reservoir -->
+    <rect x="28" y="72" width="84" height="148" rx="10" fill="url(#copper)" stroke="#9a3412" stroke-width="2" filter="url(#sh)"/>
+    <text x="70" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">HOT</text>
+    <text x="70" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#fef08a">T₁ = 100°C</text>
+    <!-- Rod 1 (Copper) -->
+    <rect x="112" y="114" width="188" height="64" fill="url(#brass)" stroke="#92400e" stroke-width="1.8" filter="url(#sh)"/>
+    <text x="206" y="142" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350f">Rod 1 (Copper)</text>
+    <text x="206" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350f">K₁, L₁, A</text>
+    <!-- Rod 2 (Steel) -->
+    <rect x="300" y="114" width="188" height="64" fill="url(#steel)" stroke="#334155" stroke-width="1.8" filter="url(#sh)"/>
+    <text x="394" y="142" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Rod 2 (Steel)</text>
+    <text x="394" y="162" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">K₂, L₂, A</text>
+    <!-- Junction Line -->
+    <line x1="300" y1="68" x2="300" y2="206" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5 3"/>
+    <rect x="242" y="54" width="116" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+    <text x="300" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">Junction T_J</text>
+    <!-- Cold Reservoir -->
+    <rect x="488" y="72" width="84" height="148" rx="10" fill="url(#blueBlock)" stroke="#1e3a8a" stroke-width="2" filter="url(#sh)"/>
+    <text x="530" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">COLD</text>
+    <text x="530" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#bae6fd">T₂ = 0°C</text>
+    <!-- Heat Current Arrow -->
+    <line x1="136" y1="198" x2="464" y2="198" stroke="#dc2626" stroke-width="3" marker-end="url(#arrR)"/>
+    <text x="300" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">Steady Heat Current H = dQ/dt (Same through both rods!)</text>
+    <!-- Formula Bar -->
+    <rect x="26" y="232" width="548" height="82" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" filter="url(#sh)"/>
+    <text x="300" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#38bdf8">H = K₁A(T₁ − T_J)/L₁ = K₂A(T_J − T₂)/L₂     |     R_th = L / (KA)</text>
+    <text x="300" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#34d399">Series (equal L):  K_eq = 2K₁K₂ / (K₁ + K₂)     |     T_J = (K₁T₁ + K₂T₂)/(K₁ + K₂)</text>
+    <text x="300" y="302" text-anchor="middle" font-size="11" fill="#fcd34d">Parallel (equal A):  K_eq = (K₁ + K₂) / 2     •     Wien's Law: λ_m T = b     •     Stefan: P = eσAT⁴</text>
+    
+  </g>
+</svg>

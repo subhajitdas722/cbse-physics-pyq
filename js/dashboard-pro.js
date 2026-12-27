@@ -10,8 +10,8 @@
  *  6. 2027 Upcoming Board Exam High-Yield Topic Intelligence & Official Syllabus
  */
 
-import { CHAPTER_FORMULAS } from "./physics-vault.js?v=10.0";
-import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=10.0";
+import { CHAPTER_FORMULAS } from "./physics-vault.js?v=10.4";
+import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=10.4";
 
 const CBSE_CHAPTER_WEIGHT_70 = {
   1: { short: "Charges & Fields", wt: 5.5, unit: "Electrostatics" },

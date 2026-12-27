@@ -3,10 +3,15 @@
  * PYQ-Analyzed Upcoming Important Topics Engine, and Daily Board Theory Hub (v5.9)
  */
 
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=10.0";
-import { speakWithHumanAiVoice } from "./ai-tutor.js?v=10.0";
-import { fetchCloudTheoryTopics } from "./firebase-service.js?v=10.0";
-import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=10.0";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=10.4";
+import { speakWithHumanAiVoice } from "./ai-tutor.js?v=10.4";
+import { fetchCloudTheoryTopics } from "./firebase-service.js?v=10.4";
+import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=10.4";
+import {
+  MASTER_THEORY_TOPICS_CLASS11,
+  UNIT_THEMES_CLASS11,
+  CBSE_SYLLABUS_CLASS11_2026_27
+} from "./theory-data-class11.js?v=10.4";
 
 export const CBSE_SYLLABUS_2026_27 = {
   session: "2026–27",
@@ -203,7 +208,8 @@ export function openOfficialSyllabusModal(escapeHtml) {
   let modal = document.getElementById("cbseSyllabusModal");
   if (modal) modal.remove();
 
-  const syl = CBSE_SYLLABUS_2026_27;
+  const isClass11 = window.__ACTIVE_CLASS__ === "11";
+  const syl = isClass11 ? CBSE_SYLLABUS_CLASS11_2026_27 : CBSE_SYLLABUS_2026_27;
   modal = document.createElement("div");
   modal.id = "cbseSyllabusModal";
   modal.className = "syl-modal-backdrop";
@@ -212,8 +218,8 @@ export function openOfficialSyllabusModal(escapeHtml) {
       <div class="syl-modal-head">
         <div>
           <span class="badge badge-blue">OFFICIAL CBSE CURRICULUM ${escapeHtml(syl.session)} · CODE ${escapeHtml(syl.subjectCode)}</span>
-          <h3 style="margin:6px 0 2px;">CBSE Class XII Physics Syllabus &amp; Blueprint</h3>
-          <p style="margin:0;font-size:0.84rem;color:var(--muted);">Theory: ${syl.theoryMarks} Marks (3 Hrs) · Practical: ${syl.practicalMarks} Marks · 9 Units · 14 NCERT Chapters</p>
+          <h3 style="margin:6px 0 2px;">CBSE ${isClass11 ? "Class XI" : "Class XII"} Physics Syllabus &amp; Blueprint</h3>
+          <p style="margin:0;font-size:0.84rem;color:var(--muted);">Theory: ${syl.theoryMarks} Marks (3 Hrs) · Practical: ${syl.practicalMarks} Marks · ${isClass11 ? "10 Units" : "9 Units"} · 14 NCERT Chapters</p>
         </div>
         <div class="q-action-group">
           <a href="${syl.officialPdfUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">&#128279; Official CBSE PDF</a>
@@ -288,9 +294,10 @@ export function openOfficialSyllabusModal(escapeHtml) {
 }
 
 /* ============================================================================
-   COLOURFUL INTERACTIVE MASTER THEORY HUB (ALL 14 NCERT CHAPTERS · v7.0)
+   COLOURFUL INTERACTIVE MASTER THEORY HUB (ALL 14 NCERT CHAPTERS · v10.4)
    ============================================================================ */
 function getThemeForTopic(topic) {
+  if (topic?.unitTheme && UNIT_THEMES_CLASS11[topic.unitTheme]) return UNIT_THEMES_CLASS11[topic.unitTheme];
   if (topic?.unitTheme && UNIT_THEMES[topic.unitTheme]) return UNIT_THEMES[topic.unitTheme];
   const ch = Number(topic?.chapterNo) || 1;
   if (ch <= 2) return UNIT_THEMES.electrostatics;
@@ -303,6 +310,49 @@ function getThemeForTopic(topic) {
   return UNIT_THEMES.semiconductor;
 }
 
+function openDiagramLightbox({ srcPath, svgHtml, title, caption, escapeHtml }) {
+  let lb = document.getElementById("thDiagramLightbox");
+  if (lb) lb.remove();
+  lb = document.createElement("div");
+  lb.id = "thDiagramLightbox";
+  lb.className = "th-lightbox-backdrop";
+  lb.innerHTML = `
+    <div class="th-lightbox-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(title || "Physics Diagram")}">
+      <div class="th-lightbox-head">
+        <div>
+          <span class="th-lb-pill">&#128208; HIGH-DEFINITION PHYSICS DIAGRAM</span>
+          <h4 style="margin:4px 0 0;color:#f8fafc;">${escapeHtml(title || "")}</h4>
+        </div>
+        <button type="button" class="th-lb-close" id="thLbCloseBtn" aria-label="Close diagram">&times;</button>
+      </div>
+      <div class="th-lightbox-stage">
+        ${srcPath ? `<img src="./${escapeHtml(srcPath)}?v=10.4" alt="${escapeHtml(caption || title)}" />` : svgHtml || ""}
+      </div>
+      ${caption ? `<div class="th-lightbox-cap">${escapeHtml(caption)}</div>` : ""}
+    </div>
+  `;
+  document.body.appendChild(lb);
+  const close = () => lb.remove();
+  lb.querySelector("#thLbCloseBtn")?.addEventListener("click", close);
+  lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+  const escHandler = (e) => { if (e.key === "Escape") { close(); window.removeEventListener("keydown", escHandler); } };
+  window.addEventListener("keydown", escHandler);
+}
+
+function renderKatexIn(el) {
+  try {
+    if (typeof window.renderMathInElement === "function" && el) {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  } catch (_) {}
+}
+
 export async function mountTheoryHub({
   containerEl,
   questions,
@@ -312,9 +362,23 @@ export async function mountTheoryHub({
 }) {
   if (!containerEl) return;
 
-  const cloudTopics = await fetchCloudTheoryTopics();
+  const isClass11 = window.__ACTIVE_CLASS__ === "11";
+  const classLabel = isClass11 ? "Class XI" : "Class XII";
+  const masteryKey = `cbse_phy_theory_mastered_${isClass11 ? "11" : "12"}`;
+  let masteredSet = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(masteryKey) || "[]");
+    if (Array.isArray(saved)) masteredSet = new Set(saved);
+  } catch (_) {}
+
+  function saveMastered() {
+    try { localStorage.setItem(masteryKey, JSON.stringify([...masteredSet])); } catch (_) {}
+  }
+
+  const cloudTopics = isClass11 ? [] : await fetchCloudTheoryTopics();
+  const seedList = isClass11 ? MASTER_THEORY_TOPICS_CLASS11 : SEED_THEORY_TOPICS;
   const mergedMap = new Map();
-  for (const t of SEED_THEORY_TOPICS) mergedMap.set(t.id, t);
+  for (const t of seedList) mergedMap.set(t.id, t);
   for (const ct of cloudTopics || []) mergedMap.set(ct.id, ct);
 
   const allTopics = [...mergedMap.values()].sort((a, b) => {
@@ -323,6 +387,7 @@ export async function mountTheoryHub({
   });
 
   let activeChapter = 0; // 0 = All 14 chapters
+  let activeFilter = "all"; // all | must | mastered | remaining
   let searchQuery = "";
 
   function printSingleTopic(topic) {
@@ -334,49 +399,68 @@ export async function mountTheoryHub({
     const theme = getThemeForTopic(topic);
     const legend = topic.diagramType ? TEXTBOOK_DIAGRAM_LEGENDS[topic.diagramType] || "" : "";
     const diagHtml =
-      topic.diagramType && topic.diagramType !== "none"
+      topic.diagramPath
+        ? `<div class="diag"><img src="./${escapeHtml(topic.diagramPath)}?v=10.4" alt="${escapeHtml(topic.diagramCaption || topic.title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;" /><div class="cap">${escapeHtml(topic.diagramCaption || "")}</div></div>`
+        : topic.diagramType && topic.diagramType !== "none"
         ? `<div class="diag">${renderTextbookDiagramSvg(topic.diagramType)}<div class="cap">${escapeHtml(topic.diagramCaption || "")}</div>${legend ? `<div class="legend">${escapeHtml(legend)}</div>` : ""}</div>`
         : "";
+    const derivHtml = Array.isArray(topic.derivationSteps) && topic.derivationSteps.length
+      ? `<div class="deriv"><strong>&#128300; Step-by-Step Derivation Walkthrough:</strong><ol>${topic.derivationSteps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol></div>`
+      : "";
+    const exHtml = topic.workedExample
+      ? `<div class="wex"><strong>&#129514; Solved Competency Example:</strong><p><strong>Q:</strong> ${escapeHtml(topic.workedExample.problem)}</p><p><strong>Solution:</strong> ${escapeHtml(topic.workedExample.solution)}</p><p class="wex-ans"><strong>Final Answer:</strong> ${escapeHtml(topic.workedExample.answer)}</p></div>`
+      : "";
     win.document.write(`<!DOCTYPE html>
 <html><head><meta charset="UTF-8" /><title>Ch ${topic.chapterNo} · ${escapeHtml(topic.title)} — Subhajit Das</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
 <style>
-  @page { size: A4; margin: 13mm; }
+  @page { size: A4; margin: 12mm; }
   body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #0f172a; line-height: 1.55; max-width: 790px; margin: 0 auto; padding: 14px; }
-  .banner { background: linear-gradient(135deg, ${theme.accent}, ${theme.accent2}); color: #fff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .banner-top { display: flex; justify-content: space-between; font-size: 9.5pt; opacity: 0.92; margin-bottom: 4px; }
+  .banner { background: linear-gradient(135deg, ${theme.accent}, ${theme.accent2}); color: #fff; border-radius: 12px; padding: 15px 18px; margin-bottom: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .banner-top { display: flex; justify-content: space-between; font-size: 9.5pt; opacity: 0.94; margin-bottom: 4px; }
   .banner h2 { margin: 2px 0 4px; font-size: 15.5pt; }
   .banner-author { font-size: 9pt; opacity: 0.95; border-top: 1px solid rgba(255,255,255,0.28); padding-top: 6px; margin-top: 6px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-  .hook { background: ${theme.soft}; border-left: 4px solid ${theme.accent}; padding: 9px 13px; border-radius: 6px; margin: 10px 0; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .intuition { background: #f0fdf4; border-left: 4px solid #10b981; padding: 8px 13px; border-radius: 6px; margin: 10px 0; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .diag { text-align: center; margin: 12px 0; padding: 10px; border: 1.5px solid ${theme.border}; border-radius: 8px; background: #fff; }
-  .exam-svg-diag { max-width: 380px; height: auto; }
-  .cap { font-size: 9.2pt; font-style: italic; color: #334155; margin-top: 4px; }
-  .legend { font-size: 9pt; font-weight: 600; color: ${theme.accent}; margin-top: 3px; }
+  .hook { background: ${theme.soft}; border-left: 4px solid ${theme.accent}; padding: 9px 13px; border-radius: 7px; margin: 10px 0; font-size: 9.8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .intuition { background: #ecfdf5; border-left: 4px solid #10b981; padding: 8px 13px; border-radius: 7px; margin: 10px 0; font-size: 9.8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .diag { text-align: center; margin: 12px 0; padding: 10px; border: 1.5px solid ${theme.border}; border-radius: 10px; background: #fff; }
+  .exam-svg-diag { max-width: 400px; height: auto; }
+  .cap { font-size: 9pt; font-style: italic; color: #334155; margin-top: 5px; }
+  .legend { font-size: 8.8pt; font-weight: 600; color: ${theme.accent}; margin-top: 3px; }
+  .deriv { background: #eef2ff; border: 1.5px solid #c7d2fe; padding: 9px 14px; border-radius: 8px; margin: 11px 0; font-size: 9.8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .deriv ol { margin: 6px 0 0; padding-left: 20px; }
+  .deriv li { margin-bottom: 4px; }
+  .wex { background: #f0fdfa; border: 1.5px solid #99f6e4; padding: 9px 14px; border-radius: 8px; margin: 11px 0; font-size: 9.8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .wex p { margin: 4px 0; }
+  .wex-ans { color: #065f46; font-weight: 700; }
   .box { border: 1.5px solid ${theme.border}; background: ${theme.soft}; padding: 9px 14px; border-radius: 8px; margin: 11px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .trap { border-left: 4px solid #d97706; padding: 9px 13px; background: #fffbeb; border-radius: 6px; margin-top: 10px; font-size: 9.8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .qc { border: 1px dashed ${theme.accent}; padding: 9px 13px; border-radius: 6px; margin-top: 10px; font-size: 9.8pt; }
+  .trap { border-left: 4px solid #d97706; padding: 9px 13px; background: #fffbeb; border-radius: 6px; margin-top: 10px; font-size: 9.6pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .qc { border: 1px dashed ${theme.accent}; padding: 9px 13px; border-radius: 6px; margin-top: 10px; font-size: 9.6pt; }
   .foot { margin-top: 16px; border-top: 2px solid ${theme.accent}; padding-top: 7px; font-size: 9pt; color: #334155; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
   ul { margin: 6px 0; padding-left: 20px; }
-  li { margin-bottom: 5px; font-size: 10pt; }
-  code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 9.5pt; }
+  li { margin-bottom: 4px; font-size: 9.8pt; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 9.3pt; }
   @media print { .no-print { display: none; } }
 </style></head><body>
-  <div class="no-print" style="text-align:right;margin-bottom:10px;"><button onclick="window.print()" style="padding:7px 14px;border-radius:6px;border:none;background:${theme.accent};color:#fff;font-weight:600;cursor:pointer;">&#128424; Print / Save Colour PDF</button></div>
+  <div class="no-print" style="text-align:right;margin-bottom:10px;"><button onclick="window.print()" style="padding:7px 14px;border-radius:7px;border:none;background:${theme.accent};color:#fff;font-weight:700;cursor:pointer;">&#128424; Print / Save Colour PDF</button></div>
   <div class="banner">
-    <div class="banner-top"><span>CBSE Class XII Physics (042) · Ch ${topic.chapterNo}: ${escapeHtml(topic.chapterName)}</span><span>${escapeHtml(topic.ncertRef || "")}</span></div>
+    <div class="banner-top"><span>CBSE ${classLabel} Physics (042) · Ch ${topic.chapterNo}: ${escapeHtml(topic.chapterName)}</span><span>${escapeHtml(topic.ncertRef || "")}</span></div>
     <h2>Topic ${escapeHtml(topic.topicCode || "")}: ${escapeHtml(topic.title)}</h2>
-    <div class="banner-author"><span><strong>Curated by SUBHAJIT DAS</strong> · PGT Physics, The Future Scholars Academy</span><span>Physics Tuition by Subhajit · &#128222; 8293425307</span></div>
+    <div class="banner-author"><span><strong>Curated by SUBHAJIT DAS</strong> · Physics Tuition by Subhajit</span><span>SERIES: PHY-042 · &#128222; 8293425307</span></div>
   </div>
   ${topic.realLifeHook ? `<div class="hook"><strong>&#128161; Why It Matters in Real Life:</strong> ${escapeHtml(topic.realLifeHook)}</div>` : ""}
   ${topic.intuition ? `<div class="intuition"><strong>&#129504; 10-Second Mental Picture:</strong> ${escapeHtml(topic.intuition)}</div>` : ""}
-  <p style="font-size:10.2pt;">${escapeHtml(topic.conceptSummary)}</p>
+  <p style="font-size:10pt;">${escapeHtml(topic.conceptSummary)}</p>
   ${diagHtml}
-  <h3 style="color:${theme.accent};margin:12px 0 6px;font-size:11.5pt;">&#128214; Board-Ready Concepts &amp; Step-by-Step Derivations</h3>
+  ${derivHtml}
+  <h3 style="color:${theme.accent};margin:12px 0 6px;font-size:11.5pt;">&#128214; Board-Ready Concepts &amp; Key Insights</h3>
   <ul>${(topic.keyPoints || []).map((kp) => `<li>${kp}</li>`).join("")}</ul>
-  <div class="box"><strong style="color:${theme.accent};">&#128208; Key NCERT Formulas &amp; Units:</strong><ul>${(topic.formulas || []).map((fm) => `<li><code>${escapeHtml(fm)}</code></li>`).join("")}</ul></div>
+  <div class="box"><strong style="color:${theme.accent};">&#128208; Key NCERT Formulas &amp; SI Units:</strong><ul>${(topic.formulas || []).map((fm) => `<li><code>${escapeHtml(fm)}</code></li>`).join("")}</ul></div>
+  ${exHtml}
   ${topic.boardTrap ? `<div class="trap"><strong>&#9888;&#65039; CBSE Examiner Trap:</strong> ${escapeHtml(topic.boardTrap)}</div>` : ""}
   ${topic.quickCheck ? `<div class="qc"><strong>&#127919; Quick Self-Check:</strong> ${escapeHtml(topic.quickCheck.q)}<br/><strong>Answer:</strong> ${escapeHtml(topic.quickCheck.a)}</div>` : ""}
-  <div class="foot"><span><strong>SUBHAJIT DAS</strong> · PGT Physics at "The Future Scholars Academy"</span><span>YouTube: &#2477;&#2503;&#2476;&#2503; &#2470;&#2503;&#2454;&#2503;&#2459;&#2507; ? · Contact: 8293425307</span></div>
+  <div class="foot"><span><strong>SUBHAJIT DAS</strong> · Physics Tuition by Subhajit</span><span>SERIES: PHY-042 · Contact: 8293425307</span></div>
 </body></html>`);
     win.document.close();
   }
@@ -385,49 +469,70 @@ export async function mountTheoryHub({
     const countsByCh = {};
     for (const t of allTopics) countsByCh[t.chapterNo] = (countsByCh[t.chapterNo] || 0) + 1;
 
+    const masteredCount = allTopics.filter((t) => masteredSet.has(t.id)).length;
+    const masteryPct = allTopics.length ? Math.round((masteredCount / allTopics.length) * 100) : 0;
+
     const qLower = searchQuery.trim().toLowerCase();
     const visible = allTopics.filter((t) => {
       if (activeChapter !== 0 && t.chapterNo !== activeChapter) return false;
+      if (activeFilter === "must" && !String(t.priority || "").toLowerCase().includes("must")) return false;
+      if (activeFilter === "mastered" && !masteredSet.has(t.id)) return false;
+      if (activeFilter === "remaining" && masteredSet.has(t.id)) return false;
       if (!qLower) return true;
-      const hay = `${t.title} ${t.chapterName} ${t.conceptSummary} ${t.realLifeHook || ""} ${t.intuition || ""} ${(t.formulas || []).join(" ")} ${(t.pyqKeywords || []).join(" ")}`.toLowerCase();
+      const hay = `${t.title} ${t.chapterName} ${t.conceptSummary} ${t.realLifeHook || ""} ${t.intuition || ""} ${(t.formulas || []).join(" ")} ${(t.derivationSteps || []).join(" ")} ${(t.examMemoryMap || []).join(" ")} ${(t.pyqKeywords || []).join(" ")}`.toLowerCase();
       return hay.includes(qLower);
     });
 
-    const diagCount = allTopics.filter((t) => t.diagramType && t.diagramType !== "none").length;
+    const diagCount = allTopics.filter((t) => t.diagramPath || (t.diagramType && t.diagramType !== "none")).length;
+    const exampleCount = allTopics.filter((t) => t.workedExample).length;
 
     containerEl.innerHTML = `
       <div class="theory-hub-shell">
-        <div class="theory-hub-hero theory-hero-vibrant">
+        <div class="theory-hub-hero theory-hero-vibrant theory-hero-v104">
           <div class="theory-hero-left">
-            <span class="theory-hero-pill">&#10024; COMPLETE 14-CHAPTER VISUAL MASTER THEORY · CBSE 042</span>
-            <h2>Colourful, Story-Driven NCERT Physics Theory &amp; Diagrams</h2>
-            <p>Read Physics like an exciting story — every topic pairs a <strong>real-life hook</strong>, a <strong>10-second mental picture</strong>, crisp <strong>NCERT vector diagrams</strong>, board derivations, examiner traps, and an interactive self-check quiz.</p>
+            <span class="theory-hero-pill">&#10024; ${classLabel.toUpperCase()} VISUAL MASTER THEORY · CBSE CODE 042</span>
+            <h2>Ultra-Detailed Colourful Physics Theory &amp; Realistic Diagrams</h2>
+            <p>Master every NCERT chapter with <strong>studio-lit realistic diagrams (click to zoom)</strong>, colour-coded <strong>step-by-step derivations</strong>, <strong>solved competency numericals</strong>, memory chips, examiner traps, and self-check quizzes.</p>
             <div class="theory-hero-stats">
-              <span class="th-stat-chip">&#128218; <strong>14 / 14</strong> NCERT Chapters</span>
-              <span class="th-stat-chip">&#127912; <strong>${allTopics.length}</strong> Colourful Master Notes</span>
-              <span class="th-stat-chip">&#128208; <strong>${diagCount}</strong> Linked NCERT Diagrams</span>
+              <span class="th-stat-chip">&#128218; <strong>14 / 14</strong> Chapters</span>
+              <span class="th-stat-chip">&#127912; <strong>${allTopics.length}</strong> Visual Modules</span>
+              <span class="th-stat-chip">&#128208; <strong>${diagCount}</strong> Realistic Diagrams</span>
+              ${exampleCount ? `<span class="th-stat-chip">&#129514; <strong>${exampleCount}</strong> Solved Numericals</span>` : ""}
+            </div>
+            <div class="th-mastery-bar-wrap">
+              <div class="th-mastery-bar-head">
+                <span>&#127942; Your ${classLabel} Theory Mastery Progress</span>
+                <strong>${masteredCount} / ${allTopics.length} Mastered (${masteryPct}%)</strong>
+              </div>
+              <div class="th-mastery-track">
+                <div class="th-mastery-fill" style="width:${masteryPct}%"></div>
+              </div>
             </div>
           </div>
 
           <div class="theory-mentor-card">
             <div class="th-mentor-badge">AUTHOR &amp; MENTOR</div>
             <div class="th-mentor-name">SUBHAJIT DAS</div>
-            <div class="th-mentor-role">PGT Physics · <strong>The Future Scholars Academy</strong></div>
-            <div class="th-mentor-sub">Physics Tuition by Subhajit · Barasat</div>
+            <div class="th-mentor-role"><strong>Physics Tuition by Subhajit</strong></div>
+            <div class="th-mentor-sub">CBSE ${classLabel} Physics · SERIES: PHY-042</div>
             <div class="th-mentor-links">
               <span>&#128222; 8293425307</span>
-              <span>&#183;</span>
-              <span>&#9654;&#65039; &#2477;&#2503;&#2476;&#2503; &#2470;&#2503;&#2454;&#2503;&#2459;&#2507; ?</span>
             </div>
             <button type="button" class="btn btn-sm th-syl-btn" id="thOpenSyllabusBtn">&#128216; Official CBSE 042 Syllabus</button>
           </div>
         </div>
 
-        <div class="theory-toolbar">
+        <div class="theory-toolbar theory-toolbar-v104">
           <div class="theory-search-wrap">
             <span class="theory-search-icon">&#128269;</span>
-            <input type="text" id="thSearchInput" class="theory-search-input" value="${escapeHtml(searchQuery)}" placeholder="Search any concept, law, formula, or diagram (e.g., Gauss, TIR, Bohr, LCR, Rectifier)..." />
+            <input type="text" id="thSearchInput" class="theory-search-input" value="${escapeHtml(searchQuery)}" placeholder="Search any concept, derivation, formula, or diagram (e.g., Projectile, Bernoulli, Carnot, SHM, Gauss)..." />
             ${searchQuery ? `<button type="button" class="theory-search-clear" id="thSearchClear" aria-label="Clear search">&times;</button>` : ""}
+          </div>
+          <div class="th-filter-pills">
+            <button type="button" class="th-f-pill ${activeFilter === "all" ? "active" : ""}" data-thfilter="all">All (${allTopics.length})</button>
+            <button type="button" class="th-f-pill ${activeFilter === "must" ? "active" : ""}" data-thfilter="must">&#128293; Must-Do Core</button>
+            <button type="button" class="th-f-pill ${activeFilter === "mastered" ? "active" : ""}" data-thfilter="mastered">&#9989; Mastered (${masteredCount})</button>
+            <button type="button" class="th-f-pill ${activeFilter === "remaining" ? "active" : ""}" data-thfilter="remaining">&#128214; Remaining (${allTopics.length - masteredCount})</button>
           </div>
         </div>
 
@@ -443,10 +548,11 @@ export async function mountTheoryHub({
 
         ${
           visible.length
-            ? `<div class="theory-cards-grid">
+            ? `<div class="theory-cards-grid theory-cards-grid-v104">
                 ${visible
                   .map((t) => {
                     const theme = getThemeForTopic(t);
+                    const isMastered = masteredSet.has(t.id);
                     const matchedPyqs = (questions || []).filter((q) => {
                       if (Number(q.chapter_no) !== t.chapterNo) return false;
                       const hay = `${q.question_text || ""} ${q.topic || ""}`.toLowerCase();
@@ -454,28 +560,72 @@ export async function mountTheoryHub({
                     });
                     const diagLegend = t.diagramType ? TEXTBOOK_DIAGRAM_LEGENDS[t.diagramType] || "" : "";
                     const diagHtml =
-                      t.diagramType && t.diagramType !== "none"
-                        ? `<div class="theory-diag-box">
-                            <div class="theory-diag-ribbon">&#128208; NCERT Textbook Diagram · Linked to Theory</div>
-                            ${renderTextbookDiagramSvg(t.diagramType)}
+                      t.diagramPath
+                        ? `<div class="theory-diag-box theory-diag-studio">
+                            <div class="theory-diag-head-row">
+                              <span class="theory-diag-ribbon">&#128208; Realistic Studio Physics Diagram</span>
+                              <button type="button" class="th-zoom-btn" data-zoom-id="${escapeHtml(t.id)}">&#128269; Zoom HD</button>
+                            </div>
+                            <img src="./${escapeHtml(t.diagramPath)}?v=10.4" alt="${escapeHtml(t.diagramCaption || t.title)}" loading="lazy" class="th-clickable-diag" data-zoom-id="${escapeHtml(t.id)}" />
+                            <div class="theory-diag-cap">${escapeHtml(t.diagramCaption || "")}</div>
+                          </div>`
+                        : t.diagramType && t.diagramType !== "none"
+                        ? `<div class="theory-diag-box theory-diag-studio">
+                            <div class="theory-diag-head-row">
+                              <span class="theory-diag-ribbon">&#128208; NCERT Textbook Diagram</span>
+                              <button type="button" class="th-zoom-btn" data-zoom-id="${escapeHtml(t.id)}">&#128269; Zoom HD</button>
+                            </div>
+                            <div class="th-clickable-diag" data-zoom-id="${escapeHtml(t.id)}">${renderTextbookDiagramSvg(t.diagramType)}</div>
                             <div class="theory-diag-cap">${escapeHtml(t.diagramCaption || "")}</div>
                             ${diagLegend ? `<div class="theory-diag-legend">${escapeHtml(diagLegend)}</div>` : ""}
                           </div>`
                         : "";
+
+                    const memoryChipsHtml = Array.isArray(t.examMemoryMap) && t.examMemoryMap.length
+                      ? `<div class="th-memory-chips">
+                          ${t.examMemoryMap.map((chip) => `<span class="th-mem-chip">&#9889; ${escapeHtml(chip)}</span>`).join("")}
+                        </div>`
+                      : "";
+
+                    const derivationHtml = Array.isArray(t.derivationSteps) && t.derivationSteps.length
+                      ? `<div class="th-derivation-box">
+                          <div class="th-box-label" style="color:#4338ca;">&#128300; Step-by-Step Derivation &amp; Core Proof</div>
+                          <ol class="th-deriv-list">
+                            ${t.derivationSteps.map((st, idx) => `<li><span class="th-step-num">${idx + 1}</span><span>${escapeHtml(st)}</span></li>`).join("")}
+                          </ol>
+                        </div>`
+                      : "";
+
+                    const workedExHtml = t.workedExample
+                      ? `<div class="th-worked-ex-box">
+                          <div class="th-box-label" style="color:#0f766e;">&#129514; Solved Competency Example</div>
+                          <div class="th-wex-q"><strong>Problem:</strong> ${escapeHtml(t.workedExample.problem)}</div>
+                          <div class="th-wex-sol"><strong>Solution:</strong> ${escapeHtml(t.workedExample.solution)}</div>
+                          <div class="th-wex-ans">&#9989; <strong>Answer:</strong> ${escapeHtml(t.workedExample.answer)}</div>
+                        </div>`
+                      : "";
+
                     return `
-                      <article class="theory-card theory-card-colorful" style="--th-accent:${theme.accent};--th-accent2:${theme.accent2};--th-soft:${theme.soft};--th-border:${theme.border};">
-                        <div class="theory-card-topbar"></div>
-                        <div class="theory-card-inner">
+                      <article class="theory-card theory-card-colorful theory-card-v104 ${isMastered ? "th-is-mastered" : ""}" style="--th-accent:${theme.accent};--th-accent2:${theme.accent2};--th-soft:${theme.soft};--th-border:${theme.border};">
+                        <div class="theory-card-banner-v104">
                           <div class="theory-card-top">
                             <div class="q-action-group" style="gap:6px;">
-                              <span class="th-unit-badge">Ch ${t.chapterNo} · ${escapeHtml(t.topicCode || "")}</span>
-                              <span class="th-priority-badge">${escapeHtml(t.priority || "High-Yield")}</span>
+                              <span class="th-unit-badge-light">Ch ${t.chapterNo} · ${escapeHtml(t.topicCode || "")}</span>
+                              <span class="th-priority-badge-light">${escapeHtml(t.priority || "High-Yield")}</span>
                             </div>
-                            <span class="th-ncert-ref">${escapeHtml(t.ncertRef || "")}</span>
+                            <button type="button" class="th-master-btn ${isMastered ? "done" : ""}" data-master-id="${escapeHtml(t.id)}">
+                              ${isMastered ? "&#9989; Mastered" : "&#9711; Mark Mastered"}
+                            </button>
                           </div>
+                          <h3 class="theory-card-title-v104">${escapeHtml(t.title)}</h3>
+                          <div class="th-ch-subtitle-v104">
+                            <span>${escapeHtml(t.chapterName)} · ${escapeHtml(theme.label)}</span>
+                            <span>${escapeHtml(t.ncertRef || "")}</span>
+                          </div>
+                        </div>
 
-                          <h3 class="theory-card-title">${escapeHtml(t.title)}</h3>
-                          <div class="th-ch-subtitle">${escapeHtml(t.chapterName)} · ${escapeHtml(theme.label)}</div>
+                        <div class="theory-card-inner">
+                          ${memoryChipsHtml}
 
                           ${
                             t.realLifeHook
@@ -499,19 +649,23 @@ export async function mountTheoryHub({
 
                           ${diagHtml}
 
+                          ${derivationHtml}
+
                           <div class="theory-points">
-                            <h4>&#128214; Board-Ready Concepts &amp; Step-by-Step Derivations</h4>
+                            <h4>&#128214; Board-Ready Deep Concepts &amp; Insights</h4>
                             <ul>
                               ${(t.keyPoints || []).map((kp) => `<li>${kp}</li>`).join("")}
                             </ul>
                           </div>
 
-                          <div class="theory-formula-box">
-                            <strong>&#128208; Key NCERT Formulas &amp; SI Units</strong>
+                          <div class="theory-formula-box theory-formula-vault">
+                            <strong>&#128208; Formula Vault &amp; SI Units</strong>
                             <ul>
                               ${(t.formulas || []).map((fm) => `<li><code>${escapeHtml(fm)}</code></li>`).join("")}
                             </ul>
                           </div>
+
+                          ${workedExHtml}
 
                           ${
                             t.boardTrap
@@ -530,15 +684,15 @@ export async function mountTheoryHub({
                           }
 
                           <div class="theory-author-strip">
-                            <span>&#9997;&#65039; Notes by <strong>Subhajit Das</strong> · PGT Physics, The Future Scholars Academy</span>
+                            <span>&#9997;&#65039; Notes by <strong>Subhajit Das</strong> · Physics Tuition by Subhajit</span>
                             <span>&#128222; 8293425307</span>
                           </div>
 
                           <div class="theory-card-actions">
                             <button type="button" class="btn btn-secondary btn-sm" data-th-voice="${escapeHtml(t.id)}">&#128266; Listen</button>
-                            <button type="button" class="btn btn-secondary btn-sm" data-th-print="${escapeHtml(t.id)}">&#128424; Print Colour Sheet</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-th-print="${escapeHtml(t.id)}">&#128424; Print Colour PDF</button>
                             <button type="button" class="btn btn-primary btn-sm" data-th-pyq="${t.chapterNo}" data-th-kw="${escapeHtml((t.pyqKeywords || [])[0] || "")}">
-                              &#128221; Practice Linked PYQs (${matchedPyqs.length})
+                              &#128221; Practice Questions (${matchedPyqs.length})
                             </button>
                           </div>
                         </div>
@@ -547,8 +701,8 @@ export async function mountTheoryHub({
                   .join("")}
               </div>`
             : `<div class="theory-coming-box">
-                <h3>&#128269; No matching theory topics for "${escapeHtml(searchQuery)}"</h3>
-                <p>Try searching a broader keyword like <strong>Gauss</strong>, <strong>Dipole</strong>, <strong>LCR</strong>, <strong>Prism</strong>, <strong>Bohr</strong>, or <strong>Rectifier</strong>.</p>
+                <h3>&#128269; No matching theory topics for your current filter</h3>
+                <p>Try clearing the filter or searching a broader physics keyword.</p>
                 <div class="q-action-group" style="justify-content:center;margin-top:10px;">
                   <button type="button" class="btn btn-primary btn-sm" id="thBackAllBtn">Show All ${allTopics.length} Topics</button>
                 </div>
@@ -556,6 +710,8 @@ export async function mountTheoryHub({
         }
       </div>
     `;
+
+    renderKatexIn(containerEl);
 
     containerEl.querySelector("#thOpenSyllabusBtn")?.addEventListener("click", () => openOfficialSyllabusModal(escapeHtml));
 
@@ -575,6 +731,13 @@ export async function mountTheoryHub({
       render();
     });
 
+    containerEl.querySelectorAll("[data-thfilter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-thfilter") || "all";
+        render();
+      });
+    });
+
     containerEl.querySelectorAll("[data-thch]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeChapter = Number(btn.getAttribute("data-thch")) || 0;
@@ -584,8 +747,39 @@ export async function mountTheoryHub({
 
     containerEl.querySelector("#thBackAllBtn")?.addEventListener("click", () => {
       activeChapter = 0;
+      activeFilter = "all";
       searchQuery = "";
       render();
+    });
+
+    containerEl.querySelectorAll("[data-master-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-master-id");
+        if (!id) return;
+        if (masteredSet.has(id)) {
+          masteredSet.delete(id);
+          showToast("Removed from Mastered topics.");
+        } else {
+          masteredSet.add(id);
+          showToast("Topic marked as Mastered! 🎉");
+        }
+        saveMastered();
+        render();
+      });
+    });
+
+    containerEl.querySelectorAll("[data-zoom-id]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const t = allTopics.find((x) => x.id === el.getAttribute("data-zoom-id"));
+        if (!t) return;
+        openDiagramLightbox({
+          srcPath: t.diagramPath || "",
+          svgHtml: !t.diagramPath && t.diagramType ? renderTextbookDiagramSvg(t.diagramType) : "",
+          title: `Ch ${t.chapterNo} · ${t.title}`,
+          caption: t.diagramCaption || "",
+          escapeHtml
+        });
+      });
     });
 
     containerEl.querySelectorAll("[data-qc-btn]").forEach((btn) => {
@@ -597,6 +791,7 @@ export async function mountTheoryHub({
         if (isHidden) {
           ans.removeAttribute("hidden");
           btn.innerHTML = "&#128584; Hide Answer";
+          renderKatexIn(ans);
         } else {
           ans.setAttribute("hidden", "");
           btn.innerHTML = "&#128064; Reveal Answer";

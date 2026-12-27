@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=10.0";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=10.0";
+import * as fbService from "./firebase-service.js?v=10.4";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=10.4";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,24 +7,24 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=10.0";
-import { createMockTestController } from "./mock-test.js?v=10.0";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=10.0";
+} from "./physics-vault.js?v=10.4";
+import { createMockTestController } from "./mock-test.js?v=10.4";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=10.4";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=10.0";
+} from "./pro-features.js?v=10.4";
 import {
   openDailyRevisionQueueModal,
   openNumericalTrainerModal,
   openStudyPlannerModal,
   openCheatSheetModal,
   openFocusTimerModal
-} from "./board-mastery-suite.js?v=10.0";
-import { mountTheoryHub } from "./theory-hub.js?v=10.0";
-import { mountBoardBoosters } from "./board-boosters.js?v=10.0";
+} from "./board-mastery-suite.js?v=10.4";
+import { mountTheoryHub } from "./theory-hub.js?v=10.4";
+import { mountBoardBoosters } from "./board-boosters.js?v=10.4";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -35,14 +35,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=10.0";
+} from "./ai-tutor.js?v=10.4";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=10.0";
+} from "./student-tools.js?v=10.4";
 
 const {
   USE_FIREBASE,
@@ -2206,7 +2206,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=10.0`
+        ? `./${q.diagram_path}?v=10.4`
         : null;
 
       const diagramHtml = imgUrl
@@ -2832,7 +2832,7 @@ async function switchActiveClass(newClass) {
     switchView(state.activeView || "dashboard");
     showToast(
       target === "11"
-        ? `Switched to Class XI Physics (${state.questions.length} Starter Exam Qs)`
+        ? `Switched to Class XI Physics (${state.questions.length} Verified Competency Qs)`
         : `Switched to Class XII Physics (${state.questions.length} Verified PYQs)`
     );
   } catch (err) {

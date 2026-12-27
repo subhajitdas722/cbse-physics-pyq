@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./css/styles.css?v=8.8" />
+  <link rel="stylesheet" href="./css/styles.css?v=10.0" />
 </head>
 <body>
   <!-- ====================================================================
@@ -28,7 +28,7 @@
         <div>
           <div class="auth-brand-row">
             <span class="auth-brand-pill">CBSE 042</span>
-            <span class="auth-brand-label">CLASS XII PHYSICS PORTAL · v8.8 AI</span>
+            <span class="auth-brand-label">CLASS XI & XII PHYSICS PORTAL · v10.0 AI</span>
           </div>
 
           <div class="auth-hero" style="margin-top:22px;">
@@ -147,9 +147,14 @@
         <div class="brand" id="brandHomeBtn">
           <span class="brand-badge">042</span>
           <div class="brand-text">
-            <h1>CBSE Class XII Physics</h1>
-            <span>2023–2026 Verified PYQ Hub</span>
+            <h1 id="brandClassTitle">CBSE Class XII Physics</h1>
+            <span id="brandClassSub">2023–2026 Verified PYQ Hub</span>
           </div>
+        </div>
+
+        <div class="class-switcher" id="classSwitcher" role="group" aria-label="Select Class">
+          <button type="button" class="class-pill-btn active" data-class-level="12">Class XII</button>
+          <button type="button" class="class-pill-btn" data-class-level="11">Class XI</button>
         </div>
 
         <nav class="view-switcher" aria-label="Portal sections">
@@ -178,7 +183,7 @@
       </div>
     </header>
 
-    <!-- VIEW 1: FUTURISTIC QUANTUM STUDENT DASHBOARD (v8.8) -->
+    <!-- VIEW 1: FUTURISTIC QUANTUM STUDENT DASHBOARD (v9.0) -->
     <section id="viewDashboard" class="dashboard-wrap dash-v84">
       <div class="dash-hero dash-hero-v84">
         <div class="dash-hero-bg-grid" aria-hidden="true"></div>
@@ -187,7 +192,7 @@
 
         <div class="dash-hero-main">
           <div class="dash-hero-top-pills">
-            <span class="dash-live-pill"><i class="dash-pulse-dot"></i> CBSE CLASS XII PHYSICS (042) · QUANTUM HUB v8.8</span>
+            <span class="dash-live-pill"><i class="dash-pulse-dot"></i> CBSE CLASS XII PHYSICS (042) · QUANTUM HUB v9.0</span>
             <span class="dash-meta-pill" id="dashHeroTotalPill">1,150 Verified PYQs · 2023–2026</span>
           </div>
           <h2 id="dashGreeting">Welcome back!</h2>
@@ -248,7 +253,7 @@
         </div>
       </div>
 
-      <!-- AI NEXT-BEST-ACTION STUDY COPILOT (v8.8) -->
+      <!-- AI NEXT-BEST-ACTION STUDY COPILOT (v9.0) -->
       <section id="dashAiCopilot" class="dash-copilot-mount"></section>
 
       <!-- BOARD EXAM COUNTDOWN HUD & SMART DAILY TARGET PLANNER -->
@@ -295,6 +300,11 @@
         <button type="button" class="pt-chip pt-cyan" data-pt-tool="pdf_export"><span class="pt-ico">&#128424;</span><div><strong>Print / Test PDF</strong><small>35M/70M &amp; Weak Sheets</small></div></button>
         <button type="button" class="pt-chip pt-amber" data-pt-tool="live_battle"><span class="pt-ico">&#127942;</span><div><strong>Live Quiz Battle</strong><small>Room Code &amp; Solo Blitz</small></div></button>
         <button type="button" class="pt-chip pt-emerald" data-pt-tool="progress_card"><span class="pt-ico">&#128242;</span><div><strong>Progress Card</strong><small>WhatsApp &amp; Parent PNG</small></div></button>
+        <button type="button" class="pt-chip pt-cyan" data-pt-tool="srs_queue"><span class="pt-ico">&#129504;</span><div><strong>Daily Review Queue</strong><small>SM-2 Spaced Repetition</small></div></button>
+        <button type="button" class="pt-chip pt-rose" data-pt-tool="num_trainer"><span class="pt-ico">&#9889;</span><div><strong>Numerical Trainer</strong><small>Units &amp; Sign Trap Solver</small></div></button>
+        <button type="button" class="pt-chip pt-blue" data-pt-tool="study_planner"><span class="pt-ico">&#128197;</span><div><strong>Board Study Planner</strong><small>Smart 14-Ch Day Plan</small></div></button>
+        <button type="button" class="pt-chip pt-amber" data-pt-tool="cheat_sheet"><span class="pt-ico">&#128203;</span><div><strong>Exam-Eve Sheet</strong><small>Units, Dims &amp; Traps PDF</small></div></button>
+        <button type="button" class="pt-chip pt-violet" data-pt-tool="focus_timer"><span class="pt-ico">&#9201;&#65039;</span><div><strong>Focus Timer</strong><small>25/50m Pomodoro Bell</small></div></button>
       </div>
 
       <!-- 6-CARD GLASS TELEMETRY KPI GRID -->
@@ -354,7 +364,7 @@
         </div>
       </div>
 
-      <!-- INTELLIGENT QUANTUM COMMAND CENTER SUITE (v8.8) -->
+      <!-- INTELLIGENT QUANTUM COMMAND CENTER SUITE (v9.0) -->
       <section id="dashCommandCenter" class="dash-cc-suite"></section>
 
       <!-- INSIGHTS ROW: ERROR-LEAK TRACKER + BATCH LEADERBOARD -->
@@ -589,6 +599,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/app.js?v=8.8"></script>
+  <script type="module" src="./js/app.js?v=10.0"></script>
 </body>
 </html>

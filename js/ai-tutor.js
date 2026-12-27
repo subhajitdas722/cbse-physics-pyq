@@ -10,9 +10,9 @@
  *  - Built-in 100% Offline Smart Physics AI Fallback
  */
 
-import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=8.8";
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, TEXTBOOK_DIAGRAM_LEGENDS, detectTextbookDiagramKey, resolveRelevantDiagramKey, getLockedDiagramSpec } from "./textbook-diagrams.js?v=8.8";
-import { fetchCustomDiagrams } from "./firebase-service.js?v=8.8";
+import { CHAPTER_FORMULAS, getMatchingFormulasForQuestion } from "./physics-vault.js?v=10.0";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_META, TEXTBOOK_DIAGRAM_LEGENDS, detectTextbookDiagramKey, resolveRelevantDiagramKey, getLockedDiagramSpec } from "./textbook-diagrams.js?v=10.0";
+import { fetchCustomDiagrams } from "./firebase-service.js?v=10.0";
 
 export const AI_PROXY_URL = "https://cbse-physics-ai.subhajitdas722.workers.dev";
 const DIRECT_GEMINI_MODEL = "gemini-helium";
@@ -29,7 +29,7 @@ export const CREATOR_INFO = {
 };
 
 const SYSTEM_INSTRUCTION =
-  `You are Physics AI, an expert CBSE Class XII Physics (Code 042) board examiner and tutor. ` +
+  `You are Physics AI, an expert CBSE ${window.__ACTIVE_CLASS__ === "11" ? "Class XI" : "Class XII"} Physics (Code 042) examiner and tutor. ` +
   `Keep every answer SHORT, CRISP, and strictly exam-focused — no long introductions or filler. ` +
   `Use tight bullet points, clean LaTeX math ($...$ inline, $$...$$ display), compact Markdown tables only for comparisons, ` +
   `and end with a single 1-line '> **Board Tip:** ...' highlighting key SI units or marking-scheme traps. ` +
@@ -717,7 +717,7 @@ export async function generateAndCacheQuestionAiSolution(question, { forceRefres
   const cleanQ = String(question.question_text || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const cleanMs = String(question.marking_scheme || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const prompt = [
-    `Solve this CBSE Class XII Physics PYQ concisely in exam-ready marking-scheme steps.`,
+    `Solve this CBSE ${window.__ACTIVE_CLASS__ === "11" ? "Class XI" : "Class XII"} Physics question concisely in exam-ready marking-scheme steps.`,
     `Question [${question.year} ${question.exam_type} Q${question.q_no} · ${question.marks}M · Ch ${question.chapter_no}: ${question.chapter_name}]:`,
     cleanQ,
     cleanMs ? `Official Marking Scheme reference: ${cleanMs}` : "",
@@ -1716,7 +1716,7 @@ export function mountAiTutorPanel({
 
       try {
         const prompt = [
-          `Grade this CBSE Class XII Physics student's answer strictly using CBSE board step-marking.`,
+          `Grade this CBSE ${window.__ACTIVE_CLASS__ === "11" ? "Class XI" : "Class XII"} Physics student's answer strictly using CBSE step-marking.`,
           `Question (${selectedEvalQ.year} ${selectedEvalQ.exam_type} Q${selectedEvalQ.q_no}, Max Marks: ${selectedEvalQ.marks}):`,
           selectedEvalQ.question_text,
           `Official CBSE Marking Scheme:`,

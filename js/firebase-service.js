@@ -107,8 +107,11 @@ async function ensureFirebase() {
   throw lastErr || new Error("Could not reach Firebase authentication servers.");
 }
 
-export async function loadStaticJsonQuestions() {
-  const res = await fetch("./data/cbse_physics_2023_2026_website_data.json");
+export async function loadStaticJsonQuestions(classLevel = "12") {
+  const jsonUrl = String(classLevel) === "11"
+    ? "./data/cbse_class11_physics_bank.json"
+    : "./data/cbse_physics_2023_2026_website_data.json";
+  const res = await fetch(jsonUrl);
   if (!res.ok) throw new Error("Could not load bundled question bank JSON.");
   const data = await res.json();
 
@@ -261,7 +264,11 @@ export function isAdminUser(user) {
 /**
  * Questions CRUD
  */
-export async function fetchAllQuestions() {
+export async function fetchAllQuestions(classLevel = "12") {
+  if (String(classLevel) === "11") {
+    const staticData11 = await loadStaticJsonQuestions("11");
+    return { source: "Class XI Starter Bank", questions: staticData11.questions };
+  }
   if (isCloudReady()) {
     await ensureFirebase();
     try {

@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=8.8";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=8.8";
+import * as fbService from "./firebase-service.js?v=10.0";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=10.0";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,17 +7,24 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=8.8";
-import { createMockTestController } from "./mock-test.js?v=8.8";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=8.8";
+} from "./physics-vault.js?v=10.0";
+import { createMockTestController } from "./mock-test.js?v=10.0";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=10.0";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=8.8";
-import { mountTheoryHub } from "./theory-hub.js?v=8.8";
-import { mountBoardBoosters } from "./board-boosters.js?v=8.8";
+} from "./pro-features.js?v=10.0";
+import {
+  openDailyRevisionQueueModal,
+  openNumericalTrainerModal,
+  openStudyPlannerModal,
+  openCheatSheetModal,
+  openFocusTimerModal
+} from "./board-mastery-suite.js?v=10.0";
+import { mountTheoryHub } from "./theory-hub.js?v=10.0";
+import { mountBoardBoosters } from "./board-boosters.js?v=10.0";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -28,14 +35,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=8.8";
+} from "./ai-tutor.js?v=10.0";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=8.8";
+} from "./student-tools.js?v=10.0";
 
 const {
   USE_FIREBASE,
@@ -84,8 +91,13 @@ const CBSE_AR_OPTIONS = [
   { letter: "D", text: "Assertion (A) is false and Reason (R) is true (or both are false)." }
 ];
 
+const CLASS_LEVEL_KEY = "cbse_phy_active_class_v10";
+const initialClassLevel = localStorage.getItem(CLASS_LEVEL_KEY) === "11" ? "11" : "12";
+window.__ACTIVE_CLASS__ = initialClassLevel;
+
 const state = {
   user: null,
+  activeClass: initialClassLevel,
   questions: [],
   filtered: [],
   records: {},
@@ -2194,7 +2206,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=8.8`
+        ? `./${q.diagram_path}?v=10.0`
         : null;
 
       const diagramHtml = imgUrl
@@ -2773,15 +2785,59 @@ async function handleCardClick(e) {
   }
 }
 
-async function ensureQuestionsLoaded() {
-  if (state.questionsLoaded) return;
-  const { questions } = await fetchAllQuestions();
+function syncClassSwitcherUI() {
+  const is11 = state.activeClass === "11";
+  window.__ACTIVE_CLASS__ = state.activeClass;
+  const titleEl = document.getElementById("brandClassTitle");
+  const subEl = document.getElementById("brandClassSub");
+  if (titleEl) titleEl.textContent = is11 ? "CBSE Class XI Physics" : "CBSE Class XII Physics";
+  if (subEl) subEl.textContent = is11 ? "NCERT Exemplar, KVS & Starter Bank" : "2023–2026 Verified PYQ Hub";
+  document.querySelectorAll("[data-class-level]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.classLevel === state.activeClass);
+  });
+}
+
+async function ensureQuestionsLoaded(forceReload = false) {
+  if (state.questionsLoaded && !forceReload) return;
+  syncClassSwitcherUI();
+  const { questions } = await fetchAllQuestions(state.activeClass);
   state.questions = questions;
   state.questionsLoaded = true;
   populateChapterFilter();
   populateTopicFilter();
   populateYearFilter();
   populateSetFilter();
+}
+
+async function switchActiveClass(newClass) {
+  const target = String(newClass) === "11" ? "11" : "12";
+  if (target === state.activeClass) return;
+  state.activeClass = target;
+  try { localStorage.setItem(CLASS_LEVEL_KEY, target); } catch {}
+  syncClassSwitcherUI();
+  // Reset active filters cleanly for the newly selected class
+  if (els.chapterFilter) els.chapterFilter.value = "";
+  if (els.topicFilter) els.topicFilter.value = "";
+  if (els.yearFilter) els.yearFilter.value = "";
+  if (els.setFilter) els.setFilter.value = "";
+  if (els.marksFilter) els.marksFilter.value = "";
+  if (els.statusFilter) els.statusFilter.value = "";
+  if (els.searchInput) els.searchInput.value = "";
+  if (els.mobileSearchInput) els.mobileSearchInput.value = "";
+  state.activeFormulaFilter = null;
+  state.page = 1;
+  try {
+    await ensureQuestionsLoaded(true);
+    applyFilters(true);
+    switchView(state.activeView || "dashboard");
+    showToast(
+      target === "11"
+        ? `Switched to Class XI Physics (${state.questions.length} Starter Exam Qs)`
+        : `Switched to Class XII Physics (${state.questions.length} Verified PYQs)`
+    );
+  } catch (err) {
+    showToast("Could not switch class bank: " + err.message);
+  }
 }
 
 async function onUserAuthenticated(user) {
@@ -2820,6 +2876,10 @@ async function init() {
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
+  document.querySelectorAll("[data-class-level]").forEach((btn) => {
+    btn.addEventListener("click", () => switchActiveClass(btn.dataset.classLevel));
+  });
+  syncClassSwitcherUI();
   document.querySelectorAll("[data-mb-nav]").forEach((btn) => {
     btn.addEventListener("click", () => {
       closeMobileDrawer();
@@ -2844,7 +2904,7 @@ async function init() {
 
   els.dashContinueBtn.addEventListener("click", () => openFilteredQuestions({ status: "unattempted" }));
 
-  // v8.8 Instant Smart Dashboard Search & Trending Chips
+  // v9.0 Instant Smart Dashboard Search & Trending Chips
   const runDashQuickSearch = (queryStr) => {
     const qVal = String(queryStr || "").trim();
     state.filters.chapter = "";
@@ -2915,6 +2975,11 @@ async function init() {
       else if (tool === "derivations") openDerivationBuilderModal({ escapeHtml, showToast });
       else if (tool === "pdf_export") openPrintablePdfModal({ questions: state.questions, records: state.records, escapeHtml, showToast });
       else if (tool === "live_battle") openLiveBattleModal({ questions: state.questions, user: state.user, escapeHtml, showToast });
+      else if (tool === "srs_queue") openDailyRevisionQueueModal({ questions: state.questions, records: state.records, escapeHtml, showToast });
+      else if (tool === "num_trainer") openNumericalTrainerModal({ escapeHtml, showToast });
+      else if (tool === "study_planner") openStudyPlannerModal({ questions: state.questions, records: state.records, escapeHtml, showToast });
+      else if (tool === "cheat_sheet") openCheatSheetModal({ escapeHtml });
+      else if (tool === "focus_timer") openFocusTimerModal({ escapeHtml, showToast });
       else if (tool === "progress_card") {
         openProgressCardModal({
           user: state.user,

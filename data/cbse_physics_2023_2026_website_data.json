@@ -23764,7 +23764,7 @@
               "chapter_no": 11,
               "chapter_name": "Dual Nature of Radiation and Matter",
               "topic": "11.1 Photoelectric Effect & Einstein's Equation",
-              "question_text": "de Broglie wavelength as a function of 1/√K, for two particles of masses m<sub>1</sub> and m<sub>2</sub> are shown in the figure. Here, K is the energy of the moving particles. K (a) What does the slope of a line represent ? (b) Which of the two particles is heavier ? (c) I<sub>s</sub> this graph also valid for a photon ? Justify your answer in each case.",
+              "question_text": "The variation of de Broglie wavelength (λ) as a function of 1/√K for two particles of masses m<sub>1</sub> and m<sub>2</sub> is shown in the figure. Here, K is the kinetic energy of the moving particles. (a) What does the slope of a line represent ? (b) Which of the two particles is heavier ? (c) Is this graph also valid for a photon ? Justify your answer in each case.",
               "marking_scheme": "(a) Interpretation of slope of line and justification ½+½ (b) Identification and justification ½+½ (c) Validation of graph and justification ½+½ h h (a) λ = = × 2mK 2m K h slope = 2m 1 (b) slope α m Slope of m2 is more than that of m1.Therefore, m1 is heavier. (c) No Momentum (p) = 2mK is not valid for a photon",
               "ms_source_type": "Official CBSE MS",
               "diagram_path": "diagrams_exam/cbse_2024_55-2-1_Q27.png",

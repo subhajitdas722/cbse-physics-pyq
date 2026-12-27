@@ -1,0 +1,2099 @@
+{
+  "metadata": {
+    "title": "CBSE Class XI Physics (Code 042) — Starter Competency, NCERT Exemplar & KVS/DoE Exam Bank",
+    "class_level": "11",
+    "total_questions": 70,
+    "total_marks": 163,
+    "total_topics": 14,
+    "total_diagrams": 0,
+    "version": "10.0"
+  },
+  "chapters": [
+    {
+      "chapter_no": 1,
+      "chapter_name": "Units and Measurements",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "1.1 Dimensions, Significant Figures & Error Analysis",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH01_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/01",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 1,
+              "chapter_name": "Units and Measurements",
+              "topic": "1.1 Dimensions, Significant Figures & Error Analysis",
+              "foundation_link": "Ch 1–14 (All Derivations & Numericals)",
+              "question_text": "The pair of physical quantities having the same dimensional formula is: (A) Work and Torque (B) Angular momentum and Work (C) Energy and Young's modulus (D) Light year and Wavelength (select the most fundamental mechanics pair).",
+              "marking_scheme": "**(A) Work and Torque** — Both have dimensional formula $[ML^2T^{-2}]$. *(Note: Light year and Wavelength both have $[L]$, while Work & Torque are the classic rotational/translational mechanics pair.)* *(1 mark)*\n\n*Class XII Foundation Link: Ch 1–14 (All Derivations & Numericals)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/01"
+              ],
+              "set_q_map": {
+                "EX-11/01": 1
+              }
+            },
+            {
+              "id": "C11_CH01_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/01",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 1,
+              "chapter_name": "Units and Measurements",
+              "topic": "1.1 Dimensions, Significant Figures & Error Analysis",
+              "foundation_link": "Ch 1–14 (All Derivations & Numericals)",
+              "question_text": "Assertion (A): A dimensionally correct equation may still be physically incorrect.\nReason (R): Dimensional analysis gives no information about dimensionless constants like $1/2$ or $\\pi$.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** Example: $s = ut + at^2$ is dimensionally valid but physically wrong because the dimensionless factor $1/2$ is missing. *(1 mark)*\n\n*Class XII Foundation Link: Ch 1–14 (All Derivations & Numericals)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/01"
+              ],
+              "set_q_map": {
+                "KVS-11/01": 2
+              }
+            },
+            {
+              "id": "C11_CH01_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/01",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 1,
+              "chapter_name": "Units and Measurements",
+              "topic": "1.1 Dimensions, Significant Figures & Error Analysis",
+              "foundation_link": "Ch 1–14 (All Derivations & Numericals)",
+              "question_text": "In van der Waals' equation $(P + \\frac{a}{V^2})(V - b) = RT$, determine the dimensional formulas and SI units of constants $a$ and $b$.",
+              "marking_scheme": "**Principle of Homogeneity:**\n1. $[a/V^2] = [P] \\Rightarrow [a] = [ML^{-1}T^{-2}][L^6] = [ML^5T^{-2}]$; SI unit: $\\text{N m}^4$ or $\\text{Pa m}^6$. *(1 mark)*\n2. $[b] = [V] = [L^3]$; SI unit: $\\text{m}^3$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 1–14 (All Derivations & Numericals)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/01"
+              ],
+              "set_q_map": {
+                "DOE-11/01": 3
+              }
+            },
+            {
+              "id": "C11_CH01_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/01",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 1,
+              "chapter_name": "Units and Measurements",
+              "topic": "1.1 Dimensions, Significant Figures & Error Analysis",
+              "foundation_link": "Ch 1–14 (All Derivations & Numericals)",
+              "question_text": "Assuming that the time period $T$ of a simple pendulum depends on mass $m$ of the bob, length $l$ of the string, and acceleration due to gravity $g$, derive an expression for $T$ using dimensional analysis.",
+              "marking_scheme": "Let $T = k\\, m^a l^b g^c$. *(½ mark)*\nWriting dimensions: $[M^0 L^0 T^1] = [M]^a [L]^b [L T^{-2}]^c = [M^a L^{b+c} T^{-2c}]$. *(1 mark)*\nEquating exponents: $a = 0$, $-2c = 1 \\Rightarrow c = -1/2$, $b + c = 0 \\Rightarrow b = 1/2$. *(1 mark)*\nHence $T = k\\sqrt{l/g}$ (experimentally $k = 2\\pi$). *(½ mark)*\n\n*Class XII Foundation Link: Ch 1–14 (All Derivations & Numericals)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/01"
+              ],
+              "set_q_map": {
+                "KVS-11/01": 4
+              }
+            },
+            {
+              "id": "C11_CH01_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/01",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "4M",
+              "marks": 4,
+              "chapter_no": 1,
+              "chapter_name": "Units and Measurements",
+              "topic": "1.1 Dimensions, Significant Figures & Error Analysis",
+              "foundation_link": "Ch 1–14 (All Derivations & Numericals)",
+              "question_text": "Case Study (Significant Figures & Rounding): A student measures the length and breadth of a rectangular glass slab as $L = 4.234\\text{ m}$ and $B = 1.005\\text{ m}$, and thickness $t = 2.01\\text{ cm}$.\n(i) State the number of significant figures in $L$, $B$, and $t$.\n(ii) Calculate the area of the slab to the correct number of significant figures.\n(iii) Calculate the volume of the slab in $\\text{m}^3$ to the correct significant figures.",
+              "marking_scheme": "(i) $L$: 4 SF, $B$: 4 SF, $t = 0.0201\\text{ m}$: 3 SF. *(1 mark)*\n(ii) $\\text{Area} = 4.234 \\times 1.005 = 4.25517\\text{ m}^2 \\approx 4.255\\text{ m}^2$ (4 SF). *(1½ marks)*\n(iii) $\\text{Volume} = 4.25517 \\times 0.0201 = 0.0855289\\text{ m}^3 \\approx 0.0855\\text{ m}^3$ (3 SF, limited by $t$). *(1½ marks)*\n\n*Class XII Foundation Link: Ch 1–14 (All Derivations & Numericals)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/01"
+              ],
+              "set_q_map": {
+                "HOTS-11/01": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 2,
+      "chapter_name": "Motion in a Straight Line",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "2.1 Kinematics Graphs & Calculus Equations of Motion",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH02_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/02",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 2,
+              "chapter_name": "Motion in a Straight Line",
+              "topic": "2.1 Kinematics Graphs & Calculus Equations of Motion",
+              "foundation_link": "Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges",
+              "question_text": "The area under the velocity-time ($v$-$t$) graph of a particle moving in a straight line represents: (A) Acceleration (B) Displacement (C) Change in acceleration (D) Instantaneous speed.",
+              "marking_scheme": "**(B) Displacement** — Since $v = dx/dt$, $\\Delta x = \\int v\\,dt$, which equals the signed area under the $v$-$t$ curve. *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/02"
+              ],
+              "set_q_map": {
+                "EX-11/02": 1
+              }
+            },
+            {
+              "id": "C11_CH02_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/02",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 2,
+              "chapter_name": "Motion in a Straight Line",
+              "topic": "2.1 Kinematics Graphs & Calculus Equations of Motion",
+              "foundation_link": "Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges",
+              "question_text": "Assertion (A): A body can have zero velocity and still be accelerating.\nReason (R): At the highest point of a vertically thrown ball, instantaneous velocity is zero while acceleration is $g$ downwards.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/02"
+              ],
+              "set_q_map": {
+                "KVS-11/02": 2
+              }
+            },
+            {
+              "id": "C11_CH02_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/02",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 2,
+              "chapter_name": "Motion in a Straight Line",
+              "topic": "2.1 Kinematics Graphs & Calculus Equations of Motion",
+              "foundation_link": "Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges",
+              "question_text": "The position of an object moving along the x-axis is given by $x = 8.5 + 2.5t^2$ (in metres). Find its instantaneous velocity at $t = 2.0\\text{ s}$ and average velocity between $t = 2.0\\text{ s}$ and $t = 4.0\\text{ s}$.",
+              "marking_scheme": "1. Instantaneous velocity: $v = dx/dt = 5.0t$. At $t = 2.0\\text{ s}$, $v = 10.0\\text{ m/s}$. *(1 mark)*\n2. $x(2) = 18.5\\text{ m}$, $x(4) = 48.5\\text{ m}$. Average velocity $= (48.5 - 18.5)/(4 - 2) = 15.0\\text{ m/s}$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/02"
+              ],
+              "set_q_map": {
+                "DOE-11/02": 3
+              }
+            },
+            {
+              "id": "C11_CH02_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/02",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 2,
+              "chapter_name": "Motion in a Straight Line",
+              "topic": "2.1 Kinematics Graphs & Calculus Equations of Motion",
+              "foundation_link": "Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges",
+              "question_text": "Derive the three kinematic equations for uniformly accelerated motion ($v = u + at$, $s = ut + \\frac{1}{2}at^2$, $v^2 - u^2 = 2as$) using the calculus method.",
+              "marking_scheme": "1. $a = dv/dt \\Rightarrow \\int_u^v dv = \\int_0^t a\\,dt \\Rightarrow v = u + at$. *(1 mark)*\n2. $v = ds/dt \\Rightarrow \\int_0^s ds = \\int_0^t (u+at)\\,dt \\Rightarrow s = ut + \\frac{1}{2}at^2$. *(1 mark)*\n3. $a = v\\,dv/ds \\Rightarrow \\int_u^v v\\,dv = \\int_0^s a\\,ds \\Rightarrow v^2 - u^2 = 2as$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/02"
+              ],
+              "set_q_map": {
+                "KVS-11/02": 4
+              }
+            },
+            {
+              "id": "C11_CH02_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/02",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 2,
+              "chapter_name": "Motion in a Straight Line",
+              "topic": "2.1 Kinematics Graphs & Calculus Equations of Motion",
+              "foundation_link": "Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges",
+              "question_text": "(a) A ball is dropped from a tower of height $80\\text{ m}$. Simultaneously another ball is projected upwards from the ground with speed $40\\text{ m/s}$. Find when and where they meet ($g = 10\\text{ m/s}^2$).\n(b) Sketch the $v$-$t$ and $a$-$t$ graphs for a ball thrown vertically upwards and returning to the thrower's hand.",
+              "marking_scheme": "(a) Relative velocity $v_{\\text{rel}} = 40\\text{ m/s}$, relative acceleration $a_{\\text{rel}} = 0$. Time to meet $t = 80 / 40 = 2\\text{ s}$. *(1½ marks)*\nHeight from ground: $h = 40(2) - \\frac{1}{2}(10)(2)^2 = 80 - 20 = 60\\text{ m}$. *(1½ marks)*\n(b) $v$-$t$ graph: straight line with constant negative slope $-g$ crossing $v = 0$ at $t = u/g$. $a$-$t$ graph: horizontal line at $a = -g$. *(2 marks)*\n\n*Class XII Foundation Link: Ch 3 Current Electricity (Drift Velocity) & Ch 4 Moving Charges*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/02"
+              ],
+              "set_q_map": {
+                "HOTS-11/02": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 3,
+      "chapter_name": "Motion in a Plane",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "3.1 Vectors, Projectile Motion & Uniform Circular Motion",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH03_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/03",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 3,
+              "chapter_name": "Motion in a Plane",
+              "topic": "3.1 Vectors, Projectile Motion & Uniform Circular Motion",
+              "foundation_link": "Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)",
+              "question_text": "The horizontal range of a projectile fired at an angle of $15^\\circ$ is $50\\text{ m}$. If it is fired with the same speed at an angle of $45^\\circ$, its range will be: (A) $60\\text{ m}$ (B) $71\\text{ m}$ (C) $100\\text{ m}$ (D) $141\\text{ m}$.",
+              "marking_scheme": "**(C) $100\\text{ m}$** — $R = (u^2 \\sin 2\\theta)/g$. $R_{15} = u^2 \\sin 30^\\circ / g = 50 \\Rightarrow u^2/g = 100$. At $45^\\circ$, $R_{45} = u^2 \\sin 90^\\circ / g = 100\\text{ m}$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/03"
+              ],
+              "set_q_map": {
+                "EX-11/03": 1
+              }
+            },
+            {
+              "id": "C11_CH03_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/03",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 3,
+              "chapter_name": "Motion in a Plane",
+              "topic": "3.1 Vectors, Projectile Motion & Uniform Circular Motion",
+              "foundation_link": "Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)",
+              "question_text": "Assertion (A): Uniform circular motion is an accelerated motion even though speed is constant.\nReason (R): The direction of the velocity vector changes continuously, producing centripetal acceleration $a_c = v^2/r$ towards the centre.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/03"
+              ],
+              "set_q_map": {
+                "KVS-11/03": 2
+              }
+            },
+            {
+              "id": "C11_CH03_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/03",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 3,
+              "chapter_name": "Motion in a Plane",
+              "topic": "3.1 Vectors, Projectile Motion & Uniform Circular Motion",
+              "foundation_link": "Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)",
+              "question_text": "Find the angle between two vectors $\\vec{A} = \\hat{i} + 2\\hat{j} - \\hat{k}$ and $\\vec{B} = -\\hat{i} + \\hat{j} - 2\\hat{k}$.",
+              "marking_scheme": "$\\vec{A} \\cdot \\vec{B} = (1)(-1) + (2)(1) + (-1)(-2) = 3$. *(½ mark)*\n$|\\vec{A}| = \\sqrt{1+4+1} = \\sqrt{6}$, $|\\vec{B}| = \\sqrt{1+1+4} = \\sqrt{6}$. *(½ mark)*\n$\\cos\\theta = \\frac{3}{\\sqrt{6}\\sqrt{6}} = \\frac{1}{2} \\Rightarrow \\theta = 60^\\circ$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/03"
+              ],
+              "set_q_map": {
+                "DOE-11/03": 3
+              }
+            },
+            {
+              "id": "C11_CH03_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/03",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 3,
+              "chapter_name": "Motion in a Plane",
+              "topic": "3.1 Vectors, Projectile Motion & Uniform Circular Motion",
+              "foundation_link": "Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)",
+              "question_text": "Show that the trajectory of a projectile fired at an angle $\\theta$ with the horizontal is a parabola. Also obtain expressions for maximum height $H$ and horizontal range $R$.",
+              "marking_scheme": "$x = (u\\cos\\theta)t \\Rightarrow t = x/(u\\cos\\theta)$. *(½ mark)*\nSubstituting into $y = (u\\sin\\theta)t - \\frac{1}{2}gt^2$ gives $y = x\\tan\\theta - \\frac{gx^2}{2u^2\\cos^2\\theta}$ (parabola). *(1 mark)*\n$H = \\frac{u^2\\sin^2\\theta}{2g}$ *(¾ mark)*, $R = \\frac{u^2\\sin 2\\theta}{g}$. *(¾ mark)*\n\n*Class XII Foundation Link: Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/03"
+              ],
+              "set_q_map": {
+                "KVS-11/03": 4
+              }
+            },
+            {
+              "id": "C11_CH03_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/03",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 3,
+              "chapter_name": "Motion in a Plane",
+              "topic": "3.1 Vectors, Projectile Motion & Uniform Circular Motion",
+              "foundation_link": "Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)",
+              "question_text": "(a) Derive the expression for centripetal acceleration $a_c = v^2/R$ of a particle in uniform circular motion.\n(b) A cricketer can throw a ball to a maximum horizontal distance of $100\\text{ m}$. How high above the ground can the cricketer throw the same ball?",
+              "marking_scheme": "(a) Vector triangle derivation using $\\Delta \\vec{v} / v = \\Delta \\vec{r} / R \\Rightarrow a_c = \\lim_{\\Delta t \\to 0} |\\Delta\\vec{v}/\\Delta t| = v^2/R$ directed radially inward. *(3 marks)*\n(b) $R_{\\max} = u^2/g = 100\\text{ m}$. Vertically, $H_{\\max} = u^2/(2g) = 100/2 = 50\\text{ m}$. *(2 marks)*\n\n*Class XII Foundation Link: Ch 1 Electrostatics & Ch 4 Magnetic Fields (Vector Superposition)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/03"
+              ],
+              "set_q_map": {
+                "HOTS-11/03": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 4,
+      "chapter_name": "Laws of Motion",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "4.1 Newton's Laws, Friction & Banking of Roads",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH04_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/04",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 4,
+              "chapter_name": "Laws of Motion",
+              "topic": "4.1 Newton's Laws, Friction & Banking of Roads",
+              "foundation_link": "Ch 4 Moving Charges (Lorentz Force Dynamics)",
+              "question_text": "A block of mass $m$ rests on a rough horizontal surface with coefficient of static friction $\\mu_s$. A horizontal force $F < \\mu_s mg$ is applied to it. The frictional force acting on the block is: (A) $\\mu_s mg$ (B) $F$ (C) $\\mu_k mg$ (D) Zero.",
+              "marking_scheme": "**(B) $F$** — Static friction is self-adjusting and equals the applied force up to its limiting value $\\mu_s mg$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 4 Moving Charges (Lorentz Force Dynamics)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/04"
+              ],
+              "set_q_map": {
+                "EX-11/04": 1
+              }
+            },
+            {
+              "id": "C11_CH04_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/04",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 4,
+              "chapter_name": "Laws of Motion",
+              "topic": "4.1 Newton's Laws, Friction & Banking of Roads",
+              "foundation_link": "Ch 4 Moving Charges (Lorentz Force Dynamics)",
+              "question_text": "Assertion (A): A cricketer pulls his hands backwards while catching a fast-moving ball.\nReason (R): Increasing the time of impact reduces the average impulsive force $F = \\Delta p / \\Delta t$ for the same change in momentum.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 4 Moving Charges (Lorentz Force Dynamics)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/04"
+              ],
+              "set_q_map": {
+                "KVS-11/04": 2
+              }
+            },
+            {
+              "id": "C11_CH04_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/04",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 4,
+              "chapter_name": "Laws of Motion",
+              "topic": "4.1 Newton's Laws, Friction & Banking of Roads",
+              "foundation_link": "Ch 4 Moving Charges (Lorentz Force Dynamics)",
+              "question_text": "State the law of conservation of linear momentum and prove it using Newton's third law of motion.",
+              "marking_scheme": "Statement: Total linear momentum of an isolated system remains constant when net external force is zero. *(1 mark)*\nProof: $\\vec{F}_{AB} = -\\vec{F}_{BA} \\Rightarrow \\vec{F}_{AB}\\Delta t = -\\vec{F}_{BA}\\Delta t \\Rightarrow \\Delta\\vec{p}_A + \\Delta\\vec{p}_B = 0$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 4 Moving Charges (Lorentz Force Dynamics)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/04"
+              ],
+              "set_q_map": {
+                "DOE-11/04": 3
+              }
+            },
+            {
+              "id": "C11_CH04_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/04",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 4,
+              "chapter_name": "Laws of Motion",
+              "topic": "4.1 Newton's Laws, Friction & Banking of Roads",
+              "foundation_link": "Ch 4 Moving Charges (Lorentz Force Dynamics)",
+              "question_text": "Derive the expression for the maximum safe speed $v_{\\max}$ of a car on a banked circular road of radius $R$, banking angle $\\theta$, and coefficient of friction $\\mu_s$.",
+              "marking_scheme": "Vertical equilibrium: $N\\cos\\theta = mg + f\\sin\\theta$. *(1 mark)*\nHorizontal centripetal force: $N\\sin\\theta + f\\cos\\theta = mv^2/R$. *(1 mark)*\nSubstituting $f = \\mu_s N$ and dividing gives $v_{\\max} = \\sqrt{Rg\\frac{\\mu_s + \\tan\\theta}{1 - \\mu_s\\tan\\theta}}$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 4 Moving Charges (Lorentz Force Dynamics)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/04"
+              ],
+              "set_q_map": {
+                "KVS-11/04": 4
+              }
+            },
+            {
+              "id": "C11_CH04_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/04",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "4M",
+              "marks": 4,
+              "chapter_no": 4,
+              "chapter_name": "Laws of Motion",
+              "topic": "4.1 Newton's Laws, Friction & Banking of Roads",
+              "foundation_link": "Ch 4 Moving Charges (Lorentz Force Dynamics)",
+              "question_text": "Case Study (Atwood Machine & Tension): Two masses $8\\text{ kg}$ and $12\\text{ kg}$ are connected at the two ends of a light inextensible string passing over a frictionless pulley ($g = 10\\text{ m/s}^2$).\n(i) Write the free-body equations for both blocks.\n(ii) Calculate the common acceleration $a$.\n(iii) Calculate the tension $T$ in the string and the thrust on the pulley.",
+              "marking_scheme": "(i) $12g - T = 12a$ and $T - 8g = 8a$. *(1 mark)*\n(ii) Adding: $4g = 20a \\Rightarrow a = 40/20 = 2\\text{ m/s}^2$. *(1½ marks)*\n(iii) $T = 8(10 + 2) = 96\\text{ N}$; Thrust on pulley $= 2T = 192\\text{ N}$. *(1½ marks)*\n\n*Class XII Foundation Link: Ch 4 Moving Charges (Lorentz Force Dynamics)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/04"
+              ],
+              "set_q_map": {
+                "HOTS-11/04": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 5,
+      "chapter_name": "Work, Energy and Power",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "5.1 Work-Energy Theorem, Potential Energy & Collisions",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH05_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/05",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 5,
+              "chapter_name": "Work, Energy and Power",
+              "topic": "5.1 Work-Energy Theorem, Potential Energy & Collisions",
+              "foundation_link": "Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei",
+              "question_text": "A light body and a heavy body have the same linear momentum. Which one has greater kinetic energy? (A) Heavy body (B) Light body (C) Both have equal KE (D) Cannot be determined.",
+              "marking_scheme": "**(B) Light body** — Since $K = p^2/(2m)$, for constant $p$, $K \\propto 1/m$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/05"
+              ],
+              "set_q_map": {
+                "EX-11/05": 1
+              }
+            },
+            {
+              "id": "C11_CH05_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/05",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 5,
+              "chapter_name": "Work, Energy and Power",
+              "topic": "5.1 Work-Energy Theorem, Potential Energy & Collisions",
+              "foundation_link": "Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei",
+              "question_text": "Assertion (A): Work done by a conservative force over a closed path is always zero.\nReason (R): Work done by a conservative force depends only on the initial and final positions, not on the path followed.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/05"
+              ],
+              "set_q_map": {
+                "KVS-11/05": 2
+              }
+            },
+            {
+              "id": "C11_CH05_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/05",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 5,
+              "chapter_name": "Work, Energy and Power",
+              "topic": "5.1 Work-Energy Theorem, Potential Energy & Collisions",
+              "foundation_link": "Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei",
+              "question_text": "State and prove the Work-Energy Theorem for a variable force moving a body in one dimension.",
+              "marking_scheme": "Statement: Work done by net force equals change in kinetic energy. *(½ mark)*\nProof: $W = \\int_{x_i}^{x_f} F\\,dx = \\int m\\frac{dv}{dt}dx = \\int_{v_i}^{v_f} mv\\,dv = \\frac{1}{2}mv_f^2 - \\frac{1}{2}mv_i^2 = \\Delta K$. *(1½ marks)*\n\n*Class XII Foundation Link: Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/05"
+              ],
+              "set_q_map": {
+                "DOE-11/05": 3
+              }
+            },
+            {
+              "id": "C11_CH05_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/05",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 5,
+              "chapter_name": "Work, Energy and Power",
+              "topic": "5.1 Work-Energy Theorem, Potential Energy & Collisions",
+              "foundation_link": "Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei",
+              "question_text": "Show that in a one-dimensional elastic collision between two bodies of equal masses, they exchange their velocities after collision.",
+              "marking_scheme": "Momentum conservation: $u_1 + u_2 = v_1 + v_2$. *(1 mark)*\nKE conservation: $u_1^2 + u_2^2 = v_1^2 + v_2^2 \\Rightarrow u_1 - u_2 = v_2 - v_1$. *(1 mark)*\nSolving simultaneously yields $v_1 = u_2$ and $v_2 = u_1$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/05"
+              ],
+              "set_q_map": {
+                "KVS-11/05": 4
+              }
+            },
+            {
+              "id": "C11_CH05_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/05",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 5,
+              "chapter_name": "Work, Energy and Power",
+              "topic": "5.1 Work-Energy Theorem, Potential Energy & Collisions",
+              "foundation_link": "Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei",
+              "question_text": "(a) Derive the expression for elastic potential energy stored in a stretched spring $U = \\frac{1}{2}kx^2$ and plot $K$, $U$, and total energy $E$ vs displacement $x$.\n(b) A pump on the ground floor of a building pumps water to fill a tank of volume $30\\text{ m}^3$ in $15\\text{ min}$ at height $40\\text{ m}$. If pump efficiency is $30\\%$, find the electric power consumed ($g = 9.8\\text{ m/s}^2$).",
+              "marking_scheme": "(a) $W = \\int_0^x kx\\,dx = \\frac{1}{2}kx^2$; parabolic $U(x)$, inverted parabolic $K(x)$, horizontal line $E = \\frac{1}{2}kx_m^2$. *(2½ marks)*\n(b) $m = 30 \\times 10^3\\text{ kg}$, $P_{\\text{out}} = mgh/t = (30000 \\times 9.8 \\times 40)/900 = 13.07\\text{ kW}$. $P_{\\text{in}} = 13.07 / 0.30 \\approx 43.6\\text{ kW}$. *(2½ marks)*\n\n*Class XII Foundation Link: Ch 2 Electrostatic Potential & Ch 12/13 Atoms & Nuclei*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/05"
+              ],
+              "set_q_map": {
+                "HOTS-11/05": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 6,
+      "chapter_name": "System of Particles and Rotational Motion",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "6.1 Torque, Moment of Inertia & Angular Momentum",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH06_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/06",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 6,
+              "chapter_name": "System of Particles and Rotational Motion",
+              "topic": "6.1 Torque, Moment of Inertia & Angular Momentum",
+              "foundation_link": "Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum",
+              "question_text": "When a ballet dancer folds her outstretched arms close to her body while spinning on ice, her angular speed: (A) decreases (B) increases (C) remains constant (D) becomes zero.",
+              "marking_scheme": "**(B) increases** — By conservation of angular momentum $L = I\\omega = \\text{const}$; folding arms reduces $I$, so $\\omega$ increases. *(1 mark)*\n\n*Class XII Foundation Link: Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/06"
+              ],
+              "set_q_map": {
+                "EX-11/06": 1
+              }
+            },
+            {
+              "id": "C11_CH06_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/06",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 6,
+              "chapter_name": "System of Particles and Rotational Motion",
+              "topic": "6.1 Torque, Moment of Inertia & Angular Momentum",
+              "foundation_link": "Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum",
+              "question_text": "Assertion (A): The centre of mass of a body may lie outside the material of the body.\nReason (R): For a uniform circular ring or hollow sphere, the centre of mass lies at the geometric centre where no mass is present.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/06"
+              ],
+              "set_q_map": {
+                "KVS-11/06": 2
+              }
+            },
+            {
+              "id": "C11_CH06_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/06",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 6,
+              "chapter_name": "System of Particles and Rotational Motion",
+              "topic": "6.1 Torque, Moment of Inertia & Angular Momentum",
+              "foundation_link": "Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum",
+              "question_text": "Establish the relation between torque $\\vec{\\tau}$ and angular momentum $\\vec{L}$ of a particle.",
+              "marking_scheme": "$\\vec{L} = \\vec{r} \\times \\vec{p}$. Differentiating w.r.t. time: $\\frac{d\\vec{L}}{dt} = \\frac{d\\vec{r}}{dt} \\times \\vec{p} + \\vec{r} \\times \\frac{d\\vec{p}}{dt} = (\\vec{v} \\times m\\vec{v}) + \\vec{r} \\times \\vec{F} = 0 + \\vec{\\tau}$. Thus $\\vec{\\tau} = d\\vec{L}/dt$. *(2 marks)*\n\n*Class XII Foundation Link: Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/06"
+              ],
+              "set_q_map": {
+                "DOE-11/06": 3
+              }
+            },
+            {
+              "id": "C11_CH06_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/06",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 6,
+              "chapter_name": "System of Particles and Rotational Motion",
+              "topic": "6.1 Torque, Moment of Inertia & Angular Momentum",
+              "foundation_link": "Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum",
+              "question_text": "Find the torque of a force $\\vec{F} = (7\\hat{i} + 3\\hat{j} - 5\\hat{k})\\text{ N}$ about the origin if it acts on a particle whose position vector is $\\vec{r} = (\\hat{i} - \\hat{j} + \\hat{k})\\text{ m}$.",
+              "marking_scheme": "$\\vec{\\tau} = \\vec{r} \\times \\vec{F} = \\begin{vmatrix}\\hat{i} & \\hat{j} & \\hat{k} \\\\ 1 & -1 & 1 \\\\ 7 & 3 & -5\\end{vmatrix}$ *(1 mark)*\n$= \\hat{i}(5 - 3) - \\hat{j}(-5 - 7) + \\hat{k}(3 - (-7)) = (2\\hat{i} + 12\\hat{j} + 10\\hat{k})\\text{ N m}$. *(2 marks)*\n\n*Class XII Foundation Link: Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/06"
+              ],
+              "set_q_map": {
+                "KVS-11/06": 4
+              }
+            },
+            {
+              "id": "C11_CH06_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/06",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 6,
+              "chapter_name": "System of Particles and Rotational Motion",
+              "topic": "6.1 Torque, Moment of Inertia & Angular Momentum",
+              "foundation_link": "Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum",
+              "question_text": "(a) Derive the relation $\\tau = I\\alpha$ for a rigid body rotating about a fixed axis.\n(b) A flywheel of moment of inertia $0.4\\text{ kg m}^2$ is accelerated uniformly from rest to $600\\text{ rpm}$ in $5\\text{ s}$. Calculate (i) angular acceleration, (ii) applied torque, and (iii) rotational kinetic energy at $t = 5\\text{ s}$.",
+              "marking_scheme": "(a) Summing $\\tau_i = r_i F_i = m_i r_i^2 \\alpha$ over all particles gives $\\tau = (\\sum m_i r_i^2)\\alpha = I\\alpha$. *(2 marks)*\n(b) $\\omega = 2\\pi(600/60) = 20\\pi\\text{ rad/s}$. (i) $\\alpha = 20\\pi / 5 = 4\\pi \\approx 12.57\\text{ rad/s}^2$. *(1 mark)* (ii) $\\tau = 0.4 \\times 4\\pi \\approx 5.03\\text{ N m}$. *(1 mark)* (iii) $K = \\frac{1}{2}I\\omega^2 = 0.2 \\times 400\\pi^2 \\approx 789.6\\text{ J}$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 4 Torque on Current Loop & Ch 12 Bohr Angular Momentum*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/06"
+              ],
+              "set_q_map": {
+                "HOTS-11/06": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 7,
+      "chapter_name": "Gravitation",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "7.1 Kepler's Laws, Variation of g & Orbital/Escape Velocity",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH07_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/07",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 7,
+              "chapter_name": "Gravitation",
+              "topic": "7.1 Kepler's Laws, Variation of g & Orbital/Escape Velocity",
+              "foundation_link": "Ch 1 & 2 Inverse-Square Field & Potential Analogy",
+              "question_text": "The escape velocity from the Earth's surface is $v_e$. The escape velocity from a planet having twice the radius and the same mean density as Earth is: (A) $v_e$ (B) $2v_e$ (C) $4v_e$ (D) $v_e/2$.",
+              "marking_scheme": "**(B) $2v_e$** — $v_e = \\sqrt{\\frac{2GM}{R}} = R\\sqrt{\\frac{8}{3}\\pi G\\rho} \\propto R$ for constant density $\\rho$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 1 & 2 Inverse-Square Field & Potential Analogy*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/07"
+              ],
+              "set_q_map": {
+                "EX-11/07": 1
+              }
+            },
+            {
+              "id": "C11_CH07_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/07",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 7,
+              "chapter_name": "Gravitation",
+              "topic": "7.1 Kepler's Laws, Variation of g & Orbital/Escape Velocity",
+              "foundation_link": "Ch 1 & 2 Inverse-Square Field & Potential Analogy",
+              "question_text": "Assertion (A): The weight of a body at the centre of the Earth is zero.\nReason (R): Acceleration due to gravity at depth $d$ is $g_d = g(1 - d/R)$, which becomes zero at $d = R$.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 1 & 2 Inverse-Square Field & Potential Analogy*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/07"
+              ],
+              "set_q_map": {
+                "KVS-11/07": 2
+              }
+            },
+            {
+              "id": "C11_CH07_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/07",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 7,
+              "chapter_name": "Gravitation",
+              "topic": "7.1 Kepler's Laws, Variation of g & Orbital/Escape Velocity",
+              "foundation_link": "Ch 1 & 2 Inverse-Square Field & Potential Analogy",
+              "question_text": "At what height above the Earth's surface does the value of $g$ drop to $25\\%$ of its value on the surface? (Take $R = 6400\\text{ km}$.)",
+              "marking_scheme": "$g_h = g\\left(\\frac{R}{R+h}\\right)^2 = \\frac{g}{4} \\Rightarrow \\frac{R}{R+h} = \\frac{1}{2} \\Rightarrow h = R = 6400\\text{ km}$. *(2 marks)*\n\n*Class XII Foundation Link: Ch 1 & 2 Inverse-Square Field & Potential Analogy*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/07"
+              ],
+              "set_q_map": {
+                "DOE-11/07": 3
+              }
+            },
+            {
+              "id": "C11_CH07_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/07",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 7,
+              "chapter_name": "Gravitation",
+              "topic": "7.1 Kepler's Laws, Variation of g & Orbital/Escape Velocity",
+              "foundation_link": "Ch 1 & 2 Inverse-Square Field & Potential Analogy",
+              "question_text": "Derive an expression for the variation of acceleration due to gravity $g$ with (a) altitude $h$ ($h \\ll R$) and (b) depth $d$ below the Earth's surface.",
+              "marking_scheme": "(a) $g_h = g(1 + h/R)^{-2} \\approx g(1 - 2h/R)$ for $h \\ll R$. *(1½ marks)*\n(b) Using mass of inner sphere $M' = M(R-d)^3/R^3$, $g_d = g(1 - d/R)$. *(1½ marks)*\n\n*Class XII Foundation Link: Ch 1 & 2 Inverse-Square Field & Potential Analogy*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/07"
+              ],
+              "set_q_map": {
+                "KVS-11/07": 4
+              }
+            },
+            {
+              "id": "C11_CH07_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/07",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "4M",
+              "marks": 4,
+              "chapter_no": 7,
+              "chapter_name": "Gravitation",
+              "topic": "7.1 Kepler's Laws, Variation of g & Orbital/Escape Velocity",
+              "foundation_link": "Ch 1 & 2 Inverse-Square Field & Potential Analogy",
+              "question_text": "Case Study (Satellites & Binding Energy): An artificial satellite of mass $m$ orbits Earth (mass $M$, radius $R$) in a circular orbit at height $h$.\n(i) Write the expressions for its orbital speed $v_o$, kinetic energy $K$, and potential energy $U$.\n(ii) Show that total mechanical energy $E = -K$.\n(iii) What is the physical significance of the negative sign in $E$?",
+              "marking_scheme": "(i) $v_o = \\sqrt{\\frac{GM}{R+h}}$, $K = \\frac{GMm}{2(R+h)}$, $U = -\\frac{GMm}{R+h}$. *(2 marks)*\n(ii) $E = K + U = -\\frac{GMm}{2(R+h)} = -K$. *(1 mark)*\n(iii) Negative total energy indicates the satellite is gravitationally bound to Earth and requires $+|E|$ energy to escape. *(1 mark)*\n\n*Class XII Foundation Link: Ch 1 & 2 Inverse-Square Field & Potential Analogy*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/07"
+              ],
+              "set_q_map": {
+                "HOTS-11/07": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 8,
+      "chapter_name": "Mechanical Properties of Solids",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "8.1 Stress-Strain Curve, Elastic Moduli & Elastic Energy",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH08_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/08",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 8,
+              "chapter_name": "Mechanical Properties of Solids",
+              "topic": "8.1 Stress-Strain Curve, Elastic Moduli & Elastic Energy",
+              "foundation_link": "General Problem-Solving & Graph Interpretation",
+              "question_text": "Which of the following substances has the highest Young's modulus? (A) Rubber (B) Copper (C) Steel (D) Aluminium.",
+              "marking_scheme": "**(C) Steel** — Steel requires a much larger stress for the same strain ($Y_{\\text{steel}} \\approx 2 \\times 10^{11}\\text{ Pa}$), making it more elastic than rubber. *(1 mark)*\n\n*Class XII Foundation Link: General Problem-Solving & Graph Interpretation*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/08"
+              ],
+              "set_q_map": {
+                "EX-11/08": 1
+              }
+            },
+            {
+              "id": "C11_CH08_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/08",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 8,
+              "chapter_name": "Mechanical Properties of Solids",
+              "topic": "8.1 Stress-Strain Curve, Elastic Moduli & Elastic Energy",
+              "foundation_link": "General Problem-Solving & Graph Interpretation",
+              "question_text": "Assertion (A): Bridges are declared unsafe after long use.\nReason (R): Repeated alternating stress causes elastic fatigue, leading to permanent deformation or fracture below the ultimate tensile strength.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: General Problem-Solving & Graph Interpretation*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/08"
+              ],
+              "set_q_map": {
+                "KVS-11/08": 2
+              }
+            },
+            {
+              "id": "C11_CH08_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/08",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 8,
+              "chapter_name": "Mechanical Properties of Solids",
+              "topic": "8.1 Stress-Strain Curve, Elastic Moduli & Elastic Energy",
+              "foundation_link": "General Problem-Solving & Graph Interpretation",
+              "question_text": "A steel wire of length $4.7\\text{ m}$ and cross-sectional area $3.0 \\times 10^{-5}\\text{ m}^2$ stretches by the same amount as a copper wire of length $3.5\\text{ m}$ and cross-sectional area $4.0 \\times 10^{-5}\\text{ m}^2$ under a given load. Find the ratio $Y_{\\text{steel}} / Y_{\\text{copper}}$.",
+              "marking_scheme": "Since $F$ and $\\Delta L$ are identical: $\\frac{Y_s}{Y_c} = \\frac{L_s A_c}{L_c A_s} = \\frac{4.7 \\times 4.0 \\times 10^{-5}}{3.5 \\times 3.0 \\times 10^{-5}} = \\frac{18.8}{10.5} \\approx 1.79$. *(2 marks)*\n\n*Class XII Foundation Link: General Problem-Solving & Graph Interpretation*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/08"
+              ],
+              "set_q_map": {
+                "DOE-11/08": 3
+              }
+            },
+            {
+              "id": "C11_CH08_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/08",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 8,
+              "chapter_name": "Mechanical Properties of Solids",
+              "topic": "8.1 Stress-Strain Curve, Elastic Moduli & Elastic Energy",
+              "foundation_link": "General Problem-Solving & Graph Interpretation",
+              "question_text": "Draw a neat stress-strain curve for a ductile metal wire and clearly label: (a) Proportional limit, (b) Yield point, (c) Ultimate tensile strength, and (d) Fracture point. Define elastomers.",
+              "marking_scheme": "Neat curve with linear elastic region, yield point, plastic flow peak (UTS), and breaking point. *(2 marks)*\nElastomers: Substances like rubber/aorta that can be stretched to very large strains without obeying Hooke's law and have no well-defined plastic region. *(1 mark)*\n\n*Class XII Foundation Link: General Problem-Solving & Graph Interpretation*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/08"
+              ],
+              "set_q_map": {
+                "KVS-11/08": 4
+              }
+            },
+            {
+              "id": "C11_CH08_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/08",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "4M",
+              "marks": 4,
+              "chapter_no": 8,
+              "chapter_name": "Mechanical Properties of Solids",
+              "topic": "8.1 Stress-Strain Curve, Elastic Moduli & Elastic Energy",
+              "foundation_link": "General Problem-Solving & Graph Interpretation",
+              "question_text": "Derive the expression for elastic potential energy per unit volume (energy density) stored in a stretched wire: $u = \\frac{1}{2} \\times \\text{stress} \\times \\text{strain}$. Hence find the energy stored in a wire of length $2\\text{ m}$, area $1\\text{ mm}^2$ stretched by $1\\text{ mm}$ ($Y = 2 \\times 10^{11}\\text{ N/m}^2$).",
+              "marking_scheme": "Derivation: $dW = F\\,dl = \\frac{YA}{L}l\\,dl \\Rightarrow W = \\frac{1}{2}\\frac{YA}{L}(\\Delta L)^2$; dividing by volume $AL$ gives $u = \\frac{1}{2}Y(\\text{strain})^2 = \\frac{1}{2}(\\text{stress})(\\text{strain})$. *(2½ marks)*\nNumerical: $W = \\frac{1}{2} \\times \\frac{2\\times 10^{11} \\times 10^{-6}}{2} \\times (10^{-3})^2 = 0.05\\text{ J}$. *(1½ marks)*\n\n*Class XII Foundation Link: General Problem-Solving & Graph Interpretation*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/08"
+              ],
+              "set_q_map": {
+                "HOTS-11/08": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 9,
+      "chapter_name": "Mechanical Properties of Fluids",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "9.1 Pascal's Law, Bernoulli's Principle, Viscosity & Surface Tension",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH09_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/09",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 9,
+              "chapter_name": "Mechanical Properties of Fluids",
+              "topic": "9.1 Pascal's Law, Bernoulli's Principle, Viscosity & Surface Tension",
+              "foundation_link": "Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)",
+              "question_text": "With an increase in temperature, the viscosity of liquids and gases respectively: (A) increases, decreases (B) decreases, increases (C) both increase (D) both decrease.",
+              "marking_scheme": "**(B) decreases, increases** — In liquids cohesive forces weaken with $T$; in gases higher thermal speed increases momentum transfer between layers. *(1 mark)*\n\n*Class XII Foundation Link: Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/09"
+              ],
+              "set_q_map": {
+                "EX-11/09": 1
+              }
+            },
+            {
+              "id": "C11_CH09_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/09",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 9,
+              "chapter_name": "Mechanical Properties of Fluids",
+              "topic": "9.1 Pascal's Law, Bernoulli's Principle, Viscosity & Surface Tension",
+              "foundation_link": "Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)",
+              "question_text": "Assertion (A): Small liquid drops are spherical in shape.\nReason (R): Surface tension tends to minimize the surface area for a given volume, and a sphere has minimum surface area.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/09"
+              ],
+              "set_q_map": {
+                "KVS-11/09": 2
+              }
+            },
+            {
+              "id": "C11_CH09_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/09",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 9,
+              "chapter_name": "Mechanical Properties of Fluids",
+              "topic": "9.1 Pascal's Law, Bernoulli's Principle, Viscosity & Surface Tension",
+              "foundation_link": "Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)",
+              "question_text": "Derive the expression for excess pressure inside a liquid drop of radius $R$ and surface tension $S$. How does it differ for a soap bubble?",
+              "marking_scheme": "Work done in expanding radius by $dR$: $P_{\\text{ex}}(4\\pi R^2)dR = S \\cdot d(4\\pi R^2) = 8\\pi R S\\,dR \\Rightarrow P_{\\text{ex}} = 2S/R$. *(1½ marks)*\nFor a soap bubble (two free surfaces): $P_{\\text{ex}} = 4S/R$. *(½ mark)*\n\n*Class XII Foundation Link: Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/09"
+              ],
+              "set_q_map": {
+                "DOE-11/09": 3
+              }
+            },
+            {
+              "id": "C11_CH09_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/09",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 9,
+              "chapter_name": "Mechanical Properties of Fluids",
+              "topic": "9.1 Pascal's Law, Bernoulli's Principle, Viscosity & Surface Tension",
+              "foundation_link": "Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)",
+              "question_text": "State and derive the ascent formula for capillary rise $h = \\frac{2S\\cos\\theta}{r\\rho g}$ of a liquid in a narrow glass tube.",
+              "marking_scheme": "Upward vertical component of surface tension force $= 2\\pi r S \\cos\\theta$. *(1 mark)*\nWeight of raised liquid column $= \\pi r^2 h \\rho g$. *(1 mark)*\nEquating both: $h = \\frac{2S\\cos\\theta}{r\\rho g}$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/09"
+              ],
+              "set_q_map": {
+                "KVS-11/09": 4
+              }
+            },
+            {
+              "id": "C11_CH09_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/09",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 9,
+              "chapter_name": "Mechanical Properties of Fluids",
+              "topic": "9.1 Pascal's Law, Bernoulli's Principle, Viscosity & Surface Tension",
+              "foundation_link": "Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)",
+              "question_text": "(a) State and prove Bernoulli's theorem for the steady, incompressible, non-viscous flow of a fluid.\n(b) Explain using Bernoulli's principle why roofs of huts are blown off during a strong windstorm.",
+              "marking_scheme": "(a) Statement: $P + \\frac{1}{2}\\rho v^2 + \\rho gh = \\text{constant}$. *(1 mark)* Proof using work-energy theorem on fluid element across sections $A_1, A_2$: $P_1 - P_2 = \\frac{1}{2}\\rho(v_2^2 - v_1^2) + \\rho g(h_2 - h_1)$. *(3 marks)*\n(b) Fast wind over the roof creates low pressure above compared to atmospheric pressure inside, producing a net upward lift. *(1 mark)*\n\n*Class XII Foundation Link: Ch 10 Wave Optics (Thin Films) & Continuity Analogy (Current)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/09"
+              ],
+              "set_q_map": {
+                "HOTS-11/09": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 10,
+      "chapter_name": "Thermal Properties of Matter",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "10.1 Thermal Expansion, Calorimetry & Heat Transfer",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH10_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/10",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 10,
+              "chapter_name": "Thermal Properties of Matter",
+              "topic": "10.1 Thermal Expansion, Calorimetry & Heat Transfer",
+              "foundation_link": "Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors",
+              "question_text": "The relation between coefficients of linear ($\\alpha$), superficial ($\\beta$), and cubical ($\\gamma$) expansion of an isotropic solid is: (A) $\\alpha : \\beta : \\gamma = 1 : 2 : 3$ (B) $3 : 2 : 1$ (C) $1 : 3 : 2$ (D) $1 : 4 : 9$.",
+              "marking_scheme": "**(A) $1 : 2 : 3$** — $\\beta = 2\\alpha$ and $\\gamma = 3\\alpha$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/10"
+              ],
+              "set_q_map": {
+                "EX-11/10": 1
+              }
+            },
+            {
+              "id": "C11_CH10_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/10",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 10,
+              "chapter_name": "Thermal Properties of Matter",
+              "topic": "10.1 Thermal Expansion, Calorimetry & Heat Transfer",
+              "foundation_link": "Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors",
+              "question_text": "Assertion (A): Burns caused by steam at $100^\\circ\\text{C}$ are much more severe than burns caused by boiling water at $100^\\circ\\text{C}$.\nReason (R): Steam releases extra latent heat of vaporization ($2260\\text{ kJ/kg}$) while condensing to water at $100^\\circ\\text{C}$.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/10"
+              ],
+              "set_q_map": {
+                "KVS-11/10": 2
+              }
+            },
+            {
+              "id": "C11_CH10_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/10",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 10,
+              "chapter_name": "Thermal Properties of Matter",
+              "topic": "10.1 Thermal Expansion, Calorimetry & Heat Transfer",
+              "foundation_link": "Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors",
+              "question_text": "Explain anomalous expansion of water between $0^\\circ\\text{C}$ and $4^\\circ\\text{C}$ and how it helps aquatic life survive in frozen lakes.",
+              "marking_scheme": "Water contracts when heated from $0^\\circ\\text{C}$ to $4^\\circ\\text{C}$ and reaches maximum density at $4^\\circ\\text{C}$. *(1 mark)*\nIn winter, denser $4^\\circ\\text{C}$ water sinks to the bottom while ice ($0^\\circ\\text{C}$) floats on top and acts as a thermal insulator, keeping bottom water liquid at $4^\\circ\\text{C}$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/10"
+              ],
+              "set_q_map": {
+                "DOE-11/10": 3
+              }
+            },
+            {
+              "id": "C11_CH10_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/10",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 10,
+              "chapter_name": "Thermal Properties of Matter",
+              "topic": "10.1 Thermal Expansion, Calorimetry & Heat Transfer",
+              "foundation_link": "Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors",
+              "question_text": "State Newton's Law of Cooling. A pan filled with hot food cools from $94^\\circ\\text{C}$ to $86^\\circ\\text{C}$ in $2\\text{ minutes}$ when room temperature is $20^\\circ\\text{C}$. How long will it take to cool from $71^\\circ\\text{C}$ to $69^\\circ\\text{C}$?",
+              "marking_scheme": "Law: $-dT/dt = K(T - T_0)$. *(1 mark)*\nCase 1: $\\frac{94-86}{2} = K(90 - 20) \\Rightarrow 4 = 70K \\Rightarrow K = 4/70$. *(1 mark)*\nCase 2: $\\frac{71-69}{t} = \\frac{4}{70}(70 - 20) \\Rightarrow \\frac{2}{t} = \\frac{20}{7} \\Rightarrow t = 0.7\\text{ min} = 42\\text{ s}$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/10"
+              ],
+              "set_q_map": {
+                "KVS-11/10": 4
+              }
+            },
+            {
+              "id": "C11_CH10_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/10",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "4M",
+              "marks": 4,
+              "chapter_no": 10,
+              "chapter_name": "Thermal Properties of Matter",
+              "topic": "10.1 Thermal Expansion, Calorimetry & Heat Transfer",
+              "foundation_link": "Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors",
+              "question_text": "Two metal rods of lengths $L_1, L_2$ and thermal conductivities $K_1, K_2$ of equal cross-section $A$ are joined in series between temperatures $T_1$ and $T_2$ ($T_1 > T_2$).\n(i) Find the steady-state junction temperature $T_J$.\n(ii) Derive the equivalent thermal conductivity $K_{\\text{eq}}$ when $L_1 = L_2 = L$.",
+              "marking_scheme": "(i) Steady heat current $H = \\frac{K_1 A(T_1 - T_J)}{L_1} = \\frac{K_2 A(T_J - T_2)}{L_2} \\Rightarrow T_J = \\frac{(K_1/L_1)T_1 + (K_2/L_2)T_2}{(K_1/L_1) + (K_2/L_2)}$. *(2 marks)*\n(ii) Thermal resistances add: $\\frac{2L}{K_{\\text{eq}}A} = \\frac{L}{K_1 A} + \\frac{L}{K_2 A} \\Rightarrow K_{\\text{eq}} = \\frac{2K_1 K_2}{K_1 + K_2}$. *(2 marks)*\n\n*Class XII Foundation Link: Ch 3 Temperature Dependence of Resistance & Ch 14 Semiconductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/10"
+              ],
+              "set_q_map": {
+                "HOTS-11/10": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 11,
+      "chapter_name": "Thermodynamics",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "11.1 First Law, Mayer's Relation & Isothermal/Adiabatic Processes",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH11_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/11",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 11,
+              "chapter_name": "Thermodynamics",
+              "topic": "11.1 First Law, Mayer's Relation & Isothermal/Adiabatic Processes",
+              "foundation_link": "Ch 11 Dual Nature & Blackbody Radiation Context",
+              "question_text": "In an isothermal expansion of an ideal gas, which of the following is zero? (A) Work done $\\Delta W$ (B) Heat absorbed $\\Delta Q$ (C) Change in internal energy $\\Delta U$ (D) Change in volume $\\Delta V$.",
+              "marking_scheme": "**(C) Change in internal energy $\\Delta U$** — For an ideal gas, $U$ depends only on temperature $T$; since $\\Delta T = 0$, $\\Delta U = 0$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 11 Dual Nature & Blackbody Radiation Context*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/11"
+              ],
+              "set_q_map": {
+                "EX-11/11": 1
+              }
+            },
+            {
+              "id": "C11_CH11_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/11",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 11,
+              "chapter_name": "Thermodynamics",
+              "topic": "11.1 First Law, Mayer's Relation & Isothermal/Adiabatic Processes",
+              "foundation_link": "Ch 11 Dual Nature & Blackbody Radiation Context",
+              "question_text": "Assertion (A): The slope of an adiabatic curve is steeper than that of an isothermal curve at the same point on a $P$-$V$ diagram.\nReason (R): $\\left(\\frac{dP}{dV}\\right)_{\\text{adiabatic}} = \\gamma \\left(\\frac{dP}{dV}\\right)_{\\text{isothermal}}$ and $\\gamma = C_p/C_v > 1$.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 11 Dual Nature & Blackbody Radiation Context*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/11"
+              ],
+              "set_q_map": {
+                "KVS-11/11": 2
+              }
+            },
+            {
+              "id": "C11_CH11_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/11",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 11,
+              "chapter_name": "Thermodynamics",
+              "topic": "11.1 First Law, Mayer's Relation & Isothermal/Adiabatic Processes",
+              "foundation_link": "Ch 11 Dual Nature & Blackbody Radiation Context",
+              "question_text": "State the First Law of Thermodynamics and explain the Physics sign convention for $\\Delta Q$, $\\Delta U$, and $\\Delta W$.",
+              "marking_scheme": "$\\Delta Q = \\Delta U + \\Delta W$. *(½ mark)*\nPhysics convention: $\\Delta Q > 0$ when heat enters the system; $\\Delta W = P\\Delta V > 0$ when work is done **by** the gas (expansion); $\\Delta U > 0$ when temperature rises. *(1½ marks)*\n\n*Class XII Foundation Link: Ch 11 Dual Nature & Blackbody Radiation Context*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/11"
+              ],
+              "set_q_map": {
+                "DOE-11/11": 3
+              }
+            },
+            {
+              "id": "C11_CH11_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/11",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 11,
+              "chapter_name": "Thermodynamics",
+              "topic": "11.1 First Law, Mayer's Relation & Isothermal/Adiabatic Processes",
+              "foundation_link": "Ch 11 Dual Nature & Blackbody Radiation Context",
+              "question_text": "Derive Mayer's relation $C_p - C_v = R$ for one mole of an ideal gas using the First Law of Thermodynamics.",
+              "marking_scheme": "At constant volume: $\\Delta W = 0 \\Rightarrow \\Delta Q_v = C_v \\Delta T = \\Delta U$. *(1 mark)*\nAt constant pressure: $\\Delta Q_p = C_p \\Delta T = \\Delta U + P\\Delta V$. *(1 mark)*\nSince $PV = RT \\Rightarrow P\\Delta V = R\\Delta T$, substituting gives $C_p \\Delta T = C_v \\Delta T + R\\Delta T \\Rightarrow C_p - C_v = R$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 11 Dual Nature & Blackbody Radiation Context*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/11"
+              ],
+              "set_q_map": {
+                "KVS-11/11": 4
+              }
+            },
+            {
+              "id": "C11_CH11_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/11",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 11,
+              "chapter_name": "Thermodynamics",
+              "topic": "11.1 First Law, Mayer's Relation & Isothermal/Adiabatic Processes",
+              "foundation_link": "Ch 11 Dual Nature & Blackbody Radiation Context",
+              "question_text": "(a) Derive the expression for work done during an (i) isothermal expansion and (ii) adiabatic expansion of $n$ moles of an ideal gas from volume $V_1$ to $V_2$.\n(b) One mole of an ideal gas at $300\\text{ K}$ expands isothermally to double its volume. Calculate the work done ($R = 8.31\\text{ J mol}^{-1}\\text{K}^{-1}$, $\\ln 2 = 0.693$).",
+              "marking_scheme": "(a)(i) $W_{\\text{iso}} = \\int_{V_1}^{V_2} \\frac{nRT}{V}dV = nRT\\ln(V_2/V_1)$. *(1½ marks)*\n(ii) Using $PV^\\gamma = K$: $W_{\\text{adia}} = \\frac{nR(T_1 - T_2)}{\\gamma - 1}$. *(2 marks)*\n(b) $W = 1 \\times 8.31 \\times 300 \\times 0.693 \\approx 1727.6\\text{ J}$. *(1½ marks)*\n\n*Class XII Foundation Link: Ch 11 Dual Nature & Blackbody Radiation Context*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/11"
+              ],
+              "set_q_map": {
+                "HOTS-11/11": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 12,
+      "chapter_name": "Kinetic Theory",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "12.1 Kinetic Pressure, RMS Speed & Equipartition of Energy",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH12_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/12",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 12,
+              "chapter_name": "Kinetic Theory",
+              "topic": "12.1 Kinetic Pressure, RMS Speed & Equipartition of Energy",
+              "foundation_link": "Ch 3 Electron Drift & Thermal Speeds in Conductors",
+              "question_text": "The ratio of specific heats $\\gamma = C_p/C_v$ for a rigid diatomic gas at room temperature is: (A) $5/3$ (B) $7/5$ (C) $4/3$ (D) $9/7$.",
+              "marking_scheme": "**(B) $7/5$** — Degrees of freedom $f = 5$, so $\\gamma = 1 + 2/f = 1 + 2/5 = 7/5 = 1.4$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Electron Drift & Thermal Speeds in Conductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/12"
+              ],
+              "set_q_map": {
+                "EX-11/12": 1
+              }
+            },
+            {
+              "id": "C11_CH12_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/12",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 12,
+              "chapter_name": "Kinetic Theory",
+              "topic": "12.1 Kinetic Pressure, RMS Speed & Equipartition of Energy",
+              "foundation_link": "Ch 3 Electron Drift & Thermal Speeds in Conductors",
+              "question_text": "Assertion (A): The mean kinetic energy per molecule of any ideal gas depends only on its absolute temperature.\nReason (R): According to kinetic theory, $\\langle E_k \\rangle = \\frac{3}{2} k_B T$, which is independent of the molar mass of the gas.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Electron Drift & Thermal Speeds in Conductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/12"
+              ],
+              "set_q_map": {
+                "KVS-11/12": 2
+              }
+            },
+            {
+              "id": "C11_CH12_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/12",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 12,
+              "chapter_name": "Kinetic Theory",
+              "topic": "12.1 Kinetic Pressure, RMS Speed & Equipartition of Energy",
+              "foundation_link": "Ch 3 Electron Drift & Thermal Speeds in Conductors",
+              "question_text": "At what temperature will the rms speed of oxygen molecules become double its value at $27^\\circ\\text{C}$?",
+              "marking_scheme": "$v_{\\text{rms}} \\propto \\sqrt{T}$. For $v_2 = 2v_1$: $T_2 = 4T_1 = 4 \\times (27 + 273) = 1200\\text{ K} = 927^\\circ\\text{C}$. *(2 marks)*\n\n*Class XII Foundation Link: Ch 3 Electron Drift & Thermal Speeds in Conductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/12"
+              ],
+              "set_q_map": {
+                "DOE-11/12": 3
+              }
+            },
+            {
+              "id": "C11_CH12_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/12",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 12,
+              "chapter_name": "Kinetic Theory",
+              "topic": "12.1 Kinetic Pressure, RMS Speed & Equipartition of Energy",
+              "foundation_link": "Ch 3 Electron Drift & Thermal Speeds in Conductors",
+              "question_text": "State the law of equipartition of energy. Using it, determine $C_v$, $C_p$, and $\\gamma$ for (i) monoatomic and (ii) rigid diatomic gases.",
+              "marking_scheme": "Law: In thermal equilibrium, energy is equally distributed among all degrees of freedom, with $\\frac{1}{2}k_B T$ per molecule per degree of freedom. *(1 mark)*\n(i) Monoatomic ($f=3$): $C_v = \\frac{3}{2}R$, $C_p = \\frac{5}{2}R$, $\\gamma = 5/3$. *(1 mark)*\n(ii) Diatomic ($f=5$): $C_v = \\frac{5}{2}R$, $C_p = \\frac{7}{2}R$, $\\gamma = 7/5$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 3 Electron Drift & Thermal Speeds in Conductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/12"
+              ],
+              "set_q_map": {
+                "KVS-11/12": 4
+              }
+            },
+            {
+              "id": "C11_CH12_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/12",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 12,
+              "chapter_name": "Kinetic Theory",
+              "topic": "12.1 Kinetic Pressure, RMS Speed & Equipartition of Energy",
+              "foundation_link": "Ch 3 Electron Drift & Thermal Speeds in Conductors",
+              "question_text": "Using the assumptions of kinetic theory of gases, derive the expression for pressure exerted by an ideal gas: $P = \\frac{1}{3}\\rho \\overline{v^2}$. Hence show that average translational kinetic energy per molecule is $\\frac{3}{2}k_B T$.",
+              "marking_scheme": "Momentum change per wall collision $= 2mv_x$, collision rate $= v_x/(2L)$, force on wall $= \\frac{m}{L}\\sum v_x^2$. *(2 marks)*\nBy isotropy $\\overline{v_x^2} = \\frac{1}{3}\\overline{v^2} \\Rightarrow P = \\frac{1}{3}\\frac{Nm}{V}\\overline{v^2} = \\frac{1}{3}\\rho\\overline{v^2}$. *(1½ marks)*\nUsing $PV = Nk_B T$: $\\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}k_B T$. *(1½ marks)*\n\n*Class XII Foundation Link: Ch 3 Electron Drift & Thermal Speeds in Conductors*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/12"
+              ],
+              "set_q_map": {
+                "HOTS-11/12": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 13,
+      "chapter_name": "Oscillations",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "13.1 Simple Harmonic Motion, Energy & Simple Pendulum",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH13_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/13",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 13,
+              "chapter_name": "Oscillations",
+              "topic": "13.1 Simple Harmonic Motion, Energy & Simple Pendulum",
+              "foundation_link": "Ch 7 Alternating Current & LC Oscillations",
+              "question_text": "In Simple Harmonic Motion, the phase difference between displacement and acceleration is: (A) $0$ (B) $\\pi/2$ (C) $\\pi$ (D) $2\\pi$.",
+              "marking_scheme": "**(C) $\\pi$** — Since $a = -\\omega^2 x = \\omega^2 A\\sin(\\omega t + \\pi)$, acceleration is always opposite in phase ($\\pi$ rad) to displacement. *(1 mark)*\n\n*Class XII Foundation Link: Ch 7 Alternating Current & LC Oscillations*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/13"
+              ],
+              "set_q_map": {
+                "EX-11/13": 1
+              }
+            },
+            {
+              "id": "C11_CH13_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/13",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 13,
+              "chapter_name": "Oscillations",
+              "topic": "13.1 Simple Harmonic Motion, Energy & Simple Pendulum",
+              "foundation_link": "Ch 7 Alternating Current & LC Oscillations",
+              "question_text": "Assertion (A): The time period of a simple pendulum does not depend on the mass of the bob.\nReason (R): Both the restoring torque and the moment of inertia are directly proportional to the mass $m$, so $m$ cancels out.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 7 Alternating Current & LC Oscillations*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/13"
+              ],
+              "set_q_map": {
+                "KVS-11/13": 2
+              }
+            },
+            {
+              "id": "C11_CH13_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/13",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 13,
+              "chapter_name": "Oscillations",
+              "topic": "13.1 Simple Harmonic Motion, Energy & Simple Pendulum",
+              "foundation_link": "Ch 7 Alternating Current & LC Oscillations",
+              "question_text": "A particle executes SHM given by $x = 5\\sin(4\\pi t + \\pi/6)\\text{ cm}$. Find its amplitude, frequency, maximum speed, and maximum acceleration.",
+              "marking_scheme": "$A = 5\\text{ cm} = 0.05\\text{ m}$; $\\omega = 4\\pi\\text{ rad/s} \\Rightarrow f = 2\\text{ Hz}$. *(1 mark)*\n$v_{\\max} = A\\omega = 0.2\\pi \\approx 0.628\\text{ m/s}$; $a_{\\max} = A\\omega^2 = 0.8\\pi^2 \\approx 7.90\\text{ m/s}^2$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 7 Alternating Current & LC Oscillations*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/13"
+              ],
+              "set_q_map": {
+                "DOE-11/13": 3
+              }
+            },
+            {
+              "id": "C11_CH13_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/13",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 13,
+              "chapter_name": "Oscillations",
+              "topic": "13.1 Simple Harmonic Motion, Energy & Simple Pendulum",
+              "foundation_link": "Ch 7 Alternating Current & LC Oscillations",
+              "question_text": "Show that for small angular displacements, the motion of a simple pendulum is simple harmonic and derive the formula $T = 2\\pi\\sqrt{l/g}$.",
+              "marking_scheme": "Restoring torque $\\tau = -mgl\\sin\\theta \\approx -mgl\\theta$ (small $\\theta$). *(1 mark)*\n$I\\alpha = ml^2\\frac{d^2\\theta}{dt^2} = -mgl\\theta \\Rightarrow \\frac{d^2\\theta}{dt^2} = -\\left(\\frac{g}{l}\\right)\\theta$. *(1 mark)*\nComparing with $\\ddot{\\theta} = -\\omega^2\\theta$: $\\omega = \\sqrt{g/l} \\Rightarrow T = 2\\pi\\sqrt{l/g}$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 7 Alternating Current & LC Oscillations*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/13"
+              ],
+              "set_q_map": {
+                "KVS-11/13": 4
+              }
+            },
+            {
+              "id": "C11_CH13_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/13",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 13,
+              "chapter_name": "Oscillations",
+              "topic": "13.1 Simple Harmonic Motion, Energy & Simple Pendulum",
+              "foundation_link": "Ch 7 Alternating Current & LC Oscillations",
+              "question_text": "(a) Derive expressions for kinetic energy $K$, potential energy $U$, and total energy $E$ of a particle in SHM as functions of displacement $x$.\n(b) At what displacement $x$ (in terms of amplitude $A$) is the kinetic energy equal to the potential energy?",
+              "marking_scheme": "(a) $U = \\frac{1}{2}m\\omega^2 x^2$, $K = \\frac{1}{2}m\\omega^2(A^2 - x^2)$, $E = K + U = \\frac{1}{2}m\\omega^2 A^2$ (constant). *(3½ marks)*\n(b) Setting $K = U \\Rightarrow A^2 - x^2 = x^2 \\Rightarrow x = \\pm A/\\sqrt{2}$. *(1½ marks)*\n\n*Class XII Foundation Link: Ch 7 Alternating Current & LC Oscillations*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/13"
+              ],
+              "set_q_map": {
+                "HOTS-11/13": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter_no": 14,
+      "chapter_name": "Waves",
+      "topic_count": 1,
+      "question_count": 5,
+      "topics": [
+        {
+          "topic_name": "14.1 Progressive Waves, Standing Waves, Organ Pipes & Beats",
+          "question_count": 5,
+          "questions": [
+            {
+              "id": "C11_CH14_Q01",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "NCERT Exemplar",
+              "set_code": "EX-11/14",
+              "q_no": 1,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 14,
+              "chapter_name": "Waves",
+              "topic": "14.1 Progressive Waves, Standing Waves, Organ Pipes & Beats",
+              "foundation_link": "Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)",
+              "question_text": "The ratio of fundamental frequencies of a closed organ pipe and an open organ pipe of the same length $L$ is: (A) $1 : 1$ (B) $1 : 2$ (C) $2 : 1$ (D) $1 : 4$.",
+              "marking_scheme": "**(B) $1 : 2$** — $f_{\\text{closed}} = v/(4L)$ and $f_{\\text{open}} = v/(2L)$, so $f_{\\text{closed}} : f_{\\text{open}} = 1 : 2$. *(1 mark)*\n\n*Class XII Foundation Link: Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "EX-11/14"
+              ],
+              "set_q_map": {
+                "EX-11/14": 1
+              }
+            },
+            {
+              "id": "C11_CH14_Q02",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/14",
+              "q_no": 2,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "1M",
+              "marks": 1,
+              "chapter_no": 14,
+              "chapter_name": "Waves",
+              "topic": "14.1 Progressive Waves, Standing Waves, Organ Pipes & Beats",
+              "foundation_link": "Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)",
+              "question_text": "Assertion (A): In a stationary wave, there is no net transfer of energy across any node.\nReason (R): Particles at nodes remain permanently at rest, confining vibrational energy between adjacent nodes.",
+              "marking_scheme": "**(A) Both Assertion (A) and Reason (R) are true and Reason (R) is the correct explanation of Assertion (A).** *(1 mark)*\n\n*Class XII Foundation Link: Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/14"
+              ],
+              "set_q_map": {
+                "KVS-11/14": 2
+              }
+            },
+            {
+              "id": "C11_CH14_Q03",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "Delhi DoE",
+              "set_code": "DOE-11/14",
+              "q_no": 3,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "2M",
+              "marks": 2,
+              "chapter_no": 14,
+              "chapter_name": "Waves",
+              "topic": "14.1 Progressive Waves, Standing Waves, Organ Pipes & Beats",
+              "foundation_link": "Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)",
+              "question_text": "A transverse harmonic wave on a string is described by $y(x,t) = 3.0\\sin(36t + 0.018x + \\pi/4)$ (where $x, y$ are in cm and $t$ in s). Determine the direction of propagation, wave speed, and wavelength.",
+              "marking_scheme": "Plus sign between $t$ and $x$ indicates propagation along **negative x-direction**. *(½ mark)*\n$\\omega = 36\\text{ rad/s}$, $k = 0.018\\text{ cm}^{-1}$. Speed $v = \\omega/k = 2000\\text{ cm/s} = 20\\text{ m/s}$. *(1 mark)*\n$\\lambda = 2\\pi/k \\approx 349\\text{ cm} = 3.49\\text{ m}$. *(½ mark)*\n\n*Class XII Foundation Link: Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "DOE-11/14"
+              ],
+              "set_q_map": {
+                "DOE-11/14": 3
+              }
+            },
+            {
+              "id": "C11_CH14_Q04",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "KVS Annual",
+              "set_code": "KVS-11/14",
+              "q_no": 4,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "3M",
+              "marks": 3,
+              "chapter_no": 14,
+              "chapter_name": "Waves",
+              "topic": "14.1 Progressive Waves, Standing Waves, Organ Pipes & Beats",
+              "foundation_link": "Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)",
+              "question_text": "Explain Newton's formula for the speed of sound in air and Laplace's correction to it. Why was Newton's value lower than the experimental value?",
+              "marking_scheme": "Newton assumed isothermal propagation ($B_T = P$): $v = \\sqrt{P/\\rho} \\approx 280\\text{ m/s}$ (16% low). *(1 mark)*\nLaplace showed compressions/rarefactions are rapid adiabatic processes ($B_S = \\gamma P$): $v = \\sqrt{\\gamma P/\\rho} \\approx 331\\text{ m/s}$ at STP, matching experiment. *(2 marks)*\n\n*Class XII Foundation Link: Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "KVS-11/14"
+              ],
+              "set_q_map": {
+                "KVS-11/14": 4
+              }
+            },
+            {
+              "id": "C11_CH14_Q05",
+              "class_level": "11",
+              "year": 2026,
+              "exam_type": "HOTS Competency",
+              "set_code": "HOTS-11/14",
+              "q_no": 5,
+              "q_sub": "",
+              "is_cross_chapter_or": false,
+              "marks_label": "5M",
+              "marks": 5,
+              "chapter_no": 14,
+              "chapter_name": "Waves",
+              "topic": "14.1 Progressive Waves, Standing Waves, Organ Pipes & Beats",
+              "foundation_link": "Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)",
+              "question_text": "(a) Discuss the formation of stationary waves in a closed organ pipe and show that only odd harmonics are present.\n(b) Two tuning forks A and B produce $4\\text{ beats/s}$. When fork B is loaded with a little wax, the beat frequency drops to $2\\text{ beats/s}$. If the frequency of A is $256\\text{ Hz}$, find the original frequency of B.",
+              "marking_scheme": "(a) Node at closed end, antinode at open end: $L = (2n-1)\\lambda/4 \\Rightarrow f_n = (2n-1)\\frac{v}{4L}$ giving $f_1 : f_2 : f_3 = 1 : 3 : 5$ (odd harmonics only). *(3 marks)*\n(b) Possible $f_B = 256 \\pm 4 = 260\\text{ Hz}$ or $252\\text{ Hz}$. Loading with wax decreases $f_B$; since beat frequency drops from 4 to 2, $f_B$ must have moved closer to $256\\text{ Hz}$. Hence original $f_B = 260\\text{ Hz}$. *(2 marks)*\n\n*Class XII Foundation Link: Ch 8 EM Waves & Ch 10 Wave Optics (Superposition & Interference)*",
+              "ms_source_type": "CBSE Step-Marking Scheme",
+              "diagram_path": null,
+              "diagram_caption": null,
+              "all_sets": [
+                "HOTS-11/14"
+              ],
+              "set_q_map": {
+                "HOTS-11/14": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

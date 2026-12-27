@@ -3,7 +3,7 @@
  * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.8)
  */
 
-import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=8.8";
+import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=10.0";
 import {
   saveExamSubmission,
   fetchStudentExamSubmissions,
@@ -11,8 +11,8 @@ import {
   saveGeneratedPaper,
   fetchGeneratedPaperByCode,
   fetchUserGeneratedPapers
-} from "./firebase-service.js?v=8.8";
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=8.8";
+} from "./firebase-service.js?v=10.0";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=10.0";
 
 export const TEACHER_BRAND = {
   name: "SUBHAJIT DAS",
@@ -55,30 +55,35 @@ const CLEAN_FALLBACK_CASE_STUDIES = [
   {
     chapters: [1, 2, 3],
     chapterNo: 2,
+    diagramType: "capacitor_dielectric",
     text: "Read the following passage carefully and answer the questions that follow:\nA parallel plate air capacitor has plate area $A = 6 \\times 10^{-3}\\text{ m}^2$ and plate separation $d = 3\\text{ mm}$. It is connected to a $100\\text{ V}$ DC supply until fully charged, after which a mica dielectric slab ($K = 6$) of thickness $3\\text{ mm}$ is inserted completely between the plates.\n(i) Calculate the initial capacitance $C_0$ and the charge $Q_0$ stored on the plates before inserting the slab.\n(ii) What happens to the capacitance and the electric field between the plates if the mica slab is inserted while the $100\\text{ V}$ battery remains connected?\n(iii) What happens to the potential difference and electrostatic energy stored if the battery is disconnected BEFORE inserting the mica slab?\n(iv) Write the expression for capacitance when a dielectric slab of thickness $t < d$ is introduced between the plates.",
     markingScheme: "(i) $C_0 = \\varepsilon_0 A/d \\approx 17.7\\text{ pF}$, $Q_0 = 1.77\\text{ nC}$ (1M). (ii) $C$ becomes $6C_0$; $E = V/d$ stays unchanged (1M). (iii) $V$ drops to $V/6$ and energy $U$ drops to $U_0/6$ (1M). (iv) $C = \\varepsilon_0 A / [d - t(1 - 1/K)]$ (1M)."
   },
   {
     chapters: [1, 2, 3],
     chapterNo: 3,
+    diagramType: "wheatstone",
     text: "Read the following passage carefully and answer the questions that follow:\nA student studies the variation of terminal potential difference $V$ with current $I$ drawn from a storage battery of emf $E = 12\\text{ V}$ and internal resistance $r = 0.4\\ \\Omega$ connected across a variable external load resistor $R$.\n(i) Write the relation connecting $V$, $E$, $I$, and $r$ during discharging, and state what the slope and y-intercept of the $V$ vs $I$ graph represent.\n(ii) Calculate the maximum (short-circuit) current that can be drawn from this battery.\n(iii) If the external load is set to $R = 5.6\\ \\Omega$, find the current $I$ and terminal voltage $V$.\n(iv) How does the terminal voltage compare with the emf $E$ when the same battery is being charged by an external charger?",
     markingScheme: "(i) $V = E - Ir$; slope $= -r$, y-intercept $= E$ (1M). (ii) $I_{\\max} = E/r = 12/0.4 = 30\\text{ A}$ (1M). (iii) $I = 12/(5.6+0.4) = 2\\text{ A}$, $V = 11.2\\text{ V}$ (1M). (iv) During charging $V = E + Ir > E$ (1M)."
   },
   {
     chapters: [4, 5, 6, 7],
     chapterNo: 7,
+    diagramType: "lcr",
     text: "Read the following passage carefully and answer the questions that follow:\nA series LCR circuit containing $R = 40\\ \\Omega$, $L = 5.0\\text{ H}$, and $C = 80\\ \\mu\\text{F}$ is driven by a variable-frequency $230\\text{ V}$ AC source.\n(i) Calculate the angular resonant frequency $\\omega_0$ of the circuit.\n(ii) Find the impedance $Z$ and the rms current $I_{\\text{rms}}$ at resonance.\n(iii) What is the power factor $\\cos\\phi$ and average power dissipated at resonance?\n(iv) Why can the voltage drop across the inductor ($V_L$) or capacitor ($V_C$) exceed the source voltage $230\\text{ V}$ at resonance without violating Kirchhoff's loop rule?",
     markingScheme: "(i) $\\omega_0 = 1/\\sqrt{LC} = 50\\text{ rad/s}$ (1M). (ii) $Z = R = 40\\ \\Omega$, $I_{\\text{rms}} = 230/40 = 5.75\\text{ A}$ (1M). (iii) $\\cos\\phi = 1$, $P = V^2/R = 1322.5\\text{ W}$ (1M). (iv) $V_L$ and $V_C$ are $180^\\circ$ out of phase so they cancel vectorially (1M)."
   },
   {
     chapters: [8, 9, 10],
     chapterNo: 9,
+    diagramType: "prism",
     text: "Read the following passage carefully and answer the questions that follow:\nOptical fibres transmit high-speed communication signals over long distances with minimal loss using repeated total internal reflection (TIR). A typical step-index fibre consists of a glass core of refractive index $n_1 = 1.52$ surrounded by a cladding of refractive index $n_2 = 1.44$.\n(i) State the two essential conditions required for total internal reflection to occur at the core–cladding interface.\n(ii) Calculate $\\sin i_c$ for this core–cladding interface.\n(iii) What happens to the light ray if the cladding refractive index is made equal to that of the core ($n_2 = n_1$)?\n(iv) Name the optical properties of the light wave (frequency, speed, wavelength) that remain unchanged during total internal reflection inside the core.",
     markingScheme: "(i) Light travels denser to rarer ($n_1 > n_2$) and $i > i_c$ (1M). (ii) $\\sin i_c = n_2/n_1 = 1.44/1.52 \\approx 0.947$ (1M). (iii) No TIR; light escapes straight out (1M). (iv) Frequency, speed, and wavelength all remain unchanged (1M)."
   },
   {
     chapters: [11, 12, 13, 14],
     chapterNo: 11,
+    diagramType: "photoelectric",
     text: "Read the following passage carefully and answer the questions that follow:\nA student illuminates a cesium photocathode (work function $\\phi_0 = 2.14\\text{ eV}$) with monochromatic light of frequency $\\nu = 6.0 \\times 10^{14}\\text{ Hz}$ inside an evacuated quartz tube. By applying a variable retarding potential $V_0$ to the collector plate, the photoelectric current is reduced to zero.\n(i) Calculate the energy of each incident photon in eV.\n(ii) Find the maximum kinetic energy ($K_{\\max}$) of the emitted photoelectrons.\n(iii) How do the stopping potential $V_0$ and saturation current change if the intensity of light is doubled at the same frequency?\n(iv) Write the slope of the stopping potential ($V_0$) vs frequency ($\\nu$) graph. Does this slope depend on the nature of the emitter metal?",
     markingScheme: "(i) $E = h\\nu / e \\approx 2.49\\text{ eV}$ (1M). (ii) $K_{\\max} = E - \\phi_0 = 0.35\\text{ eV}$ (1M). (iii) $V_0$ remains unchanged; saturation current doubles (1M). (iv) Slope $= h/e$, universal constant independent of metal (1M)."
   }
@@ -194,11 +199,12 @@ function normalizeMcqQuestion(q) {
     const arMatch = text.match(/Assertion\s*\(A\)\s*:\s*([\s\S]+?)\s*Reason\s*\(R\)\s*:\s*([\s\S]+)/i);
     if (arMatch) {
       assertion = cleanExamQuestionStem(arMatch[1]);
-      reason = cleanExamQuestionStem(arMatch[2]);
+      reason = cleanExamQuestionStem(arMatch[2].replace(/\s*\([Aa]\)\s*Both\s+Assertion[\s\S]*$/i, ""));
       type = "ar";
       options = [...OFFICIAL_AR_OPTIONS];
     }
   } else if (type === "ar" || (assertion && reason)) {
+    reason = cleanExamQuestionStem(reason.replace(/\s*\([Aa]\)\s*Both\s+Assertion[\s\S]*$/i, ""));
     type = "ar";
     if (options.length < 4) options = [...OFFICIAL_AR_OPTIONS];
   }
@@ -331,13 +337,17 @@ async function generateCompetencyPaper({ selectedChapters, fullMarks, focusMode,
   const subjSections = bp.sections.filter((s) => s.sec !== "A");
   const subjDesc = subjSections.map((s) => `Section ${s.sec}: ${s.count} question(s) of ${s.marks} marks each`).join("; ");
 
-  const promptSecA = `Generate ONLY Section A of a CBSE Class XII Physics (Code 042) Exam Paper.
-STRICT CHAPTER LOCK — EVERY SINGLE QUESTION MUST COME EXCLUSIVELY FROM: ${chNames.join(", ")}. NEVER include any question from outside these chapters!
-Focus: ${focusMode}
+  const DIAGRAM_KEYS = "coulomb_vector, dipole_torque, gauss_sphere, gauss_cylinder, gauss_sheet, capacitor_dielectric, wheatstone, biot_savart_loop, parallel_wires, galvanometer, ac_generator, lcr, ray_lens, lens_maker, prism, ydse, photoelectric, binding_energy, pn_diode, rectifier";
+
+  const promptSecA = `You are a senior CBSE ${window.__ACTIVE_CLASS__ === "11" ? "Class XI" : "Class XII"} Physics (Code 042) Paper Setter preparing a FULLY COMPETENCY-BASED 2026-27 Board Examination paper.
+Generate ONLY Section A (${secACount} questions of 1 mark each).
+STRICT CHAPTER LOCK — EVERY SINGLE QUESTION MUST COME EXCLUSIVELY FROM: ${chNames.join(", ")}.
+Focus: ${focusMode} — prioritize 2026-27 CBSE competency-based conceptual traps, graph/circuit analysis, numerical reasoning, and high-yield board exam questions (NO rote definition MCQs, NO telegraphic shorthand).
 Exact Count Required:
-- First ${regularMcqCount} questions: Regular 4-option MCQs ("type":"mcq", 4 distinct options in "options", "correctOption":"A"|"B"|"C"|"D").
-- Next ${arCount} questions: Assertion-Reason questions ("type":"ar", "assertion":"...", "reason":"...", "correctOption":"A"|"B"|"C"|"D").
-- ZERO duplicate questions or repeated concepts. NEVER leak the answer in "text".
+- First ${regularMcqCount} questions: Regular 4-option competency MCQs ("type":"mcq", 4 distinct concise options in "options", "correctOption":"A"|"B"|"C"|"D"). Include at least 1-2 diagram/graph-based MCQs using a matching key from [${DIAGRAM_KEYS}] ONLY when the question refers to the diagram; otherwise set "diagramType":"none".
+- Next ${arCount} questions: High-yield Assertion-Reason questions ("type":"ar", "assertion":"...", "reason":"...", "correctOption":"A"|"B"|"C"|"D"). Do NOT put "(A) Both Assertion..." inside "reason".
+- NEVER mention "shown in the figure" unless you set a valid "diagramType" from [${DIAGRAM_KEYS}].
+- ZERO duplicate questions or repeated concepts. NEVER leak answers in "text".
 
 Return STRICT JSON ONLY:
 {
@@ -347,21 +357,28 @@ Return STRICT JSON ONLY:
       "marks": 1,
       "chapterNo": ${selectedChapters[0]},
       "type": "mcq",
-      "text": "Complete question stem with LaTeX ($...$)",
+      "text": "Formal complete CBSE competency question with LaTeX ($...$)",
       "assertion": "",
       "reason": "",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "correctOption": "A",
       "diagramType": "none",
-      "markingScheme": "Brief 1-line answer key"
+      "markingScheme": "Brief 1-line answer key with reasoning"
     }
   ]
 }`;
 
-  const promptSubj = `Generate ONLY Sections B, C, D, E of a CBSE Class XII Physics (Code 042) Exam Paper.
-STRICT CHAPTER LOCK — EVERY SINGLE QUESTION (including Section D Case Studies!) MUST COME EXCLUSIVELY FROM: ${chNames.join(", ")}. NEVER include any question from outside these chapters!
-Focus: ${focusMode}
+  const promptSubj = `You are a senior CBSE ${window.__ACTIVE_CLASS__ === "11" ? "Class XI" : "Class XII"} Physics (Code 042) Paper Setter preparing a FULLY COMPETENCY-BASED 2026-27 Board Examination paper.
+Generate ONLY Sections B, C, D, E.
+STRICT CHAPTER LOCK — EVERY SINGLE QUESTION (including Section D Case Studies!) MUST COME EXCLUSIVELY FROM: ${chNames.join(", ")}.
+Focus: ${focusMode} — make every question genuinely 2026-27 CBSE competency-based: real-world/laboratory scenarios, graph interpretation, multi-step numericals, conceptual reasoning, and high-yield board derivations. Write in crisp, formal CBSE Board English (NEVER telegraphic shorthand like "BE/nucleon of").
 Exact Blueprint: ${subjDesc}.
+
+DIAGRAM RULES (VERY IMPORTANT):
+- Available crisp vector SVG diagram keys: [${DIAGRAM_KEYS}].
+- Include 2 to 4 diagram-based competency questions across Sections B, C, D, and E by setting "diagramType" to the exact matching key from the list above (especially for Section D Case Study and analytical 3M/5M questions).
+- NEVER write "as shown in the figure" unless you set a matching "diagramType" from the list above.
+- Set "diagramType": "none" whenever the question asks the student to draw, plot, or sketch a diagram themselves.
 
 Return STRICT JSON ONLY:
 {
@@ -371,17 +388,16 @@ Return STRICT JSON ONLY:
       "marks": 2,
       "chapterNo": ${selectedChapters[0]},
       "type": "subjective",
-      "text": "Complete CBSE board question with LaTeX ($...$). For Section D (4M), write a 4-sentence contextual physics passage followed by 4 sub-questions (i), (ii), (iii), (iv) WITHOUT leaking answers.",
+      "text": "Formal complete CBSE board competency question with LaTeX ($...$). For Section D (4M), write a rich 4-sentence real-world/experimental physics passage followed by 4 structured sub-questions (i), (ii), (iii), (iv) WITHOUT leaking answers.",
       "orText": "Optional internal choice alternative (include on 1 Q of Sec B, 1 Q of Sec C, and all Qs of Sec E; empty string otherwise)",
       "diagramType": "none",
-      "markingScheme": "Concise 1-2 line CBSE step-marking key"
+      "markingScheme": "Concise CBSE step-marking key with marks split (e.g. Formula ½M, Substitution ½M, Result 1M)"
     }
   ]
 }
 CRITICAL RULES:
 - ZERO duplicate concepts or repeated derivations across Sections B, C, D, and E.
-- NEVER put answers inside "text" or "orText".
-- Set "diagramType" to "none" on any question asking the student to draw, plot, or sketch a diagram.`;
+- NEVER put answers inside "text" or "orText".`;
 
   try {
     // Run Section A and Sections B-E in parallel so even 70M (33 Qs) completes fast without JSON truncation!
@@ -418,7 +434,7 @@ CRITICAL RULES:
     return {
       id: `paper_${Date.now()}`,
       qpCode: generateQpCode(),
-      title: `CBSE Class XII Physics (Code 042) — ${fullMarks} Marks`,
+      title: `CBSE ${window.__ACTIVE_CLASS__ === "11" ? "Class XI" : "Class XII"} Physics (Code 042) — ${fullMarks} Marks`,
       chapters: selectedChapters,
       chapterLabels: chNames,
       fullMarks: cleanQuestions.reduce((s, q) => s + q.marks, 0),
@@ -457,20 +473,38 @@ CRITICAL RULES:
       if (concept) usedConcepts.add(concept);
     }
 
+    // Filter out questions that reference a figure/graph/circuit when no diagram_path exists, and deprioritize telegraphic shorthand
+    const needsMissingFigure = (q) => {
+      if (q.diagram_path) return false;
+      const t = String(q.question_text || "").toLowerCase();
+      return /\b(shown in the figure|shown in figure|the figure shows|given figure|in the figure|adjacent figure|circuit shown|graph shown|diagram shown|following figures)\b/.test(t);
+    };
+    const isShorthandQ = (q) => {
+      const t = String(q.question_text || "");
+      return t.length < 75 || /\b(BE\/nucleon|KE of|derive λ for particle|find \(1\)|photons\/sec)\b/i.test(t);
+    };
+
     // Section A: Strictly pick regularMcqCount regular 4-option MCQs + arCount A-R (Chapter-first!)
     const isArQ = (q) => /Assertion\s*\(A\)/i.test(q.question_text || "") && /Reason\s*\(R\)/i.test(q.question_text || "");
     const isRegMcqQ = (q) => {
-      if (Number(q.marks) !== 1 || isArQ(q)) return false;
+      if (Number(q.marks) !== 1 || isArQ(q) || needsMissingFigure(q)) return false;
       const m = parseMcq ? parseMcq(q) : null;
-      return Boolean(m?.isMcq && m.options?.length === 4);
+      return Boolean(m && !m.isAR && m.options?.length === 4);
     };
 
     const pickFromPools = (pred, need) => {
-      const chMatches = chapterPool.filter((q) => pred(q) && canUseQ(q)).sort(() => Math.random() - 0.5);
+      const rankSort = (arr) =>
+        [...arr].sort((a, b) => {
+          // Prefer full formal CBSE questions & questions that have real 300-DPI diagrams
+          const scoreA = (isShorthandQ(a) ? -3 : 0) + (a.diagram_path ? 1.5 : 0) + Math.random();
+          const scoreB = (isShorthandQ(b) ? -3 : 0) + (b.diagram_path ? 1.5 : 0) + Math.random();
+          return scoreB - scoreA;
+        });
+      const chMatches = rankSort(chapterPool.filter((q) => pred(q) && !needsMissingFigure(q) && canUseQ(q)));
       const res = chMatches.slice(0, need);
       res.forEach(markUsedQ);
       if (res.length < need) {
-        const extra = globalPool.filter((q) => pred(q) && canUseQ(q)).sort(() => Math.random() - 0.5).slice(0, need - res.length);
+        const extra = rankSort(globalPool.filter((q) => pred(q) && !needsMissingFigure(q) && canUseQ(q))).slice(0, need - res.length);
         extra.forEach(markUsedQ);
         res.push(...extra);
       }
@@ -492,7 +526,7 @@ CRITICAL RULES:
         options: m.options.map((o) => o.text),
         correctOption: m.correctLetter || "A",
         diagramType: "none",
-        diagramPath: "",
+        diagramPath: q.diagram_path || "",
         markingScheme: String(q.marking_scheme || "Refer to official CBSE Marking Scheme.")
       });
     }
@@ -511,7 +545,7 @@ CRITICAL RULES:
         options: [...OFFICIAL_AR_OPTIONS],
         correctOption: "A",
         diagramType: "none",
-        diagramPath: "",
+        diagramPath: q.diagram_path || "",
         markingScheme: String(q.marking_scheme || "Refer to official CBSE Marking Scheme.")
       });
     }
@@ -536,7 +570,7 @@ CRITICAL RULES:
             orText: "",
             options: [],
             correctOption: "",
-            diagramType: "none",
+            diagramType: cs.diagramType || "none",
             diagramPath: "",
             markingScheme: cs.markingScheme
           });
@@ -559,7 +593,7 @@ CRITICAL RULES:
           options: [],
           correctOption: "",
           diagramType: "none",
-          diagramPath: "",
+          diagramPath: q.diagram_path || "",
           markingScheme: String(q.marking_scheme || "Refer to official CBSE Marking Scheme.")
         });
       }
@@ -569,7 +603,7 @@ CRITICAL RULES:
     return {
       id: `paper_${Date.now()}`,
       qpCode: generateQpCode(),
-      title: `CBSE Class XII Physics (Code 042) — ${fullMarks} Marks`,
+      title: `CBSE ${window.__ACTIVE_CLASS__ === "11" ? "Class XI" : "Class XII"} Physics (Code 042) — ${fullMarks} Marks`,
       chapters: selectedChapters,
       chapterLabels: chNames,
       fullMarks: cleanPicked.reduce((s, q) => s + q.marks, 0),
@@ -787,7 +821,7 @@ export function openPrintableQuestionPaper(paper, escapeHtml) {
       <div class="cbse-dept">Department of Physics &middot; Senior Secondary Board Assessment Cell</div>
     </div>
     <div class="cbse-mast-mid">
-      <div class="cbse-board">CBSE Class XII Board Competency Examination (2026&ndash;27)</div>
+      <div class="cbse-board">CBSE ${window.__ACTIVE_CLASS__ === "11" ? "Class XI" : "Class XII"} Competency Examination (2026&ndash;27)</div>
       <div class="cbse-subject">PHYSICS (Theory)</div>
       <div class="cbse-subcode">Subject Code: 042</div>
     </div>

@@ -3,6 +3,16 @@
 // Curated by SUBHAJIT DAS · Physics Tuition by Subhajit · SERIES: PHY-042
 // ============================================================================
 
+import { fetchCloudAiSolution, saveCloudAiSolution } from "./firebase-service.js?v=12.5";
+import {
+  renderRichAiOutput,
+  getCachedAiSolution,
+  saveCachedAiSolution,
+  generateAndCacheQuestionAiSolution,
+  speakWithHumanAiVoice,
+  stopHumanAiVoice
+} from "./ai-tutor.js?v=12.5";
+
 const NCERT_EXAM_TYPES = new Set(["NCERT Exercise", "NCERT Exemplar"]);
 const PAGE_SIZE = 20;
 
@@ -224,10 +234,11 @@ export function mountNcertHub({
             const isSolved = rec.status === "solved";
             const isBm = Boolean(rec.bookmarked);
             const isExercise = q.exam_type === "NCERT Exercise";
+            const hasSavedAi = Boolean(getCachedAiSolution(q.id));
             const qHtml = formatRichText ? formatRichText(q.question_text || "") : escapeHtml(q.question_text || "");
             const msHtml = formatRichText ? formatRichText(q.marking_scheme || "") : escapeHtml(q.marking_scheme || "");
             const diagHtml = q.diagram_path
-              ? `<div class="ncert-diag-wrap"><img src="./${escapeHtml(q.diagram_path)}?v=12.3" alt="${escapeHtml(q.diagram_caption || q.topic || "NCERT diagram")}" loading="lazy" />${q.diagram_caption ? `<div class="ncert-diag-cap">${escapeHtml(q.diagram_caption)}</div>` : ""}</div>`
+              ? `<div class="ncert-diag-wrap"><img src="./${escapeHtml(q.diagram_path)}?v=12.5" alt="${escapeHtml(q.diagram_caption || q.topic || "NCERT diagram")}" loading="lazy" />${q.diagram_caption ? `<div class="ncert-diag-cap">${escapeHtml(q.diagram_caption)}</div>` : ""}</div>`
               : "";
 
             return `
@@ -246,9 +257,34 @@ export function mountNcertHub({
                 <div class="q-text ncert-q-body">${qHtml}</div>
                 ${diagHtml}
 
+                <div class="marking-scheme-box ncert-sol-box ${st.showAllSol ? "" : "hidden"}" id="nc-sol-${escapeHtml(q.id)}">
+                  <div class="ms-header">
+                    <strong>&#9989; ${escapeHtml(q.ms_source_type || "Verified NCERT Solution")}</strong>
+                  </div>
+                  <div class="ms-content">${msHtml}</div>
+                </div>
+
+                <div class="ai-sol-box hidden" id="nc-ai-sol-${escapeHtml(q.id)}">
+                  <div class="ai-sol-head">
+                    <div class="ai-sol-title">
+                      <strong>&#10024; AI Solution</strong>
+                      <span class="ai-sol-status" id="nc-ai-sol-status-${escapeHtml(q.id)}"></span>
+                    </div>
+                    <div class="ai-sol-head-actions">
+                      <button type="button" class="ai-mini-act" data-nc-speak-ai="${escapeHtml(q.id)}">&#128266; Listen</button>
+                      <button type="button" class="ai-mini-act" data-nc-copy-ai="${escapeHtml(q.id)}">&#128203; Copy</button>
+                      <button type="button" class="ai-mini-act" data-nc-refresh-ai="${escapeHtml(q.id)}">&#128260; Refresh</button>
+                    </div>
+                  </div>
+                  <div class="ai-sol-body" id="nc-ai-sol-body-${escapeHtml(q.id)}"></div>
+                </div>
+
                 <div class="q-actions ncert-card-actions">
                   <button type="button" class="btn btn-primary btn-sm" data-nc-sol="${escapeHtml(q.id)}">
                     ${st.showAllSol ? "&#128214; Hide Solution" : "&#128214; View NCERT Solution"}
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm ai-sol-trigger-btn ${hasSavedAi ? "has-saved" : ""}" data-nc-ai-sol="${escapeHtml(q.id)}">
+                    &#10024; AI Solution
                   </button>
                   <button type="button" class="btn ${isSolved ? "btn-success" : "btn-secondary"} btn-sm" data-nc-solve="${escapeHtml(q.id)}">
                     ${isSolved ? "&#9989; Solved" : "&#9711; Mark Solved"}
@@ -256,15 +292,8 @@ export function mountNcertHub({
                   <button type="button" class="btn ${isBm ? "btn-amber" : "btn-secondary"} btn-sm" data-nc-bm="${escapeHtml(q.id)}">
                     ${isBm ? "&#11088; Bookmarked" : "&#9734; Bookmark"}
                   </button>
-                  <button type="button" class="btn btn-secondary btn-sm" data-nc-ai="${escapeHtml(q.id)}">&#10024; Ask AI Tutor</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-nc-ai="${escapeHtml(q.id)}">&#129302; Ask AI Tutor</button>
                   <button type="button" class="btn btn-secondary btn-sm" data-nc-copy="${escapeHtml(q.id)}">&#128203; Copy</button>
-                </div>
-
-                <div class="marking-scheme-box ncert-sol-box ${st.showAllSol ? "" : "hidden"}" id="nc-sol-${escapeHtml(q.id)}">
-                  <div class="ms-header">
-                    <strong>&#9989; ${escapeHtml(q.ms_source_type || "Verified NCERT Solution")}</strong>
-                  </div>
-                  <div class="ms-content">${msHtml}</div>
                 </div>
               </article>`;
           })
@@ -292,7 +321,7 @@ export function mountNcertHub({
           <div class="theory-hero-left">
             <span class="theory-hero-pill">&#128218; ${classLabel.toUpperCase()} RATIONALISED NCERT &amp; EXEMPLAR HUB · CBSE CODE 042</span>
             <h2>Complete NCERT Exercises &amp; NCERT Exemplar Bank</h2>
-            <p>Dedicated practice workspace separated from Board PYQs — featuring all <strong>Rationalised NCERT Textbook Back Exercises</strong> and <strong>Official NCERT Exemplar Problems</strong> (MCQ I, MCQ II, VSA, SA &amp; LA) with step-by-step solutions across all 14 chapters.</p>
+            <p>Dedicated practice workspace separated from Board PYQs — featuring all <strong>Rationalised NCERT Textbook Back Exercises</strong> and <strong>Official NCERT Exemplar Problems</strong> (MCQ I, MCQ II, VSA, SA &amp; LA) with step-by-step solutions and inline AI Solutions across all 14 chapters.</p>
             <div class="theory-hero-stats">
               <span class="th-stat-chip">&#128218; <strong>14 / 14</strong> Chapters</span>
               <span class="th-stat-chip">&#128216; <strong>${exerciseCount}</strong> NCERT Exercises</span>
@@ -470,6 +499,142 @@ export function mountNcertHub({
         const hidden = box.classList.toggle("hidden");
         btn.innerHTML = hidden ? "&#128214; View NCERT Solution" : "&#128214; Hide Solution";
         if (!hidden) renderKatexIn(box);
+      });
+    });
+
+    // Inline AI Solution toggle (mirrors PYQ Bank 1-to-1)
+    containerEl.querySelectorAll("[data-nc-ai-sol]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const qid = btn.getAttribute("data-nc-ai-sol");
+        const box = containerEl.querySelector(`#nc-ai-sol-${CSS.escape(qid)}`);
+        const bodyEl = containerEl.querySelector(`#nc-ai-sol-body-${CSS.escape(qid)}`);
+        const statusEl = containerEl.querySelector(`#nc-ai-sol-status-${CSS.escape(qid)}`);
+        const q = ncertQuestions.find((item) => item.id === qid);
+        if (!box || !bodyEl || !q) return;
+
+        const isNowHidden = box.classList.toggle("hidden");
+        btn.innerHTML = isNowHidden ? "&#10024; AI Solution" : "&#10024; Hide AI Solution";
+        if (isNowHidden) return;
+
+        const localCached = getCachedAiSolution(qid);
+        if (localCached?.text) {
+          bodyEl.innerHTML = renderRichAiOutput(localCached.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
+          renderKatexIn(bodyEl);
+          if (statusEl) statusEl.textContent = "Saved · Instant";
+          btn.classList.add("has-saved");
+          return;
+        }
+
+        bodyEl.innerHTML = `<div class="ai-sol-loading"><span class="ai-sol-spinner"></span><span>Generating concise NCERT/CBSE AI solution…</span></div>`;
+        if (statusEl) statusEl.textContent = "Loading…";
+
+        try {
+          const cloudCached = await fetchCloudAiSolution(qid);
+          if (cloudCached?.text) {
+            saveCachedAiSolution(qid, cloudCached.text);
+            bodyEl.innerHTML = renderRichAiOutput(cloudCached.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
+            renderKatexIn(bodyEl);
+            if (statusEl) statusEl.textContent = "Saved · Instant";
+            btn.classList.add("has-saved");
+            return;
+          }
+        } catch (_) {}
+
+        try {
+          const res = await generateAndCacheQuestionAiSolution(q);
+          bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
+          renderKatexIn(bodyEl);
+          if (statusEl) statusEl.textContent = "Saved for instant access";
+          btn.classList.add("has-saved");
+          saveCloudAiSolution(qid, res.text).catch(() => {});
+        } catch (err) {
+          bodyEl.innerHTML = `<div class="ai-sol-error">Could not generate AI solution right now (${escapeHtml(err?.message || "network error")}). Please try again.</div>`;
+          if (statusEl) statusEl.textContent = "Failed";
+        }
+      });
+    });
+
+    containerEl.querySelectorAll("[data-nc-refresh-ai]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const qid = btn.getAttribute("data-nc-refresh-ai");
+        const bodyEl = containerEl.querySelector(`#nc-ai-sol-body-${CSS.escape(qid)}`);
+        const statusEl = containerEl.querySelector(`#nc-ai-sol-status-${CSS.escape(qid)}`);
+        const q = ncertQuestions.find((item) => item.id === qid);
+        if (!bodyEl || !q || btn.dataset.refreshing === "1") return;
+
+        btn.dataset.refreshing = "1";
+        btn.classList.add("is-loading");
+        btn.innerHTML = "&#9203; Refreshing…";
+        if (statusEl) statusEl.textContent = "Refreshing in background…";
+
+        generateAndCacheQuestionAiSolution(q, { forceRefresh: true })
+          .then((res) => {
+            if (document.body.contains(bodyEl)) {
+              bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
+              renderKatexIn(bodyEl);
+              if (statusEl) statusEl.textContent = "Updated just now";
+            }
+            saveCloudAiSolution(qid, res.text).catch(() => {});
+            showToast("AI Solution refreshed & saved!");
+          })
+          .catch(() => {
+            if (statusEl && document.body.contains(statusEl)) statusEl.textContent = "Refresh failed";
+            showToast("Could not refresh AI solution right now.");
+          })
+          .finally(() => {
+            btn.dataset.refreshing = "0";
+            btn.classList.remove("is-loading");
+            btn.innerHTML = "&#128260; Refresh";
+          });
+      });
+    });
+
+    containerEl.querySelectorAll("[data-nc-copy-ai]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const qid = btn.getAttribute("data-nc-copy-ai");
+        const cached = getCachedAiSolution(qid);
+        if (cached?.text) {
+          navigator.clipboard?.writeText(cached.text);
+          showToast("AI Solution copied!");
+        }
+      });
+    });
+
+    containerEl.querySelectorAll("[data-nc-speak-ai]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const qid = btn.getAttribute("data-nc-speak-ai");
+        const cached = getCachedAiSolution(qid);
+        if (!cached?.text) return;
+        if (btn.dataset.playing === "1") {
+          stopHumanAiVoice();
+          btn.dataset.playing = "0";
+          btn.classList.remove("is-loading", "is-playing");
+          btn.innerHTML = "&#128266; Listen";
+          return;
+        }
+        btn.dataset.playing = "1";
+        btn.classList.add("is-loading");
+        btn.innerHTML = "&#128266; Loading…";
+        await speakWithHumanAiVoice({
+          text: cached.text,
+          onStart: () => {
+            btn.classList.remove("is-loading");
+            btn.classList.add("is-playing");
+            btn.innerHTML = "&#9209; Stop";
+          },
+          onEnd: () => {
+            btn.dataset.playing = "0";
+            btn.classList.remove("is-loading", "is-playing");
+            btn.innerHTML = "&#128266; Listen";
+          },
+          onError: () => {
+            btn.dataset.playing = "0";
+            btn.classList.remove("is-loading", "is-playing");
+            btn.innerHTML = "&#128266; Listen";
+            showToast("Voice playback unavailable right now.");
+          },
+          showToast
+        });
       });
     });
 

@@ -7,7 +7,7 @@
  *  4. Hands-Free Audio Revision Mode (Web Speech API)
  */
 
-import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=12.3";
+import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=12.5";
 import {
   TTS_VOICES,
   getSelectedTtsVoice,
@@ -17,7 +17,7 @@ import {
   pauseHumanAiVoice,
   resumeHumanAiVoice,
   setHumanAiVoiceRate
-} from "./ai-tutor.js?v=12.3";
+} from "./ai-tutor.js?v=12.5";
 
 const BLITZ_BEST_KEY = "cbse_phy_blitz_best_v52";
 const FLASH_MASTERED_KEY = "cbse_phy_flash_mastered_v52";
@@ -639,6 +639,87 @@ export function mountDiagramDrillView({ containerEl, questions, escapeHtml, form
 /* ============================================================================
    4. HANDS-FREE AUDIO REVISION MODE (HUMAN AI VOICE + OFFLINE FALLBACK, v5.8)
    ============================================================================ */
+function equationToSpeech(eqHtml) {
+  let s = String(eqHtml || "");
+  // Convert HTML superscripts & subscripts before stripping tags
+  s = s
+    .replace(/ε<sub>0<\/sub>|&epsilon;<sub>0<\/sub>/gi, " epsilon naught ")
+    .replace(/μ<sub>0<\/sub>|&mu;<sub>0<\/sub>/gi, " mu naught ")
+    .replace(/<sub>enc<\/sub>/gi, " enclosed ")
+    .replace(/<sub>eq<\/sub>/gi, " equivalent ")
+    .replace(/<sub>axial<\/sub>/gi, " axial ")
+    .replace(/<sub>centre<\/sub>/gi, " centre ")
+    .replace(/<sub>wire<\/sub>/gi, " wire ")
+    .replace(/<sub>sheet<\/sub>/gi, " sheet ")
+    .replace(/<sub>sol<\/sub>/gi, " solenoid ")
+    .replace(/<sub>rms<\/sub>/gi, " r m s ")
+    .replace(/<sub>max<\/sub>/gi, " max ")
+    .replace(/<sub>min<\/sub>/gi, " min ")
+    .replace(/<sub>0<\/sub>/gi, " naught ")
+    .replace(/<sub>([^<]+)<\/sub>/gi, " $1 ")
+    .replace(/<sup>2<\/sup>/gi, " squared ")
+    .replace(/<sup>3<\/sup>/gi, " cubed ")
+    .replace(/<sup>-1<\/sup>|<sup>−1<\/sup>/gi, " inverse ")
+    .replace(/<sup>([^<]+)<\/sup>/gi, " to the power $1 ")
+    .replace(/<[^>]+>/g, " ");
+
+  // Decode HTML entities & convert math/Greek symbols to clear spoken physics
+  s = s
+    .replace(/&nbsp;/g, " ")
+    .replace(/&times;|×/g, " times ")
+    .replace(/&plusmn;|±/g, " plus or minus ")
+    .replace(/&deg;|°/g, " degrees ")
+    .replace(/&radic;|√/g, " square root of ")
+    .replace(/∮/g, " closed integral of ")
+    .replace(/∫/g, " integral of ")
+    .replace(/Σ/g, " sum of ")
+    .replace(/Δ/g, " delta ")
+    .replace(/ε₀|ε/g, " epsilon ")
+    .replace(/μ₀|μ/g, " mu ")
+    .replace(/π/g, " pi ")
+    .replace(/θ/g, " theta ")
+    .replace(/φ|Φ/g, " phi ")
+    .replace(/λ/g, " lambda ")
+    .replace(/ω|Ω/g, " omega ")
+    .replace(/σ/g, " sigma ")
+    .replace(/ρ/g, " rho ")
+    .replace(/τ/g, " tau ")
+    .replace(/α/g, " alpha ")
+    .replace(/β/g, " beta ")
+    .replace(/γ/g, " gamma ")
+    .replace(/ν/g, " nu ")
+    .replace(/η/g, " eta ")
+    .replace(/½/g, " half ")
+    .replace(/¼/g, " one fourth ")
+    .replace(/¾/g, " three fourths ")
+    .replace(/²/g, " squared ")
+    .replace(/³/g, " cubed ")
+    .replace(/⇒|→/g, ", implies ")
+    .replace(/∝/g, " is proportional to ")
+    .replace(/≈/g, " is approximately ")
+    .replace(/≠/g, " is not equal to ")
+    .replace(/≤/g, " is less than or equal to ")
+    .replace(/≥/g, " is greater than or equal to ")
+    .replace(/·/g, " dot ")
+    .replace(/∥/g, " parallel ")
+    .replace(/⊥/g, " perpendicular ")
+    .replace(/r̂/g, " r cap ")
+    .replace(/n̂/g, " n cap ")
+    .replace(/sin(?=[A-Za-zθφ])/g, " sine ")
+    .replace(/cos(?=[A-Za-zθφ])/g, " cos ")
+    .replace(/tan(?=[A-Za-zθφ])/g, " tan ")
+    .replace(/;/g, ". Also, ")
+    .replace(/=/g, " equals ")
+    .replace(/\+/g, " plus ")
+    .replace(/−/g, " minus ")
+    .replace(/\//g, " divided by ")
+    .replace(/[()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return s;
+}
+
 export function mountAudioRevisionView({ containerEl, questions, chapterFilter = "", escapeHtml, showToast }) {
   if (!containerEl) return;
 
@@ -658,7 +739,7 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
         badge: `Ch ${f.chapterNo} · ${f.chapterName}`,
         title: f.label,
         displayBody: `<div class="vf-eq-box" style="margin:10px 0;">${f.eq}</div><p><strong>Units:</strong> ${escapeHtml(f.units)}</p><p><strong>Board Tip:</strong> ${escapeHtml(f.whenToUse)}</p>`,
-        speechText: `Chapter ${f.chapterNo}, ${f.chapterName}. ${f.label}. Units and symbols: ${f.units}. Board exam tip: ${f.whenToUse}.`
+        speechText: `Chapter ${f.chapterNo}, ${f.chapterName}. ${f.label}. Formula: ${equationToSpeech(f.eq)}. Units and symbols: ${f.units}. Board exam tip: ${f.whenToUse}.`
       }));
     }
     if (playlistMode === "ar") {

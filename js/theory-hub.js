@@ -3,15 +3,15 @@
  * PYQ-Analyzed Upcoming Important Topics Engine, and Daily Board Theory Hub (v5.9)
  */
 
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=12.3";
-import { speakWithHumanAiVoice } from "./ai-tutor.js?v=12.3";
-import { fetchCloudTheoryTopics } from "./firebase-service.js?v=12.3";
-import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=12.3";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=12.5";
+import { speakWithHumanAiVoice } from "./ai-tutor.js?v=12.5";
+import { fetchCloudTheoryTopics } from "./firebase-service.js?v=12.5";
+import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=12.5";
 import {
   MASTER_THEORY_TOPICS_CLASS11,
   UNIT_THEMES_CLASS11,
   CBSE_SYLLABUS_CLASS11_2026_27
-} from "./theory-data-class11.js?v=12.3";
+} from "./theory-data-class11.js?v=12.5";
 
 export const CBSE_SYLLABUS_2026_27 = {
   session: "2026–27",
@@ -326,7 +326,7 @@ function openDiagramLightbox({ srcPath, svgHtml, title, caption, escapeHtml }) {
         <button type="button" class="th-lb-close" id="thLbCloseBtn" aria-label="Close diagram">&times;</button>
       </div>
       <div class="th-lightbox-stage">
-        ${srcPath ? `<img src="./${escapeHtml(srcPath)}?v=12.3" alt="${escapeHtml(caption || title)}" />` : svgHtml || ""}
+        ${srcPath ? `<img src="./${escapeHtml(srcPath)}?v=12.5" alt="${escapeHtml(caption || title)}" />` : svgHtml || ""}
       </div>
       ${caption ? `<div class="th-lightbox-cap">${escapeHtml(caption)}</div>` : ""}
     </div>
@@ -466,7 +466,7 @@ export async function mountTheoryHub({
     const legend = topic.diagramType ? TEXTBOOK_DIAGRAM_LEGENDS[topic.diagramType] || "" : "";
     const diagHtml =
       topic.diagramPath
-        ? `<div class="diag"><img src="./${escapeHtml(topic.diagramPath)}?v=12.3" alt="${escapeHtml(topic.diagramCaption || topic.title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;" /><div class="cap">${escapeHtml(topic.diagramCaption || "")}</div></div>`
+        ? `<div class="diag"><img src="./${escapeHtml(topic.diagramPath)}?v=12.5" alt="${escapeHtml(topic.diagramCaption || topic.title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;" /><div class="cap">${escapeHtml(topic.diagramCaption || "")}</div></div>`
         : topic.diagramType && topic.diagramType !== "none"
         ? `<div class="diag">${renderTextbookDiagramSvg(topic.diagramType)}<div class="cap">${escapeHtml(topic.diagramCaption || "")}</div>${legend ? `<div class="legend">${escapeHtml(legend)}</div>` : ""}</div>`
         : "";
@@ -632,7 +632,7 @@ export async function mountTheoryHub({
                               <span class="theory-diag-ribbon">&#128208; Realistic Studio Physics Diagram</span>
                               <button type="button" class="th-zoom-btn" data-zoom-id="${escapeHtml(t.id)}">&#128269; Zoom HD</button>
                             </div>
-                            <img src="./${escapeHtml(t.diagramPath)}?v=12.3" alt="${escapeHtml(t.diagramCaption || t.title)}" loading="lazy" class="th-clickable-diag" data-zoom-id="${escapeHtml(t.id)}" />
+                            <img src="./${escapeHtml(t.diagramPath)}?v=12.5" alt="${escapeHtml(t.diagramCaption || t.title)}" loading="lazy" class="th-clickable-diag" data-zoom-id="${escapeHtml(t.id)}" />
                             <div class="theory-diag-cap">${escapeHtml(t.diagramCaption || "")}</div>
                           </div>`
                         : t.diagramType && t.diagramType !== "none"

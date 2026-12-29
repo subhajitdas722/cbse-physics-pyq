@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=12.3";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.3";
+import * as fbService from "./firebase-service.js?v=12.5";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.5";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,25 +7,25 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=12.3";
-import { createMockTestController } from "./mock-test.js?v=12.3";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.3";
+} from "./physics-vault.js?v=12.5";
+import { createMockTestController } from "./mock-test.js?v=12.5";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.5";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=12.3";
+} from "./pro-features.js?v=12.5";
 import {
   openDailyRevisionQueueModal,
   openNumericalTrainerModal,
   openStudyPlannerModal,
   openCheatSheetModal,
   openFocusTimerModal
-} from "./board-mastery-suite.js?v=12.3";
-import { mountTheoryHub } from "./theory-hub.js?v=12.3";
-import { mountNcertHub } from "./ncert-hub.js?v=12.3";
-import { mountBoardBoosters } from "./board-boosters.js?v=12.3";
+} from "./board-mastery-suite.js?v=12.5";
+import { mountTheoryHub } from "./theory-hub.js?v=12.5";
+import { mountNcertHub } from "./ncert-hub.js?v=12.5";
+import { mountBoardBoosters } from "./board-boosters.js?v=12.5";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -36,14 +36,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=12.3";
+} from "./ai-tutor.js?v=12.5";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=12.3";
+} from "./student-tools.js?v=12.5";
 
 const {
   USE_FIREBASE,
@@ -2244,7 +2244,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=12.3`
+        ? `./${q.diagram_path}?v=12.5`
         : null;
 
       const diagramHtml = imgUrl

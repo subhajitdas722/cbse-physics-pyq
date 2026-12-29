@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./css/styles.css?v=10.4" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.1" />
 </head>
 <body>
   <!-- ====================================================================
@@ -397,7 +397,7 @@
       <div class="section-head section-head-v84">
         <div>
           <h3>&#128196; Browse by Board &amp; Compartment Paper (2023–2026)</h3>
-          <span id="dashPapersSubtitle">Complete verified CBSE Main &amp; Compartment sets · 1,150 questions</span>
+          <span id="dashPapersSubtitle">Complete verified CBSE Board PYQs + NCERT Exercise &amp; Exemplar · 1,725 questions</span>
         </div>
       </div>
       <div id="dashYearGrid" class="year-papers-grid"></div>
@@ -463,14 +463,18 @@
             <div class="field">
               <label for="filterExamType">Exam Type</label>
               <select id="filterExamType">
-                <option value="">All Exams (Main + Comp)</option>
+                <option value="">All Exams (Board + SQP + APQ + NCERT)</option>
                 <option value="Main">Main Board (46 Sets)</option>
                 <option value="Compartment">Compartment (12 Sets)</option>
+                <option value="SQP">Official CBSE SQP (2025–27)</option>
+                <option value="APQ">Additional Practice Qs (APQ Set 1 &amp; 2)</option>
+                <option value="NCERT Exercise">NCERT Exercise (All 14 Ch)</option>
+                <option value="NCERT Exemplar">NCERT Exemplar (All 14 Ch)</option>
               </select>
             </div>
             <div class="field">
               <label for="filterSet">Set Code</label>
-              <select id="filterSet"><option value="">All Sets (58)</option></select>
+              <select id="filterSet"><option value="">All Sets (62)</option></select>
             </div>
             <div class="field">
               <label for="filterMarks">Marks</label>
@@ -599,6 +603,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/app.js?v=10.4"></script>
+  <script type="module" src="./js/app.js?v=12.1"></script>
 </body>
 </html>

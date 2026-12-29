@@ -840,3 +840,132 @@ export function getQuestionHint(q) {
     tip: msTip
   };
 }
+
+
+// ============================================================================
+// PREMIUM FORMULA VISUALS, JEWEL GRADIENTS & KATEX MATH RENDERER (v12.6)
+// ============================================================================
+export const FORMULA_LATEX_MAP = {
+  "q = ± n e": "q = \\pm n e",
+  "F = (1 / 4πε<sub>0</sub>K) · (q<sub>1</sub>q<sub>2</sub> / r<sup>2</sup>)": "F = \\dfrac{1}{4\\pi\\varepsilon_0 K}\\,\\dfrac{q_1 q_2}{r^2}",
+  "E = F / q<sub>0</sub> = kq / r<sup>2</sup> r̂": "\\vec{E} = \\dfrac{\\vec{F}}{q_0} = \\dfrac{kq}{r^2}\\,\\hat{r}",
+  "E<sub>axial</sub> = 2kp / r<sup>3</sup> ;  E<sub>eq</sub> = kp / r<sup>3</sup>": "E_{\\text{axial}} = \\dfrac{2kp}{r^3}, \\quad E_{\\text{eq}} = \\dfrac{kp}{r^3}",
+  "τ = p × E = pE sinθ": "\\vec{\\tau} = \\vec{p} \\times \\vec{E}, \\quad \\tau = pE\\sin\\theta",
+  "Φ = ∮ E · dS = q<sub>enc</sub> / ε<sub>0</sub>": "\\Phi_E = \\oint \\vec{E}\\cdot d\\vec{S} = \\dfrac{q_{\\text{enc}}}{\\varepsilon_0}",
+  "E<sub>wire</sub> = λ/(2πε<sub>0</sub>r) ;  E<sub>sheet</sub> = σ/(2ε<sub>0</sub>)": "E_{\\text{wire}} = \\dfrac{\\lambda}{2\\pi\\varepsilon_0 r}, \\quad E_{\\text{sheet}} = \\dfrac{\\sigma}{2\\varepsilon_0}",
+  "V = W / q<sub>0</sub> = kq / r ;  E = − dV / dr": "V = \\dfrac{W}{q_0} = \\dfrac{kq}{r}, \\quad E = -\\dfrac{dV}{dr}",
+  "V = kp cosθ / r<sup>2</sup> ;  U = −pE cosθ": "V = \\dfrac{kp\\cos\\theta}{r^2}, \\quad U = -pE\\cos\\theta",
+  "U = k q<sub>1</sub>q<sub>2</sub> / r<sub>12</sub>": "U = \\dfrac{1}{4\\pi\\varepsilon_0}\\,\\dfrac{q_1 q_2}{r_{12}}",
+  "C = Kε<sub>0</sub>A / d ;  C<sub>slab</sub> = ε<sub>0</sub>A / (d − t + t/K)": "C = \\dfrac{K\\varepsilon_0 A}{d}, \\quad C_{\\text{slab}} = \\dfrac{\\varepsilon_0 A}{d - t + \\frac{t}{K}}",
+  "1/C<sub>s</sub> = 1/C<sub>1</sub> + 1/C<sub>2</sub> ;  C<sub>p</sub> = C<sub>1</sub> + C<sub>2</sub>": "\\dfrac{1}{C_s} = \\dfrac{1}{C_1} + \\dfrac{1}{C_2}, \\quad C_p = C_1 + C_2",
+  "U = ½CV<sup>2</sup> = Q<sup>2</sup>/(2C) ;  u = ½ε<sub>0</sub>E<sup>2</sup>": "U = \\dfrac{1}{2}CV^2 = \\dfrac{Q^2}{2C}, \\quad u = \\dfrac{1}{2}\\varepsilon_0 E^2",
+  "V<sub>c</sub> = (C<sub>1</sub>V<sub>1</sub> + C<sub>2</sub>V<sub>2</sub>)/(C<sub>1</sub> + C<sub>2</sub>)": "V_c = \\dfrac{C_1 V_1 + C_2 V_2}{C_1 + C_2}",
+  "I = n e A v<sub>d</sub> ;  v<sub>d</sub> = (eE / m) τ ;  μ = v<sub>d</sub> / E": "I = neAv_d, \\quad v_d = \\dfrac{eE}{m}\\tau, \\quad \\mu = \\dfrac{v_d}{E}",
+  "ρ = m / (n e<sup>2</sup> τ) ;  R = R<sub>0</sub>(1 + αΔT)": "\\rho = \\dfrac{m}{ne^2\\tau}, \\quad R = R_0(1 + \\alpha\\Delta T)",
+  "R = ρ l / A  ⇒  R ∝ l<sup>2</sup> ∝ 1 / r<sup>4</sup>": "R = \\rho\\dfrac{l}{A} \\;\\Rightarrow\\; R \\propto l^2 \\propto \\dfrac{1}{r^4}",
+  "V = E − I r (discharging) ;  V = E + I r (charging)": "V = E - Ir\\;\\text{(discharging)}, \\quad V = E + Ir\\;\\text{(charging)}",
+  "E<sub>eq</sub> = (E<sub>1</sub>r<sub>2</sub> + E<sub>2</sub>r<sub>1</sub>)/(r<sub>1</sub> + r<sub>2</sub>) ;  r<sub>eq</sub> = r<sub>1</sub>r<sub>2</sub>/(r<sub>1</sub>+r<sub>2</sub>)": "E_{\\text{eq}} = \\dfrac{E_1 r_2 + E_2 r_1}{r_1 + r_2}, \\quad r_{\\text{eq}} = \\dfrac{r_1 r_2}{r_1 + r_2}",
+  "Σ I = 0 (Junction) ;  Σ ΔV = 0 (Closed Loop)": "\\sum I = 0\\;\\text{(Junction)}, \\quad \\sum \\Delta V = 0\\;\\text{(Loop)}",
+  "R<sub>1</sub> / R<sub>2</sub> = R<sub>3</sub> / R<sub>4</sub>  (when I<sub>g</sub> = 0)": "\\dfrac{R_1}{R_2} = \\dfrac{R_3}{R_4} \\quad (I_g = 0)",
+  "F = q(E + v × B) ;  v = E / B": "\\vec{F} = q(\\vec{E} + \\vec{v} \\times \\vec{B}), \\quad v = \\dfrac{E}{B}",
+  "r = mv / (qB) ;  T = 2πm / (qB) ;  Pitch = v<sub>∥</sub> T": "r = \\dfrac{mv}{qB}, \\quad T = \\dfrac{2\\pi m}{qB}, \\quad p = v_\\parallel T",
+  "dB = (μ<sub>0</sub>/4π)(I dl × r̂)/r<sup>2</sup> ;  B<sub>centre</sub> = μ<sub>0</sub>NI / (2R)": "d\\vec{B} = \\dfrac{\\mu_0}{4\\pi}\\dfrac{I\\,d\\vec{l}\\times\\hat{r}}{r^2}, \\quad B_{\\text{centre}} = \\dfrac{\\mu_0 N I}{2R}",
+  "∮ B · dl = μ<sub>0</sub> I<sub>enc</sub> ;  B<sub>wire</sub> = μ<sub>0</sub>I/(2πr) ;  B<sub>sol</sub> = μ<sub>0</sub>nI": "\\oint \\vec{B}\\cdot d\\vec{l} = \\mu_0 I_{\\text{enc}}, \\quad B_{\\text{wire}} = \\dfrac{\\mu_0 I}{2\\pi r}, \\quad B_{\\text{sol}} = \\mu_0 n I",
+  "F / L = μ<sub>0</sub> I<sub>1</sub> I<sub>2</sub> / (2π d)": "\\dfrac{F}{L} = \\dfrac{\\mu_0 I_1 I_2}{2\\pi d}",
+  "τ = N B I A sinθ = m × B ;  m = N I A": "\\tau = NBIA\\sin\\theta = |\\vec{m}\\times\\vec{B}|, \\quad m = NIA",
+  "S = I<sub>g</sub> G / (I − I<sub>g</sub>) ;  R = (V / I<sub>g</sub>) − G": "S = \\dfrac{I_g G}{I - I_g}, \\quad R = \\dfrac{V}{I_g} - G",
+  "τ = m B sinθ ;  U = −m B cosθ ;  W = mB(cosθ<sub>1</sub> − cosθ<sub>2</sub>)": "\\tau = mB\\sin\\theta, \\quad U = -mB\\cos\\theta, \\quad W = mB(\\cos\\theta_1 - \\cos\\theta_2)",
+  "Φ<sub>B</sub> = ∮ B · dS = 0": "\\Phi_B = \\oint \\vec{B}\\cdot d\\vec{S} = 0",
+  "M = m<sub>net</sub> / V ;  χ = M / H ;  μ<sub>r</sub> = 1 + χ": "M = \\dfrac{m_{\\text{net}}}{V}, \\quad \\chi = \\dfrac{M}{H}, \\quad \\mu_r = 1 + \\chi",
+  "χ<sub>para</sub> = C / T": "\\chi_{\\text{para}} = \\dfrac{C}{T}",
+  "ε = − N (dΦ<sub>B</sub> / dt) ;  Φ<sub>B</sub> = B A cosθ": "\\varepsilon = -N\\dfrac{d\\Phi_B}{dt}, \\quad \\Phi_B = BA\\cos\\theta",
+  "ε = B l v ;  ε<sub>rot</sub> = ½ B ω l<sup>2</sup>": "\\varepsilon = Blv, \\quad \\varepsilon_{\\text{rot}} = \\dfrac{1}{2}B\\omega l^2",
+  "Φ = L I ;  ε = − L (dI / dt) ;  L = μ<sub>0</sub> μ<sub>r</sub> n<sup>2</sup> A l": "\\Phi = LI, \\quad \\varepsilon = -L\\dfrac{dI}{dt}, \\quad L = \\mu_0\\mu_r n^2 A l",
+  "M<sub>12</sub> = M<sub>21</sub> = μ<sub>0</sub> μ<sub>r</sub> n<sub>1</sub> n<sub>2</sub> A<sub>inner</sub> l": "M_{12} = M_{21} = \\mu_0\\mu_r n_1 n_2 A_{\\text{inner}} l",
+  "U = ½ L I<sup>2</sup> ;  u<sub>B</sub> = B<sup>2</sup> / (2μ<sub>0</sub>)": "U = \\dfrac{1}{2}LI^2, \\quad u_B = \\dfrac{B^2}{2\\mu_0}",
+  "ε = N B A ω sin(ωt) = ε<sub>0</sub> sin(2πft)": "\\varepsilon = NBA\\omega\\sin(\\omega t) = \\varepsilon_0\\sin(2\\pi f t)",
+  "V<sub>rms</sub> = V<sub>0</sub> / √2 ;  I<sub>rms</sub> = I<sub>0</sub> / √2": "V_{\\text{rms}} = \\dfrac{V_0}{\\sqrt{2}}, \\quad I_{\\text{rms}} = \\dfrac{I_0}{\\sqrt{2}}",
+  "X<sub>L</sub> = ωL = 2πfL ;  X<sub>C</sub> = 1 / (ωC) = 1 / (2πfC)": "X_L = \\omega L = 2\\pi f L, \\quad X_C = \\dfrac{1}{\\omega C} = \\dfrac{1}{2\\pi f C}",
+  "Z = √[R<sup>2</sup> + (X<sub>L</sub> − X<sub>C</sub>)<sup>2</sup>] ;  tanφ = (X<sub>L</sub> − X<sub>C</sub>) / R": "Z = \\sqrt{R^2 + (X_L - X_C)^2}, \\quad \\tan\\phi = \\dfrac{X_L - X_C}{R}",
+  "X<sub>L</sub> = X<sub>C</sub>  ⇒  ω<sub>0</sub> = 1 / √(LC) ;  f<sub>0</sub> = 1 / [2π√(LC)]": "X_L = X_C \\;\\Rightarrow\\; \\omega_0 = \\dfrac{1}{\\sqrt{LC}}, \\quad f_0 = \\dfrac{1}{2\\pi\\sqrt{LC}}",
+  "P<sub>avg</sub> = V<sub>rms</sub> I<sub>rms</sub> cosφ ;  cosφ = R / Z": "P_{\\text{avg}} = V_{\\text{rms}} I_{\\text{rms}}\\cos\\phi, \\quad \\cos\\phi = \\dfrac{R}{Z}",
+  "V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> = I<sub>p</sub> / I<sub>s</sub> ;  η = P<sub>out</sub> / P<sub>in</sub>": "\\dfrac{V_s}{V_p} = \\dfrac{N_s}{N_p} = \\dfrac{I_p}{I_s}, \\quad \\eta = \\dfrac{P_{\\text{out}}}{P_{\\text{in}}}",
+  "I<sub>d</sub> = ε<sub>0</sub> (dΦ<sub>E</sub> / dt) = C (dV / dt)": "I_d = \\varepsilon_0\\dfrac{d\\Phi_E}{dt} = C\\dfrac{dV}{dt}",
+  "c = 1 / √(μ<sub>0</sub>ε<sub>0</sub>) = E<sub>0</sub> / B<sub>0</sub> = νλ": "c = \\dfrac{1}{\\sqrt{\\mu_0\\varepsilon_0}} = \\dfrac{E_0}{B_0} = \\nu\\lambda",
+  "u<sub>avg</sub> = ½ε<sub>0</sub>E<sub>0</sub><sup>2</sup> = B<sub>0</sub><sup>2</sup>/(2μ<sub>0</sub>) ;  p = U / c": "u_{\\text{avg}} = \\dfrac{1}{2}\\varepsilon_0 E_0^2 = \\dfrac{B_0^2}{2\\mu_0}, \\quad p = \\dfrac{U}{c}",
+  "Radio &lt; Micro &lt; IR &lt; Visible &lt; UV &lt; X-rays &lt; Gamma": "\\text{Radio} < \\text{Micro} < \\text{IR} < \\text{Visible} < \\text{UV} < \\text{X-rays} < \\gamma",
+  "1/f = 1/v + 1/u ;  m = −v/u = f/(f − u) ;  f = R/2": "\\dfrac{1}{f} = \\dfrac{1}{v} + \\dfrac{1}{u}, \\quad m = -\\dfrac{v}{u} = \\dfrac{f}{f-u}, \\quad f = \\dfrac{R}{2}",
+  "n<sub>1</sub> sin i = n<sub>2</sub> sin r ;  sin i<sub>c</sub> = 1 / n<sub>21</sub>": "n_1\\sin i = n_2\\sin r, \\quad \\sin i_c = \\dfrac{1}{n_{21}}",
+  "(n<sub>2</sub> / v) − (n<sub>1</sub> / u) = (n<sub>2</sub> − n<sub>1</sub>) / R": "\\dfrac{n_2}{v} - \\dfrac{n_1}{u} = \\dfrac{n_2 - n_1}{R}",
+  "1/f = (n<sub>2</sub>/n<sub>1</sub> − 1)(1/R<sub>1</sub> − 1/R<sub>2</sub>) ;  1/f = 1/v − 1/u": "\\dfrac{1}{f} = \\left(\\dfrac{n_2}{n_1} - 1\\right)\\!\\left(\\dfrac{1}{R_1} - \\dfrac{1}{R_2}\\right), \\quad \\dfrac{1}{f} = \\dfrac{1}{v} - \\dfrac{1}{u}",
+  "P = 1 / f(in m) ;  P<sub>eq</sub> = P<sub>1</sub> + P<sub>2</sub> ;  1/f<sub>eq</sub> = 1/f<sub>1</sub> + 1/f<sub>2</sub>": "P = \\dfrac{1}{f\\text{ (m)}}, \\quad P_{\\text{eq}} = P_1 + P_2, \\quad \\dfrac{1}{f_{\\text{eq}}} = \\dfrac{1}{f_1} + \\dfrac{1}{f_2}",
+  "A = r<sub>1</sub> + r<sub>2</sub> ;  δ = i + e − A ;  n = sin[(A+D<sub>m</sub>)/2] / sin(A/2)": "A = r_1 + r_2, \\quad \\delta = i + e - A, \\quad n = \\dfrac{\\sin\\!\\left(\\frac{A + D_m}{2}\\right)}{\\sin\\!\\left(\\frac{A}{2}\\right)}",
+  "M<sub>simple</sub> = 1 + D/f ;  M<sub>comp</sub> = (L / f<sub>o</sub>)(1 + D / f<sub>e</sub>)": "M_{\\text{simple}} = 1 + \\dfrac{D}{f}, \\quad M_{\\text{comp}} = \\dfrac{L}{f_o}\\!\\left(1 + \\dfrac{D}{f_e}\\right)",
+  "M<sub>∞</sub> = f<sub>o</sub> / f<sub>e</sub> ;  L = f<sub>o</sub> + f<sub>e</sub> (normal adj.)": "M_\\infty = \\dfrac{f_o}{f_e}, \\quad L = f_o + f_e \\;\\text{(normal adj.)}",
+  "sin i / sin r = v<sub>1</sub> / v<sub>2</sub> = λ<sub>1</sub> / λ<sub>2</sub> = n<sub>2</sub> / n<sub>1</sub>": "\\dfrac{\\sin i}{\\sin r} = \\dfrac{v_1}{v_2} = \\dfrac{\\lambda_1}{\\lambda_2} = \\dfrac{n_2}{n_1}",
+  "I = I<sub>1</sub> + I<sub>2</sub> + 2√(I<sub>1</sub>I<sub>2</sub>) cosφ": "I = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\phi",
+  "β = λ D / d ;  θ<sub>fringe</sub> = λ / d": "\\beta = \\dfrac{\\lambda D}{d}, \\quad \\theta_{\\text{fringe}} = \\dfrac{\\lambda}{d}",
+  "a sinθ = nλ (minima) ;  W<sub>central</sub> = 2 λ D / a": "a\\sin\\theta = n\\lambda\\;\\text{(minima)}, \\quad W_{\\text{central}} = \\dfrac{2\\lambda D}{a}",
+  "E = hν = hc / λ ;  p = h / λ = E / c": "E = h\\nu = \\dfrac{hc}{\\lambda}, \\quad p = \\dfrac{h}{\\lambda} = \\dfrac{E}{c}",
+  "K<sub>max</sub> = e V<sub>0</sub> = hν − φ<sub>0</sub> = h(ν − ν<sub>0</sub>)": "K_{\\max} = eV_0 = h\\nu - \\phi_0 = h(\\nu - \\nu_0)",
+  "λ = h / p = h / (mv) = h / √(2mK) = h / √(2mqV)": "\\lambda = \\dfrac{h}{p} = \\dfrac{h}{mv} = \\dfrac{h}{\\sqrt{2mK}} = \\dfrac{h}{\\sqrt{2mqV}}",
+  "r<sub>0</sub> = (1 / 4πε<sub>0</sub>) · (2 Z e<sup>2</sup> / K)": "r_0 = \\dfrac{1}{4\\pi\\varepsilon_0}\\,\\dfrac{2Ze^2}{K}",
+  "L = mvr = n h/(2π) ;  r<sub>n</sub> = 0.529 n<sup>2</sup> Å ;  v<sub>n</sub> = c / (137 n)": "L = mvr = \\dfrac{nh}{2\\pi}, \\quad r_n = 0.529\\,n^2\\,\\text{\\AA}, \\quad v_n = \\dfrac{c}{137n}",
+  "E<sub>n</sub> = −13.6 / n<sup>2</sup> eV ;  K = −E ;  U = 2E": "E_n = -\\dfrac{13.6}{n^2}\\,\\text{eV}, \\quad K = -E, \\quad U = 2E",
+  "1 / λ = R (1/n<sub>1</sub><sup>2</sup> − 1/n<sub>2</sub><sup>2</sup>)": "\\dfrac{1}{\\lambda} = R\\!\\left(\\dfrac{1}{n_1^2} - \\dfrac{1}{n_2^2}\\right)",
+  "R = R<sub>0</sub> A<sup>1/3</sup> ;  ρ = 3m / (4π R<sub>0</sub><sup>3</sup>) ≈ 2.3 × 10<sup>17</sup> kg m<sup>−3</sup>": "R = R_0 A^{1/3}, \\quad \\rho = \\dfrac{3m}{4\\pi R_0^3} \\approx 2.3\\times 10^{17}\\,\\text{kg m}^{-3}",
+  "Δm = [Z m<sub>p</sub> + (A−Z) m<sub>n</sub>] − M ;  BE = Δm × 931.5 MeV": "\\Delta m = [Zm_p + (A-Z)m_n] - M, \\quad \\text{BE} = \\Delta m \\times 931.5\\,\\text{MeV}",
+  "BE / A  (Peak ≈ 8.75 MeV at <sup>56</sup>Fe)": "\\dfrac{\\text{BE}}{A} \\;\\text{peaks at}\\; \\approx 8.75\\,\\text{MeV}\\;\\text{for}\\; {}^{56}\\text{Fe}",
+  "n<sub>e</sub> · n<sub>h</sub> = n<sub>i</sub><sup>2</sup> ;  I = I<sub>e</sub> + I<sub>h</sub>": "n_e \\cdot n_h = n_i^2, \\quad I = I_e + I_h",
+  "r<sub>d</sub> = ΔV / ΔI ;  V<sub>knee</sub> ≈ 0.7 V (Si), 0.3 V (Ge)": "r_d = \\dfrac{\\Delta V}{\\Delta I}, \\quad V_{\\text{knee}} \\approx 0.7\\,\\text{V (Si)},\\; 0.3\\,\\text{V (Ge)}",
+  "f<sub>out, half</sub> = f<sub>in</sub> ;  f<sub>out, full</sub> = 2 f<sub>in</sub>": "f_{\\text{out, half}} = f_{\\text{in}}, \\quad f_{\\text{out, full}} = 2f_{\\text{in}}"
+};
+
+export const CHAPTER_VISUAL_THEMES = {
+  1:  { img: "./assets/formula_visuals/unit_electrostatics.jpg", grad: "linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #06b6d4 100%)", soft: "#eff6ff", accent2: "#06b6d4" },
+  2:  { img: "./assets/formula_visuals/unit_electrostatics.jpg", grad: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #2563eb 100%)", soft: "#f5f3ff", accent2: "#7c3aed" },
+  3:  { img: "./assets/formula_visuals/unit_electrostatics.jpg", grad: "linear-gradient(135deg, #059669 0%, #0d9488 55%, #0284c7 100%)", soft: "#ecfdf5", accent2: "#0d9488" },
+  4:  { img: "./assets/formula_visuals/unit_magnetism_ac.jpg",   grad: "linear-gradient(135deg, #0284c7 0%, #1d4ed8 55%, #7c3aed 100%)", soft: "#f0f9ff", accent2: "#1d4ed8" },
+  5:  { img: "./assets/formula_visuals/unit_magnetism_ac.jpg",   grad: "linear-gradient(135deg, #7c3aed 0%, #9333ea 55%, #ec4899 100%)", soft: "#faf5ff", accent2: "#ec4899" },
+  6:  { img: "./assets/formula_visuals/unit_magnetism_ac.jpg",   grad: "linear-gradient(135deg, #d97706 0%, #ea580c 55%, #e11d48 100%)", soft: "#fffbeb", accent2: "#ea580c" },
+  7:  { img: "./assets/formula_visuals/unit_magnetism_ac.jpg",   grad: "linear-gradient(135deg, #dc2626 0%, #e11d48 55%, #f59e0b 100%)", soft: "#fef2f2", accent2: "#f59e0b" },
+  8:  { img: "./assets/formula_visuals/unit_magnetism_ac.jpg",   grad: "linear-gradient(135deg, #0891b2 0%, #0284c7 55%, #6366f1 100%)", soft: "#ecfeff", accent2: "#6366f1" },
+  9:  { img: "./assets/formula_visuals/unit_optics.jpg",         grad: "linear-gradient(135deg, #c026d3 0%, #7c3aed 55%, #2563eb 100%)", soft: "#fdf4ff", accent2: "#c026d3" },
+  10: { img: "./assets/formula_visuals/unit_optics.jpg",         grad: "linear-gradient(135deg, #0d9488 0%, #0891b2 55%, #3b82f6 100%)", soft: "#f0fdfa", accent2: "#0891b2" },
+  11: { img: "./assets/formula_visuals/unit_modern_physics.jpg", grad: "linear-gradient(135deg, #ea580c 0%, #d97706 55%, #db2777 100%)", soft: "#fff7ed", accent2: "#db2777" },
+  12: { img: "./assets/formula_visuals/unit_modern_physics.jpg", grad: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #ec4899 100%)", soft: "#eef2ff", accent2: "#ec4899" },
+  13: { img: "./assets/formula_visuals/unit_modern_physics.jpg", grad: "linear-gradient(135deg, #e11d48 0%, #be123c 55%, #f97316 100%)", soft: "#fff1f2", accent2: "#f97316" },
+  14: { img: "./assets/formula_visuals/unit_modern_physics.jpg", grad: "linear-gradient(135deg, #0f766e 0%, #059669 55%, #0284c7 100%)", soft: "#f0fdfa", accent2: "#0284c7" }
+};
+
+export const FORMULA_CONCEPT_VISUALS = {
+  "F = (1 / 4πε<sub>0</sub>K) · (q<sub>1</sub>q<sub>2</sub> / r<sup>2</sup>)": { src: "./diagrams_exam/diag_01_coulomb_f_vs_invr2.png", cap: "Coulomb Force F vs 1/r² Graph" },
+  "E<sub>wire</sub> = λ/(2πε<sub>0</sub>r) ;  E<sub>sheet</sub> = σ/(2ε<sub>0</sub>)": { src: "./diagrams_exam/diag_04_parallel_sheets.png", cap: "Electric Field Between Parallel Charged Sheets" },
+  "R<sub>1</sub> / R<sub>2</sub> = R<sub>3</sub> / R<sub>4</sub>  (when I<sub>g</sub> = 0)": { src: "./diagrams_exam/diag_07_wheatstone_bridge.png", cap: "Balanced Wheatstone Bridge Network" },
+  "F / L = μ<sub>0</sub> I<sub>1</sub> I<sub>2</sub> / (2π d)": { src: "./diagrams_exam/diag_11_wire_square_loop.png", cap: "Magnetic Force on Current-Carrying Loop" },
+  "ε = B l v ;  ε<sub>rot</sub> = ½ B ω l<sup>2</sup>": { src: "./diagrams_exam/diag_35_2023_main_q7_motional_emf.png", cap: "Motional EMF in Moving Conductor" },
+  "Z = √[R<sup>2</sup> + (X<sub>L</sub> − X<sub>C</sub>)<sup>2</sup>] ;  tanφ = (X<sub>L</sub> − X<sub>C</sub>) / R": { src: "./diagrams_exam/diag_26_lcr_phasor.png", cap: "Series LCR Impedance & Phasor Diagram" },
+  "V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> = I<sub>p</sub> / I<sub>s</sub> ;  η = P<sub>out</sub> / P<sub>in</sub>": { src: "./diagrams_exam/diag_25_step_up_transformer.png", cap: "Step-Up Transformer Core & Windings" },
+  "Radio &lt; Micro &lt; IR &lt; Visible &lt; UV &lt; X-rays &lt; Gamma": { src: "./diagrams_exam/diag_12_em_energy_wavelength.png", cap: "Electromagnetic Spectrum Energy & Wavelength" },
+  "A = r<sub>1</sub> + r<sub>2</sub> ;  δ = i + e − A ;  n = sin[(A+D<sub>m</sub>)/2] / sin(A/2)": { src: "./diagrams_exam/diag_15_prism_delta_i.png", cap: "Prism Angle of Deviation (δ vs i) Curve" },
+  "M<sub>∞</sub> = f<sub>o</sub> / f<sub>e</sub> ;  L = f<sub>o</sub> + f<sub>e</sub> (normal adj.)": { src: "./diagrams_exam/diag_16_refracting_telescope.png", cap: "Astronomical Refracting Telescope Ray Diagram" },
+  "K<sub>max</sub> = e V<sub>0</sub> = hν − φ<sub>0</sub> = h(ν − ν<sub>0</sub>)": { src: "./diagrams_exam/diag_19_photoelectric_vs_nu.png", cap: "Stopping Potential vs Incident Frequency Graph" },
+  "BE / A  (Peak ≈ 8.75 MeV at <sup>56</sup>Fe)": { src: "./diagrams_exam/diag_21_be_per_nucleon.png", cap: "Binding Energy per Nucleon (BE/A vs A) Curve" },
+  "r<sub>d</sub> = ΔV / ΔI ;  V<sub>knee</sub> ≈ 0.7 V (Si), 0.3 V (Ge)": { src: "./diagrams_exam/diag_23_diode_vi.png", cap: "p-n Junction Diode V-I Characteristic Curve" },
+  "f<sub>out, half</sub> = f<sub>in</sub> ;  f<sub>out, full</sub> = 2 f<sub>in</sub>": { src: "./diagrams_exam/diag_24_full_wave_rectifier.png", cap: "Centre-Tap Full-Wave Rectifier Circuit & Output" }
+};
+
+export function renderFormulaMath(formulaOrEq) {
+  const eq = typeof formulaOrEq === "string" ? formulaOrEq : (formulaOrEq?.eq || "");
+  const tex = (typeof formulaOrEq === "object" && formulaOrEq?.latex) || FORMULA_LATEX_MAP[eq];
+  if (tex && typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+    try {
+      return window.katex.renderToString(tex, {
+        displayMode: true,
+        throwOnError: false,
+        strict: "ignore"
+      });
+    } catch (_) {}
+  }
+  return eq;
+}

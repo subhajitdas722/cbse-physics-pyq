@@ -1,31 +1,34 @@
-import * as fbService from "./firebase-service.js?v=12.5";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.5";
+import * as fbService from "./firebase-service.js?v=12.6";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.6";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
   PRACTICAL_VIVA,
   getQuestionHint,
   getLinkedQuestionsForFormula,
-  getFormulaById
-} from "./physics-vault.js?v=12.5";
-import { createMockTestController } from "./mock-test.js?v=12.5";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.5";
+  getFormulaById,
+  CHAPTER_VISUAL_THEMES,
+  FORMULA_CONCEPT_VISUALS,
+  renderFormulaMath
+} from "./physics-vault.js?v=12.6";
+import { createMockTestController } from "./mock-test.js?v=12.6";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.6";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=12.5";
+} from "./pro-features.js?v=12.6";
 import {
   openDailyRevisionQueueModal,
   openNumericalTrainerModal,
   openStudyPlannerModal,
   openCheatSheetModal,
   openFocusTimerModal
-} from "./board-mastery-suite.js?v=12.5";
-import { mountTheoryHub } from "./theory-hub.js?v=12.5";
-import { mountNcertHub } from "./ncert-hub.js?v=12.5";
-import { mountBoardBoosters } from "./board-boosters.js?v=12.5";
+} from "./board-mastery-suite.js?v=12.6";
+import { mountTheoryHub } from "./theory-hub.js?v=12.6";
+import { mountNcertHub } from "./ncert-hub.js?v=12.6";
+import { mountBoardBoosters } from "./board-boosters.js?v=12.6";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -36,14 +39,15 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=12.5";
+} from "./ai-tutor.js?v=12.6";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
+  equationToSpeech,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=12.5";
+} from "./student-tools.js?v=12.6";
 
 const {
   USE_FIREBASE,
@@ -956,41 +960,69 @@ function renderVaultView() {
           : ch.formulas;
         if (!filteredFormulas.length) return "";
 
+        const vTheme = CHAPTER_VISUAL_THEMES[Number(no)] || {
+          img: "./assets/formula_visuals/unit_electrostatics.jpg",
+          grad: `linear-gradient(135deg, ${ch.accent}, #4f46e5)`,
+          soft: "#eff6ff",
+          accent2: "#4f46e5"
+        };
         return `
           <div class="vault-chapter-section">
-            <div class="vault-chapter-banner" style="--ch-accent:${ch.accent}">
-              <div>
-                <span class="vault-unit-pill">${escapeHtml(ch.unit)}</span>
+            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=12.6')">
+              <div class="vf-banner-content">
+                <span class="vault-unit-pill">&#10024; ${escapeHtml(ch.unit)}</span>
                 <h3>Ch ${String(no).padStart(2, "0")}: ${escapeHtml(ch.name)}</h3>
               </div>
-              <button type="button" class="btn btn-outline-light btn-sm" data-vault-open-ch="${no}">All Ch ${no} PYQs &rarr;</button>
+              <button type="button" class="btn btn-outline-light btn-sm vf-banner-btn" data-vault-open-ch="${no}">All Ch ${no} PYQs &rarr;</button>
             </div>
 
-            <div class="formula-cards-grid">
+            <div class="formula-cards-grid vf-premium-grid">
               ${filteredFormulas
-                .map((f) => {
+                .map((f, fIdx) => {
                   const linked = getLinkedQuestionsForFormula(f, no, state.questions);
                   const isHi = state.highlightFormulaId === f.id;
+                  const mathHtml = renderFormulaMath(f);
+                  const visual = FORMULA_CONCEPT_VISUALS[f.eq] || null;
                   return `
-                    <article class="formula-rich-card ${ch.theme} ${isHi ? "formula-pulse" : ""}" id="fcard-${escapeHtml(f.id)}" style="--f-accent:${ch.accent}">
-                      <div class="f-card-top">
-                        <span class="f-ch-pill">Ch ${no}</span>
-                        <h4>${escapeHtml(f.label)}</h4>
+                    <article class="formula-rich-card vf-premium-card ${ch.theme} ${isHi ? "formula-pulse" : ""}" id="fcard-${escapeHtml(f.id)}" style="--f-accent:${ch.accent};--f-accent2:${vTheme.accent2};--f-grad:${vTheme.grad};--f-soft:${vTheme.soft}">
+                      <div class="vf-card-header-band">
+                        <div class="vf-card-head-left">
+                          <span class="vf-ch-badge">CH ${String(no).padStart(2, "0")} · #${fIdx + 1}</span>
+                          <h4>${escapeHtml(f.label)}</h4>
+                        </div>
+                        <button type="button" class="vf-listen-btn" data-vf-listen="${escapeHtml(f.id)}" title="Listen to formula &amp; board tip">&#128266;</button>
                       </div>
-                      <div class="vf-eq-box">${f.eq}</div>
-                      <div class="vf-units-row">
-                        <span class="vf-meta-tag">Units &amp; Symbols</span>
-                        <span>${escapeHtml(f.units)}</span>
-                      </div>
-                      <div class="vf-tip-row">
-                        <span class="vf-meta-tag tip">Board Tip</span>
-                        <span>${escapeHtml(f.whenToUse)}</span>
-                      </div>
-                      <div class="f-card-footer">
-                        <span class="f-pyq-count">${linked.length} Verified PYQ${linked.length === 1 ? "" : "s"}</span>
-                        <button type="button" class="f-practice-btn" data-practice-formula="${escapeHtml(f.id)}">
-                          ${linked.length ? `Practice ${linked.length} Linked PYQs &rarr;` : `Browse Ch ${no} PYQs &rarr;`}
-                        </button>
+
+                      <div class="vf-card-body">
+                        <div class="vf-eq-stage">
+                          <div class="vf-eq-katex">${mathHtml}</div>
+                        </div>
+
+                        ${
+                          visual
+                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=12.6" title="Click to zoom HD diagram">
+                                <img src="${escapeHtml(visual.src)}?v=12.6" alt="${escapeHtml(visual.cap)}" loading="lazy" />
+                                <div class="vf-visual-cap"><span>&#128208; ${escapeHtml(visual.cap)}</span><span class="vf-zoom-tag">&#128269; Zoom</span></div>
+                              </div>`
+                            : ""
+                        }
+
+                        <div class="vf-info-pill units-pill">
+                          <span class="vf-meta-tag">&#128207; Units &amp; Symbols</span>
+                          <span class="vf-info-text">${escapeHtml(f.units)}</span>
+                        </div>
+
+                        <div class="vf-info-pill tip-pill">
+                          <span class="vf-meta-tag tip">&#128161; CBSE Board Tip</span>
+                          <span class="vf-info-text">${escapeHtml(f.whenToUse)}</span>
+                        </div>
+
+                        <div class="f-card-footer vf-premium-footer">
+                          <span class="f-pyq-count">&#127919; ${linked.length} Verified PYQ${linked.length === 1 ? "" : "s"}</span>
+                          <button type="button" class="f-practice-btn vf-grad-btn" data-practice-formula="${escapeHtml(f.id)}">
+                            ${linked.length ? `Practice ${linked.length} PYQs &rarr;` : `Browse Ch ${no} &rarr;`}
+                          </button>
+                        </div>
                       </div>
                     </article>
                   `;
@@ -2244,7 +2276,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=12.5`
+        ? `./${q.diagram_path}?v=12.6`
         : null;
 
       const diagramHtml = imgUrl

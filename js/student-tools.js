@@ -7,7 +7,7 @@
  *  4. Hands-Free Audio Revision Mode (Web Speech API)
  */
 
-import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=12.5";
+import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=12.6";
 import {
   TTS_VOICES,
   getSelectedTtsVoice,
@@ -17,7 +17,7 @@ import {
   pauseHumanAiVoice,
   resumeHumanAiVoice,
   setHumanAiVoiceRate
-} from "./ai-tutor.js?v=12.5";
+} from "./ai-tutor.js?v=12.6";
 
 const BLITZ_BEST_KEY = "cbse_phy_blitz_best_v52";
 const FLASH_MASTERED_KEY = "cbse_phy_flash_mastered_v52";
@@ -639,7 +639,7 @@ export function mountDiagramDrillView({ containerEl, questions, escapeHtml, form
 /* ============================================================================
    4. HANDS-FREE AUDIO REVISION MODE (HUMAN AI VOICE + OFFLINE FALLBACK, v5.8)
    ============================================================================ */
-function equationToSpeech(eqHtml) {
+export function equationToSpeech(eqHtml) {
   let s = String(eqHtml || "");
   // Convert HTML superscripts & subscripts before stripping tags
   s = s
@@ -738,7 +738,7 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
       return getAllFormulasFlat(chapterFilter).map((f) => ({
         badge: `Ch ${f.chapterNo} · ${f.chapterName}`,
         title: f.label,
-        displayBody: `<div class="vf-eq-box" style="margin:10px 0;">${f.eq}</div><p><strong>Units:</strong> ${escapeHtml(f.units)}</p><p><strong>Board Tip:</strong> ${escapeHtml(f.whenToUse)}</p>`,
+        displayBody: `<div class="vf-eq-stage" style="margin:12px 0;"><div class="vf-eq-katex">${renderFormulaMath(f)}</div></div><p><strong>Units:</strong> ${escapeHtml(f.units)}</p><p><strong>Board Tip:</strong> ${escapeHtml(f.whenToUse)}</p>`,
         speechText: `Chapter ${f.chapterNo}, ${f.chapterName}. ${f.label}. Formula: ${equationToSpeech(f.eq)}. Units and symbols: ${f.units}. Board exam tip: ${f.whenToUse}.`
       }));
     }

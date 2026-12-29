@@ -3,15 +3,15 @@
  * PYQ-Analyzed Upcoming Important Topics Engine, and Daily Board Theory Hub (v5.9)
  */
 
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=12.1";
-import { speakWithHumanAiVoice } from "./ai-tutor.js?v=12.1";
-import { fetchCloudTheoryTopics } from "./firebase-service.js?v=12.1";
-import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=12.1";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=12.3";
+import { speakWithHumanAiVoice } from "./ai-tutor.js?v=12.3";
+import { fetchCloudTheoryTopics } from "./firebase-service.js?v=12.3";
+import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=12.3";
 import {
   MASTER_THEORY_TOPICS_CLASS11,
   UNIT_THEMES_CLASS11,
   CBSE_SYLLABUS_CLASS11_2026_27
-} from "./theory-data-class11.js?v=12.1";
+} from "./theory-data-class11.js?v=12.3";
 
 export const CBSE_SYLLABUS_2026_27 = {
   session: "2026–27",
@@ -326,7 +326,7 @@ function openDiagramLightbox({ srcPath, svgHtml, title, caption, escapeHtml }) {
         <button type="button" class="th-lb-close" id="thLbCloseBtn" aria-label="Close diagram">&times;</button>
       </div>
       <div class="th-lightbox-stage">
-        ${srcPath ? `<img src="./${escapeHtml(srcPath)}?v=12.1" alt="${escapeHtml(caption || title)}" />` : svgHtml || ""}
+        ${srcPath ? `<img src="./${escapeHtml(srcPath)}?v=12.3" alt="${escapeHtml(caption || title)}" />` : svgHtml || ""}
       </div>
       ${caption ? `<div class="th-lightbox-cap">${escapeHtml(caption)}</div>` : ""}
     </div>
@@ -339,16 +339,82 @@ function openDiagramLightbox({ srcPath, svgHtml, title, caption, escapeHtml }) {
   window.addEventListener("keydown", escHandler);
 }
 
-function renderKatexIn(el) {
+function renderKatexFallback(el) {
+  if (!el || !window.katex || typeof window.katex.renderToString !== "function") return false;
+  const skipTags = new Set(["SCRIPT", "NOSCRIPT", "STYLE", "TEXTAREA", "PRE", "OPTION", "SVG"]);
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !node.nodeValue.includes("$")) return NodeFilter.FILTER_REJECT;
+      let p = node.parentNode;
+      while (p && p !== el) {
+        if (skipTags.has(p.nodeName) || (p.classList && p.classList.contains("katex"))) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        p = p.parentNode;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  let cur;
+  while ((cur = walker.nextNode())) nodes.push(cur);
+  const mathRegex = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+  for (const textNode of nodes) {
+    const raw = textNode.nodeValue;
+    if (!mathRegex.test(raw)) continue;
+    mathRegex.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let lastIdx = 0;
+    let m;
+    while ((m = mathRegex.exec(raw)) !== null) {
+      if (m.index > lastIdx) {
+        frag.appendChild(document.createTextNode(raw.slice(lastIdx, m.index)));
+      }
+      const isDisplay = m[1] !== undefined;
+      const expr = (isDisplay ? m[1] : m[2]).trim();
+      const span = document.createElement("span");
+      try {
+        span.innerHTML = window.katex.renderToString(expr, {
+          displayMode: isDisplay,
+          throwOnError: false,
+          strict: "ignore"
+        });
+      } catch (_) {
+        span.textContent = m[0];
+      }
+      frag.appendChild(span);
+      lastIdx = m.index + m[0].length;
+    }
+    if (lastIdx < raw.length) {
+      frag.appendChild(document.createTextNode(raw.slice(lastIdx)));
+    }
+    textNode.parentNode?.replaceChild(frag, textNode);
+  }
+  return true;
+}
+
+function renderKatexIn(el, attempt = 0) {
+  if (!el) return;
   try {
-    if (typeof window.renderMathInElement === "function" && el) {
+    if (typeof window.renderMathInElement === "function") {
       window.renderMathInElement(el, {
         delimiters: [
           { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false }
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true }
         ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "option"],
         throwOnError: false
       });
+      return;
+    }
+    if (window.katex && typeof window.katex.renderToString === "function") {
+      renderKatexFallback(el);
+      return;
+    }
+    if (attempt < 15) {
+      window.setTimeout(() => renderKatexIn(el, attempt + 1), 200);
     }
   } catch (_) {}
 }
@@ -400,7 +466,7 @@ export async function mountTheoryHub({
     const legend = topic.diagramType ? TEXTBOOK_DIAGRAM_LEGENDS[topic.diagramType] || "" : "";
     const diagHtml =
       topic.diagramPath
-        ? `<div class="diag"><img src="./${escapeHtml(topic.diagramPath)}?v=12.1" alt="${escapeHtml(topic.diagramCaption || topic.title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;" /><div class="cap">${escapeHtml(topic.diagramCaption || "")}</div></div>`
+        ? `<div class="diag"><img src="./${escapeHtml(topic.diagramPath)}?v=12.3" alt="${escapeHtml(topic.diagramCaption || topic.title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;" /><div class="cap">${escapeHtml(topic.diagramCaption || "")}</div></div>`
         : topic.diagramType && topic.diagramType !== "none"
         ? `<div class="diag">${renderTextbookDiagramSvg(topic.diagramType)}<div class="cap">${escapeHtml(topic.diagramCaption || "")}</div>${legend ? `<div class="legend">${escapeHtml(legend)}</div>` : ""}</div>`
         : "";
@@ -414,7 +480,7 @@ export async function mountTheoryHub({
 <html><head><meta charset="UTF-8" /><title>Ch ${topic.chapterNo} · ${escapeHtml(topic.title)} — Subhajit Das</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','option'],throwOnError:false});"></script>
 <style>
   @page { size: A4; margin: 12mm; }
   body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #0f172a; line-height: 1.55; max-width: 790px; margin: 0 auto; padding: 14px; }
@@ -566,7 +632,7 @@ export async function mountTheoryHub({
                               <span class="theory-diag-ribbon">&#128208; Realistic Studio Physics Diagram</span>
                               <button type="button" class="th-zoom-btn" data-zoom-id="${escapeHtml(t.id)}">&#128269; Zoom HD</button>
                             </div>
-                            <img src="./${escapeHtml(t.diagramPath)}?v=12.1" alt="${escapeHtml(t.diagramCaption || t.title)}" loading="lazy" class="th-clickable-diag" data-zoom-id="${escapeHtml(t.id)}" />
+                            <img src="./${escapeHtml(t.diagramPath)}?v=12.3" alt="${escapeHtml(t.diagramCaption || t.title)}" loading="lazy" class="th-clickable-diag" data-zoom-id="${escapeHtml(t.id)}" />
                             <div class="theory-diag-cap">${escapeHtml(t.diagramCaption || "")}</div>
                           </div>`
                         : t.diagramType && t.diagramType !== "none"

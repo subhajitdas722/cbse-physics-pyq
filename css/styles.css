@@ -6716,3 +6716,102 @@ body.dark-mode .theory-diag-studio,
 @media (max-width: 640px) {
   .theory-cards-grid-v104 { grid-template-columns: 1fr !important; }
 }
+
+
+/* === DEDICATED NCERT & EXEMPLAR HUB (v12.3) === */
+.ncert-hero-banner {
+  background: linear-gradient(135deg, #0f766e 0%, #0369a1 52%, #1d4ed8 100%) !important;
+  color: #ffffff;
+}
+.ncert-source-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 10px;
+}
+.ncert-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.ncert-inline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ncert-select {
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border, #cbd5e1);
+  background: var(--card, #ffffff);
+  color: var(--text, #0f172a);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.ncert-results-bar {
+  font-size: 0.88rem;
+  color: var(--muted, #475569);
+  margin: 6px 0 12px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(15, 118, 110, 0.07);
+}
+.ncert-topic-line {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f766e;
+  margin: 4px 0 8px;
+}
+.ncert-q-body {
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+.ncert-diag-wrap {
+  text-align: center;
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: #ffffff;
+}
+.ncert-diag-wrap img {
+  max-width: 100%;
+  max-height: 320px;
+  height: auto;
+  border-radius: 8px;
+}
+.ncert-diag-cap {
+  font-size: 0.82rem;
+  color: var(--muted, #475569);
+  margin-top: 6px;
+  font-style: italic;
+}
+.ncert-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ncert-sol-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border-left: 4px solid #10b981;
+  background: rgba(16, 185, 129, 0.07);
+}
+.ncert-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 20px 0 10px;
+  flex-wrap: wrap;
+}
+.ncert-page-info {
+  font-size: 0.88rem;
+  color: var(--muted, #475569);
+}

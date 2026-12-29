@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=12.1";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.1";
+import * as fbService from "./firebase-service.js?v=12.3";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.3";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -7,24 +7,25 @@ import {
   getQuestionHint,
   getLinkedQuestionsForFormula,
   getFormulaById
-} from "./physics-vault.js?v=12.1";
-import { createMockTestController } from "./mock-test.js?v=12.1";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.1";
+} from "./physics-vault.js?v=12.3";
+import { createMockTestController } from "./mock-test.js?v=12.3";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.3";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=12.1";
+} from "./pro-features.js?v=12.3";
 import {
   openDailyRevisionQueueModal,
   openNumericalTrainerModal,
   openStudyPlannerModal,
   openCheatSheetModal,
   openFocusTimerModal
-} from "./board-mastery-suite.js?v=12.1";
-import { mountTheoryHub } from "./theory-hub.js?v=12.1";
-import { mountBoardBoosters } from "./board-boosters.js?v=12.1";
+} from "./board-mastery-suite.js?v=12.3";
+import { mountTheoryHub } from "./theory-hub.js?v=12.3";
+import { mountNcertHub } from "./ncert-hub.js?v=12.3";
+import { mountBoardBoosters } from "./board-boosters.js?v=12.3";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -35,14 +36,14 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=12.1";
+} from "./ai-tutor.js?v=12.3";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
   mountDiagramDrillView,
   mountAudioRevisionView,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=12.1";
+} from "./student-tools.js?v=12.3";
 
 const {
   USE_FIREBASE,
@@ -154,6 +155,8 @@ const els = {
 
   viewDashboard: document.getElementById("viewDashboard"),
   viewQuestions: document.getElementById("viewQuestions"),
+  viewNcert: document.getElementById("viewNcert"),
+  ncertHubRoot: document.getElementById("ncertHubRoot"),
   viewMockTest: document.getElementById("viewMockTest"),
   viewVault: document.getElementById("viewVault"),
   viewTheory: document.getElementById("viewTheory"),
@@ -1202,6 +1205,7 @@ function switchView(viewName, opts = {}) {
   state.activeView = viewName;
   els.viewDashboard.classList.toggle("hidden", viewName !== "dashboard");
   els.viewQuestions.classList.toggle("hidden", viewName !== "questions");
+  if (els.viewNcert) els.viewNcert.classList.toggle("hidden", viewName !== "ncert");
   els.viewMockTest.classList.toggle("hidden", viewName !== "mocktest");
   els.viewVault.classList.toggle("hidden", viewName !== "vault");
   if (els.viewTheory) els.viewTheory.classList.toggle("hidden", viewName !== "theory");
@@ -1220,6 +1224,36 @@ function switchView(viewName, opts = {}) {
   } else if (viewName === "questions") {
     renderChapterSidebar();
     renderQuestions();
+  } else if (viewName === "ncert") {
+    mountNcertHub({
+      containerEl: els.ncertHubRoot,
+      getQuestions: () => state.questions,
+      getRecords: () => state.records,
+      formatRichText,
+      escapeHtml,
+      showToast,
+      onAskAiQuestion: openAiForQuestion,
+      onUpdateRecord: async (qid, patch) => {
+        const cur = state.records[qid] || {};
+        const nextRec = { ...cur, ...patch };
+        state.records[qid] = nextRec;
+        if (patch.status === "solved" && cur.status !== "solved") {
+          incrementTodaySolvedCount();
+        }
+        if (state.user) {
+          await saveUserRecord(state.user.uid, qid, patch, computeSummaryCounts());
+        }
+        showToast(
+          patch.status === "solved"
+            ? "Marked as Solved!"
+            : patch.bookmarked === true
+            ? "Added to Bookmarks!"
+            : patch.bookmarked === false
+            ? "Removed from Bookmarks."
+            : "Progress updated."
+        );
+      }
+    });
   } else if (viewName === "mocktest") {
     if (!mockController) {
       mockController = createMockTestController({
@@ -2048,7 +2082,11 @@ function applyFilters(resetPage = true) {
     if (topic && q.topic !== topic) return false;
     if (year && String(q.year) !== year) return false;
     const examType = els.filterExamType ? els.filterExamType.value : "";
-    if (examType && q.exam_type !== examType) return false;
+    if (examType) {
+      if (q.exam_type !== examType) return false;
+    } else if (!state.activeAssignment && !state.activeFormulaFilter) {
+      if (q.exam_type === "NCERT Exercise" || q.exam_type === "NCERT Exemplar") return false;
+    }
     if (setVal) {
       const qSets = Array.isArray(q.all_sets) && q.all_sets.length ? q.all_sets : [q.set_code];
       if (String(q.year) !== setYr || q.exam_type !== setEt || !qSets.includes(setCode)) return false;
@@ -2206,7 +2244,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=12.1`
+        ? `./${q.diagram_path}?v=12.3`
         : null;
 
       const diagramHtml = imgUrl

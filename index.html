@@ -12,7 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./css/styles.css?v=12.1" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="./css/styles.css?v=12.3" />
 </head>
 <body>
   <!-- ====================================================================
@@ -160,6 +161,7 @@
         <nav class="view-switcher" aria-label="Portal sections">
           <button type="button" class="view-tab-btn active" data-view="dashboard">Dashboard</button>
           <button type="button" class="view-tab-btn" data-view="questions">PYQ Bank</button>
+          <button type="button" class="view-tab-btn" data-view="ncert">&#128218; NCERT &amp; Exemplar</button>
           <button type="button" class="view-tab-btn" data-view="mocktest">Mock Test</button>
           <button type="button" class="view-tab-btn" data-view="vault">Formula Vault</button>
           <button type="button" class="view-tab-btn" data-view="theory">&#128214; Theory</button>
@@ -463,13 +465,11 @@
             <div class="field">
               <label for="filterExamType">Exam Type</label>
               <select id="filterExamType">
-                <option value="">All Exams (Board + SQP + APQ + NCERT)</option>
+                <option value="">All Board, SQP &amp; APQ Exams</option>
                 <option value="Main">Main Board (46 Sets)</option>
                 <option value="Compartment">Compartment (12 Sets)</option>
                 <option value="SQP">Official CBSE SQP (2025–27)</option>
                 <option value="APQ">Additional Practice Qs (APQ Set 1 &amp; 2)</option>
-                <option value="NCERT Exercise">NCERT Exercise (All 14 Ch)</option>
-                <option value="NCERT Exemplar">NCERT Exemplar (All 14 Ch)</option>
               </select>
             </div>
             <div class="field">
@@ -537,6 +537,11 @@
       </main>
     </section>
 
+    <!-- VIEW 2B: DEDICATED NCERT EXERCISES & NCERT EXEMPLAR HUB -->
+    <section id="viewNcert" class="page-view-wrap hidden">
+      <div id="ncertHubRoot"></div>
+    </section>
+
     <!-- VIEW 3: AI-POWERED TIMED CBSE BOARD MOCK TEST SIMULATOR -->
     <section id="viewMockTest" class="page-view-wrap hidden">
       <div id="mockTestRoot"></div>
@@ -575,6 +580,10 @@
         <span class="mb-ico">&#9776;</span>
         <span>PYQs</span>
       </button>
+      <button type="button" class="mb-nav-btn" data-mb-nav="ncert">
+        <span class="mb-ico">&#128218;</span>
+        <span>NCERT</span>
+      </button>
       <button type="button" class="mb-nav-btn" data-mb-nav="mocktest">
         <span class="mb-ico">&#9201;</span>
         <span>Mock</span>
@@ -603,6 +612,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/app.js?v=12.1"></script>
+  <script type="module" src="./js/app.js?v=12.3"></script>
 </body>
 </html>

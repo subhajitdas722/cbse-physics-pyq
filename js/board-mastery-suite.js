@@ -130,7 +130,7 @@ export function openDailyRevisionQueueModal({ questions = [], records = {}, esca
 
       <div class="srs-card-box">
         <div class="srs-q-text">${q.question_text}</div>
-        ${q.diagram_path ? `<div style="text-align:center;margin:10px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=9.0" alt="Exam Figure" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border);background:#fff;padding:4px;" /></div>` : ""}
+        ${q.diagram_path ? `<div style="text-align:center;margin:10px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=12.8" alt="Exam Figure" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border);background:#fff;padding:4px;" /></div>` : ""}
 
         ${
           !revealed

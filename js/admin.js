@@ -17,10 +17,10 @@ import {
   fetchCustomDiagrams,
   saveCustomDiagram,
   deleteCustomDiagram
-} from "./firebase-service.js?v=12.7";
-import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=12.7";
+} from "./firebase-service.js?v=12.8";
+import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=12.8";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=12.7";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=12.8";
 
 const state = {
   user: null,

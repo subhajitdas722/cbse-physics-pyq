@@ -3,7 +3,7 @@
  * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.8)
  */
 
-import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=12.7";
+import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=12.8";
 import {
   saveExamSubmission,
   fetchStudentExamSubmissions,
@@ -11,8 +11,8 @@ import {
   saveGeneratedPaper,
   fetchGeneratedPaperByCode,
   fetchUserGeneratedPapers
-} from "./firebase-service.js?v=12.7";
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=12.7";
+} from "./firebase-service.js?v=12.8";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=12.8";
 
 export const TEACHER_BRAND = {
   name: "SUBHAJIT DAS",
@@ -1459,7 +1459,54 @@ export function mountCustomExamHub({
     });
   }
 
-  function renderActiveExam(bodyEl) {
+  
+// v12.8: Shared KaTeX math renderer (handles $...$ and $$...$$ with fallback & retry)
+function renderKatexSafe(el, attempt = 0) {
+  if (!el) return;
+  if (typeof window.renderMathInElement === "function") {
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true }
+        ],
+        throwOnError: false,
+        strict: false,
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+      });
+      return;
+    } catch (_) {}
+  }
+  if (window.katex && typeof window.katex.renderToString === "function") {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.includes("$")) {
+        const p = n.parentElement;
+        if (p && !p.closest(".katex, script, style, textarea, pre, code")) nodes.push(n);
+      }
+    }
+    for (const tn of nodes) {
+      const html = tn.nodeValue.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, disp, inl) => {
+        try {
+          return window.katex.renderToString(disp || inl, { displayMode: !!disp, throwOnError: false, strict: false });
+        } catch (_) { return m; }
+      });
+      if (html !== tn.nodeValue) {
+        const span = document.createElement("span");
+        span.innerHTML = html;
+        tn.replaceWith(...span.childNodes);
+      }
+    }
+    return;
+  }
+  if (attempt < 15) setTimeout(() => renderKatexSafe(el, attempt + 1), 200);
+}
+
+function renderActiveExam(bodyEl) {
     const p = currentPaper;
     const normQs = orderPaperByCbseProforma((p.questions || []).map(normalizeMcqQuestion));
     const mcqQs = normQs.filter((q) => q.type === "mcq" || q.type === "ar");
@@ -1693,6 +1740,7 @@ export function mountCustomExamHub({
         btn.innerHTML = "&#10024; Submit Answer Copy for AI Check &amp; Teacher Verification";
       }
     });
+    renderKatexSafe(bodyEl);
   }
 
   function renderScriptsInbox(bodyEl) {

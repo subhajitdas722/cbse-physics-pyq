@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=12.7";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.7";
+import * as fbService from "./firebase-service.js?v=12.8";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.8";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -10,25 +10,25 @@ import {
   CHAPTER_VISUAL_THEMES,
   FORMULA_CONCEPT_VISUALS,
   renderFormulaMath
-} from "./physics-vault.js?v=12.7";
-import { createMockTestController } from "./mock-test.js?v=12.7";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.7";
+} from "./physics-vault.js?v=12.8";
+import { createMockTestController } from "./mock-test.js?v=12.8";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.8";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=12.7";
+} from "./pro-features.js?v=12.8";
 import {
   openDailyRevisionQueueModal,
   openNumericalTrainerModal,
   openStudyPlannerModal,
   openCheatSheetModal,
   openFocusTimerModal
-} from "./board-mastery-suite.js?v=12.7";
-import { mountTheoryHub } from "./theory-hub.js?v=12.7";
-import { mountNcertHub } from "./ncert-hub.js?v=12.7";
-import { mountBoardBoosters } from "./board-boosters.js?v=12.7";
+} from "./board-mastery-suite.js?v=12.8";
+import { mountTheoryHub } from "./theory-hub.js?v=12.8";
+import { mountNcertHub } from "./ncert-hub.js?v=12.8";
+import { mountBoardBoosters } from "./board-boosters.js?v=12.8";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -39,7 +39,7 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=12.7";
+} from "./ai-tutor.js?v=12.8";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
@@ -47,7 +47,7 @@ import {
   mountAudioRevisionView,
   equationToSpeech,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=12.7";
+} from "./student-tools.js?v=12.8";
 
 const {
   USE_FIREBASE,
@@ -968,7 +968,7 @@ function renderVaultView() {
         };
         return `
           <div class="vault-chapter-section">
-            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=12.7')">
+            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=12.8')">
               <div class="vf-banner-content">
                 <span class="vault-unit-pill">&#10024; ${escapeHtml(ch.unit)}</span>
                 <h3>Ch ${String(no).padStart(2, "0")}: ${escapeHtml(ch.name)}</h3>
@@ -1000,8 +1000,8 @@ function renderVaultView() {
 
                         ${
                           visual
-                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=12.7" title="Click to zoom HD diagram">
-                                <img src="${escapeHtml(visual.src)}?v=12.7" alt="${escapeHtml(visual.cap)}" loading="lazy" />
+                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=12.8" title="Click to zoom HD diagram">
+                                <img src="${escapeHtml(visual.src)}?v=12.8" alt="${escapeHtml(visual.cap)}" loading="lazy" />
                                 <div class="vf-visual-cap"><span>&#128208; ${escapeHtml(visual.cap)}</span><span class="vf-zoom-tag">&#128269; Zoom</span></div>
                               </div>`
                             : ""
@@ -2163,6 +2163,53 @@ function getMarksBadgeClass(marks) {
   return "badge-blue";
 }
 
+
+// v12.8: Shared KaTeX math renderer (handles $...$ and $$...$$ with fallback & retry)
+function renderKatexSafe(el, attempt = 0) {
+  if (!el) return;
+  if (typeof window.renderMathInElement === "function") {
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true }
+        ],
+        throwOnError: false,
+        strict: false,
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+      });
+      return;
+    } catch (_) {}
+  }
+  if (window.katex && typeof window.katex.renderToString === "function") {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.includes("$")) {
+        const p = n.parentElement;
+        if (p && !p.closest(".katex, script, style, textarea, pre, code")) nodes.push(n);
+      }
+    }
+    for (const tn of nodes) {
+      const html = tn.nodeValue.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, disp, inl) => {
+        try {
+          return window.katex.renderToString(disp || inl, { displayMode: !!disp, throwOnError: false, strict: false });
+        } catch (_) { return m; }
+      });
+      if (html !== tn.nodeValue) {
+        const span = document.createElement("span");
+        span.innerHTML = html;
+        tn.replaceWith(...span.childNodes);
+      }
+    }
+    return;
+  }
+  if (attempt < 15) setTimeout(() => renderKatexSafe(el, attempt + 1), 200);
+}
+
 function renderQuestions() {
   const total = state.filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -2276,7 +2323,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=12.7`
+        ? `./${q.diagram_path}?v=12.8`
         : null;
 
       const diagramHtml = imgUrl
@@ -2460,6 +2507,8 @@ function renderQuestions() {
       `;
     })
     .join("");
+
+  renderKatexSafe(els.questionList);
 
   if (totalPages > 1) {
     els.pagination.innerHTML = `

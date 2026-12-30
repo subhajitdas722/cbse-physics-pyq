@@ -8,8 +8,8 @@
  * + Embedded AI Mock Coach & Post-Exam AI Analysis
  */
 
-import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=12.7";
-import { mountCustomExamHub } from "./custom-exam.js?v=12.7";
+import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=12.8";
+import { mountCustomExamHub } from "./custom-exam.js?v=12.8";
 
 const MOCK_HISTORY_KEY = "cbse_phy_mock_history_v5";
 
@@ -288,7 +288,54 @@ export function createMockTestController({
     renderExamScreen();
   }
 
-  function renderExamScreen() {
+  
+// v12.8: Shared KaTeX math renderer (handles $...$ and $$...$$ with fallback & retry)
+function renderKatexSafe(el, attempt = 0) {
+  if (!el) return;
+  if (typeof window.renderMathInElement === "function") {
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true }
+        ],
+        throwOnError: false,
+        strict: false,
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+      });
+      return;
+    } catch (_) {}
+  }
+  if (window.katex && typeof window.katex.renderToString === "function") {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.includes("$")) {
+        const p = n.parentElement;
+        if (p && !p.closest(".katex, script, style, textarea, pre, code")) nodes.push(n);
+      }
+    }
+    for (const tn of nodes) {
+      const html = tn.nodeValue.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, disp, inl) => {
+        try {
+          return window.katex.renderToString(disp || inl, { displayMode: !!disp, throwOnError: false, strict: false });
+        } catch (_) { return m; }
+      });
+      if (html !== tn.nodeValue) {
+        const span = document.createElement("span");
+        span.innerHTML = html;
+        tn.replaceWith(...span.childNodes);
+      }
+    }
+    return;
+  }
+  if (attempt < 15) setTimeout(() => renderKatexSafe(el, attempt + 1), 200);
+}
+
+function renderExamScreen() {
     const q = session.paper[session.idx];
     const mcq = parseMcq(q);
     const chosen = session.answers[session.idx] || "";
@@ -325,7 +372,7 @@ export function createMockTestController({
 
           ${
             q.diagram_path
-              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=12.7" alt="Exam figure" style="max-height:280px;" /></div>`
+              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=12.8" alt="Exam figure" style="max-height:280px;" /></div>`
               : ""
           }
 
@@ -454,6 +501,7 @@ export function createMockTestController({
     });
     containerEl.querySelector("#mockSubmitBtn").addEventListener("click", submitExam);
     containerEl.querySelector("#mockExitBtn").addEventListener("click", renderLobby);
+    renderKatexSafe(containerEl);
   }
 
   function submitExam() {
@@ -593,6 +641,7 @@ export function createMockTestController({
     });
 
     containerEl.querySelector("#newMockBtn").addEventListener("click", renderLobby);
+    renderKatexSafe(containerEl);
   }
 
   return { mount: renderLobby, renderLobby };

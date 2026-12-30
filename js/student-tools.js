@@ -7,7 +7,7 @@
  *  4. Hands-Free Audio Revision Mode (Web Speech API)
  */
 
-import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=12.6";
+import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=12.7";
 import {
   TTS_VOICES,
   getSelectedTtsVoice,
@@ -17,14 +17,14 @@ import {
   pauseHumanAiVoice,
   resumeHumanAiVoice,
   setHumanAiVoiceRate
-} from "./ai-tutor.js?v=12.6";
+} from "./ai-tutor.js?v=12.7";
 
 const BLITZ_BEST_KEY = "cbse_phy_blitz_best_v52";
 const FLASH_MASTERED_KEY = "cbse_phy_flash_mastered_v52";
 const SCRATCHPAD_KEY = "cbse_phy_scratchpad_v52";
 
 /* ============================================================================
-   HELPER: FLATTEN ALL 73 FORMULAS
+   HELPER: FLATTEN ALL 126 FORMULAS
    ============================================================================ */
 function getAllFormulasFlat(chapterFilter = "") {
   const list = [];

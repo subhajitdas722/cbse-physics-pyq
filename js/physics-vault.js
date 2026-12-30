@@ -1,6 +1,6 @@
 /**
  * CBSE Class XII Physics (042) — Ultimate Colourful Formula, Derivation & Practical Viva Vault (v5.1)
- * 98+ Board-Essential Formulas across all 14 NCERT Chapters with:
+ * 126 Board-Essential Formulas across all 14 NCERT Chapters (v12.7) with:
  *  - Unit/Chapter vibrant colour themes
  *  - Variables & SI units
  *  - "When to Use / Board Exam Tip"
@@ -69,6 +69,30 @@ export const CHAPTER_FORMULAS = {
         units: "λ (C m⁻¹), σ (C m⁻²); Inside hollow shell: E = 0",
         whenToUse: "Plane sheet field is independent of distance r; outside spherical shell behaves like point charge at centre.",
         keywords: ["infinite", "wire", "sheet", "shell", "hollow", "linear charge", "surface charge"]
+      },
+      {
+        id: "ch1_dipole_pe",
+        label: "Potential Energy & Work Done in Rotating Dipole",
+        eq: "U = −p · E = −pE cosθ ;  W = pE(cosθ<sub>1</sub> − cosθ<sub>2</sub>)",
+        units: "SI Unit: Joule (J); U = 0 at θ = 90°",
+        whenToUse: "Minimum PE (−pE) at θ = 0° (stable); max PE (+pE) at θ = 180° (unstable); work from 0° to 180° is 2pE.",
+        keywords: ["dipole", "potential energy", "work done", "rotate", "stable", "unstable"]
+      },
+      {
+        id: "ch1_continuous_charge",
+        label: "Continuous Charge Densities (λ, σ, ρ)",
+        eq: "λ = dq / dl ;  σ = dq / dS ;  ρ = dq / dV",
+        units: "λ (C m⁻¹), σ (C m⁻²), ρ (C m⁻³)",
+        whenToUse: "Use λ for charged wires/rings, σ for plates/shells, and ρ for solid non-conducting spheres.",
+        keywords: ["linear charge", "surface charge", "volume charge", "density", "continuous"]
+      },
+      {
+        id: "ch1_gauss_shell",
+        label: "Electric Field of Thin Spherical Shell",
+        eq: "E<sub>out</sub> = kQ / r<sup>2</sup> ;  E<sub>surf</sub> = σ / ε<sub>0</sub> ;  E<sub>in</sub> = 0",
+        units: "Discontinuous jump at r = R; E ∝ 1/r² outside",
+        whenToUse: "Classic CBSE graph question: E = 0 inside hollow shell, jumps to kQ/R² at surface, then falls as 1/r².",
+        keywords: ["spherical shell", "hollow sphere", "inside", "outside", "surface", "gauss"]
       }
     ]
   },
@@ -133,6 +157,38 @@ export const CHAPTER_FORMULAS = {
         units: "ΔU = ½ [C₁C₂/(C₁+C₂)](V₁ − V₂)²",
         whenToUse: "Use when two charged capacitors are connected together; lost energy appears as heat/spark.",
         keywords: ["common potential", "sharing", "loss of energy", "connected together", "uncharged capacitor"]
+      },
+      {
+        id: "ch2_e_v_relation",
+        label: "Electric Field as Negative Potential Gradient",
+        eq: "E = −dV / dr ;  V<sub>B</sub> − V<sub>A</sub> = −∫ E · dr",
+        units: "E is always perpendicular to equipotential surfaces",
+        whenToUse: "Electric field points in the direction of steepest decrease of potential; work on equipotential surface is zero.",
+        keywords: ["equipotential", "gradient", "dV/dr", "potential difference", "perpendicular"]
+      },
+      {
+        id: "ch2_dielectric_slab",
+        label: "Parallel Plate Capacitor with Dielectric Slab (t < d)",
+        eq: "C = ε<sub>0</sub>A / [d − t + (t / K)]",
+        units: "For conducting slab (K → ∞): C = ε₀A / (d − t)",
+        whenToUse: "3M/5M board favourite! For full slab (t = d), C = Kε₀A/d; for metallic foil (t → 0), C is unchanged.",
+        keywords: ["dielectric", "slab", "thickness", "capacitor", "parallel plate", "metallic"]
+      },
+      {
+        id: "ch2_battery_cases",
+        label: "Dielectric Insertion: Battery Connected vs Disconnected",
+        eq: "V const: Q′ = KQ, U′ = KU ;  Q const: V′ = V/K, U′ = U/K",
+        units: "C′ = KC always; E′ = E (ON) vs E′ = E/K (OFF)",
+        whenToUse: "Top CBSE 2M/3M trap! Always check first whether the battery stays connected (V constant) or is disconnected (Q constant).",
+        keywords: ["battery", "disconnected", "connected", "dielectric", "inserted", "energy"]
+      },
+      {
+        id: "ch2_spherical_cap",
+        label: "Isolated Spherical Capacitor & Energy Density",
+        eq: "C = 4πε<sub>0</sub>R ;  u<sub>E</sub> = ½ ε<sub>0</sub> E<sup>2</sup>",
+        units: "u_E in J m⁻³; Earth (R = 6400 km) has C ≈ 711 μF",
+        whenToUse: "Energy in a capacitor is stored in the electric field between plates with uniform energy density ½ε₀E².",
+        keywords: ["energy density", "spherical", "capacitor", "isolated", "stored"]
       }
     ]
   },
@@ -197,6 +253,38 @@ export const CHAPTER_FORMULAS = {
         units: "Null deflection in central galvanometer",
         whenToUse: "Always check if R₁/R₂ = R₃/R₄ in 5-resistor diamond networks—if balanced, remove the middle resistor!",
         keywords: ["wheatstone", "bridge", "galvanometer", "balanced", "null"]
+      },
+      {
+        id: "ch3_vector_ohm",
+        label: "Current Density, Mobility & Vector Ohm's Law",
+        eq: "J = I / A = σ E ;  μ = |v<sub>d</sub>| / E = eτ / m",
+        units: "J in A m⁻²; μ in m² V⁻¹ s⁻¹; σ = 1/ρ",
+        whenToUse: "J = σE is the microscopic (vector) form of Ohm's law; mobility μ is always positive for both electrons and holes.",
+        keywords: ["current density", "mobility", "vector", "conductivity", "drift"]
+      },
+      {
+        id: "ch3_temp_coeff",
+        label: "Temperature Dependence of Resistance & Resistivity",
+        eq: "R<sub>T</sub> = R<sub>0</sub>[1 + α(T − T<sub>0</sub>)] ;  ρ<sub>T</sub> = ρ<sub>0</sub>(1 + αΔT)",
+        units: "α in K⁻¹ or °C⁻¹; α > 0 (metals), α < 0 (semiconductors)",
+        whenToUse: "For metals τ decreases with T so ρ rises; for semiconductors n rises exponentially with T so ρ drops (negative α).",
+        keywords: ["temperature", "resistivity", "alpha", "nichrome", "manganin", "semiconductor"]
+      },
+      {
+        id: "ch3_power_heat",
+        label: "Electrical Power, Joule Heat & Max Power Transfer",
+        eq: "P = VI = I<sup>2</sup>R = V<sup>2</sup>/R ;  P<sub>max</sub> = E<sup>2</sup>/(4r) at R = r",
+        units: "SI Unit: Watt (W); 1 kWh = 3.6 × 10⁶ J",
+        whenToUse: "Use I²R for series bulbs (higher R glows brighter) and V²/R for parallel bulbs (lower R glows brighter).",
+        keywords: ["power", "joule", "heat", "bulb", "series", "parallel", "maximum power"]
+      },
+      {
+        id: "ch3_meter_bridge",
+        label: "Meter Bridge Unknown Resistance Formula",
+        eq: "S = R · (100 − l) / l",
+        units: "l in cm from zero end; works on balanced Wheatstone bridge",
+        whenToUse: "Keep balance point near 50 cm to minimise percentage error; constantan/manganin wire avoids temperature drift.",
+        keywords: ["meter bridge", "balance point", "null point", "jockey", "wheatstone"]
       }
     ]
   },
@@ -261,6 +349,38 @@ export const CHAPTER_FORMULAS = {
         units: "Current sensitivity I_s = NBA/k; Voltage sensitivity V_s = NBA/(kR)",
         whenToUse: "Ammeter: LOW shunt S in parallel. Voltmeter: HIGH resistance R in series. Doubling N doubles I_s but V_s stays same if R doubles.",
         keywords: ["galvanometer", "ammeter", "voltmeter", "shunt", "sensitivity", "conversion"]
+      },
+      {
+        id: "ch4_wire_force",
+        label: "Magnetic Force on Current-Carrying Conductor",
+        eq: "F = I (L × B) = I L B sinθ",
+        units: "SI Unit: Newton (N); Direction by Fleming's Left-Hand Rule",
+        whenToUse: "Zero force when wire is parallel to B (θ = 0° or 180°); net force on any closed loop in uniform B is zero.",
+        keywords: ["conductor", "force", "magnetic field", "wire", "current carrying"]
+      },
+      {
+        id: "ch4_axis_loop",
+        label: "Magnetic Field on Axis & Centre of Circular Loop",
+        eq: "B<sub>axis</sub> = μ<sub>0</sub>NIR<sup>2</sup> / [2(R<sup>2</sup> + x<sup>2</sup>)<sup>3/2</sup>] ;  B<sub>c</sub> = μ<sub>0</sub>NI / (2R)",
+        units: "SI Unit: Tesla (T); For x ≫ R: B ≈ (μ₀/4π)(2m/x³)",
+        whenToUse: "Direction along axis via Right-Hand Thumb Rule; at x = 0 it reduces to centre formula μ₀NI/(2R).",
+        keywords: ["circular loop", "axis", "centre", "biot savart", "coil", "radius"]
+      },
+      {
+        id: "ch4_helical_pitch",
+        label: "Velocity Selector & Helical Path Pitch",
+        eq: "v = E / B ;  p = v<sub>∥</sub> T = (2πm v cosθ) / (qB)",
+        units: "Radius of helix r = (mv sinθ)/(qB); T = 2πm/(qB)",
+        whenToUse: "When charge enters B at angle θ (≠ 0°, 90°), path is a helix; in crossed E ⊥ B, undeflected particles have v = E/B.",
+        keywords: ["helix", "helical", "pitch", "velocity selector", "crossed", "undeflected"]
+      },
+      {
+        id: "ch4_ammeter_voltmeter",
+        label: "Galvanometer to Ammeter (Shunt) & Voltmeter",
+        eq: "S = I<sub>g</sub> G / (I − I<sub>g</sub>) ;  R<sub>s</sub> = (V / I<sub>g</sub>) − G",
+        units: "Ideal ammeter: R = 0; Ideal voltmeter: R = ∞",
+        whenToUse: "Ammeter = low-resistance shunt S in parallel; Voltmeter = high resistance R_s in series. Very common 2M/3M numerical!",
+        keywords: ["ammeter", "voltmeter", "shunt", "galvanometer", "conversion", "range"]
       }
     ]
   },
@@ -301,6 +421,38 @@ export const CHAPTER_FORMULAS = {
         units: "Diamagnetic χ is independent of temperature T",
         whenToUse: "Diamagnets are weakly repelled (field lines expelled); Paramagnets weakly attracted; Ferromagnets strongly attracted.",
         keywords: ["curie", "diamagnetic", "paramagnetic", "ferromagnetic", "temperature", "field lines"]
+      },
+      {
+        id: "ch5_dipole_torque",
+        label: "Torque & Potential Energy of Magnetic Dipole in B",
+        eq: "τ = m × B = mB sinθ ;  U = −mB cosθ",
+        units: "m in A m² or J T⁻¹; W = mB(cosθ₁ − cosθ₂)",
+        whenToUse: "Exact magnetic analogue of electric dipole: θ = 0° is stable equilibrium (U = −mB), θ = 180° is unstable (U = +mB).",
+        keywords: ["magnetic dipole", "torque", "potential energy", "bar magnet", "work"]
+      },
+      {
+        id: "ch5_current_dipole",
+        label: "Dipole Moment of Current Loop & Revolving Electron",
+        eq: "m = N I A ;  m<sub>e</sub> = e v r / 2 = (e / 2m<sub>e</sub>) L",
+        units: "Bohr magneton μ_B = 9.27 × 10⁻²⁴ A m²",
+        whenToUse: "Gyromagnetic ratio e/(2m_e) = 8.8 × 10¹⁰ C kg⁻¹; for an electron, magnetic moment m_e is opposite to angular momentum L.",
+        keywords: ["bohr magneton", "dipole moment", "revolving electron", "angular momentum", "loop"]
+      },
+      {
+        id: "ch5_susceptibility",
+        label: "Magnetic Field B, Intensity H, Permeability & χ",
+        eq: "B = μ<sub>0</sub>(H + M) = μH ;  μ<sub>r</sub> = 1 + χ ;  χ = M / H",
+        units: "H and M in A m⁻¹; χ and μ_r are dimensionless",
+        whenToUse: "Relates magnetising field H to total field B inside a solenoid core; if χ is given, find μ_r = 1 + χ directly.",
+        keywords: ["susceptibility", "permeability", "magnetisation", "intensity", "chi"]
+      },
+      {
+        id: "ch5_dia_para_ferro",
+        label: "Dia-, Para- & Ferromagnetic Classification",
+        eq: "Dia: −1 ≤ χ &lt; 0 ;  Para: 0 &lt; χ ≪ 1 ;  Ferro: χ ≫ 1",
+        units: "Superconductor (perfect diamagnet): χ = −1, μ_r = 0",
+        whenToUse: "Diamagnets are weakly repelled (T-independent); paramagnets obey Curie's law (χ ∝ 1/T); ferromagnets form domains.",
+        keywords: ["diamagnetic", "paramagnetic", "ferromagnetic", "superconductor", "meissner", "domain"]
       }
     ]
   },
@@ -357,6 +509,30 @@ export const CHAPTER_FORMULAS = {
         units: "Peak EMF ε₀ = NBAω; ω = 2πf",
         whenToUse: "Flux is maximum when plane is perpendicular to B, while EMF is maximum when plane is parallel to B.",
         keywords: ["generator", "ac generator", "armature", "slip rings", "peak emf", "rotating coil"]
+      },
+      {
+        id: "ch6_induced_charge",
+        label: "Induced Current & Total Induced Charge",
+        eq: "I = |ε| / R = (N / R) |dΦ / dt| ;  q = N |ΔΦ| / R",
+        units: "q in Coulomb (C) — independent of time taken Δt!",
+        whenToUse: "Famous CBSE MCQ trap: induced EMF & current depend on how fast flux changes, but total induced charge q = N|ΔΦ|/R does NOT depend on time!",
+        keywords: ["induced charge", "induced current", "flux change", "independent of time", "coil"]
+      },
+      {
+        id: "ch6_inductor_combo",
+        label: "Inductors in Series & Parallel (No Mutual Coupling)",
+        eq: "L<sub>s</sub> = L<sub>1</sub> + L<sub>2</sub> ;  1 / L<sub>p</sub> = 1 / L<sub>1</sub> + 1 / L<sub>2</sub>",
+        units: "SI Unit: Henry (H); With coupling M: L_s = L₁ + L₂ ± 2M",
+        whenToUse: "Inductors combine just like resistors when placed far apart (M = 0).",
+        keywords: ["inductor", "series", "parallel", "equivalent inductance", "henry"]
+      },
+      {
+        id: "ch6_eddy_lenz",
+        label: "Lenz's Law & Mechanical-to-Electrical Power",
+        eq: "F = B<sup>2</sup>l<sup>2</sup>v / R ;  P<sub>mech</sub> = Fv = B<sup>2</sup>l<sup>2</sup>v<sup>2</sup> / R = P<sub>Joule</sub>",
+        units: "Proves Lenz's law is a direct consequence of Conservation of Energy",
+        whenToUse: "Use for sliding-rod-on-rails numericals: mechanical work done to pull the rod equals Joule heat dissipated in R.",
+        keywords: ["lenz", "conservation of energy", "sliding rod", "power", "rails", "motional"]
       }
     ]
   },
@@ -413,6 +589,38 @@ export const CHAPTER_FORMULAS = {
         units: "Step-up: N_s > N_p (V_s > V_p, I_s < I_p); Works ONLY on AC",
         whenToUse: "Know the 4 energy losses: flux leakage, copper (I²R) loss, eddy current (laminated core), hysteresis (soft iron).",
         keywords: ["transformer", "step-up", "step-down", "primary", "secondary", "eddy", "hysteresis", "turns"]
+      },
+      {
+        id: "ch7_avg_ac",
+        label: "Mean (Average) Value of AC Over Half & Full Cycle",
+        eq: "I<sub>avg(half)</sub> = 2I<sub>0</sub> / π ≈ 0.637 I<sub>0</sub> ;  I<sub>avg(full)</sub> = 0",
+        units: "DC ammeter reads zero on AC; hot-wire ammeter reads I_rms",
+        whenToUse: "Always distinguish I_rms = 0.707 I₀ from I_avg(half) = 0.637 I₀; full-cycle average of sinusoidal AC is strictly zero.",
+        keywords: ["average value", "mean value", "half cycle", "rms", "peak", "ac"]
+      },
+      {
+        id: "ch7_pure_rlc",
+        label: "Phase Relations in Pure R, Pure L & Pure C Circuits",
+        eq: "Pure R: φ = 0 ;  Pure L: V leads I by π/2 ;  Pure C: I leads V by π/2",
+        units: "Average power in pure L or pure C is P_avg = 0",
+        whenToUse: "Mnemonic: CIVIL (in C, I leads V; in L, V leads I). Pure L and pure C draw wattless current with zero power loss.",
+        keywords: ["phase", "pure inductor", "pure capacitor", "leads", "lags", "phasor"]
+      },
+      {
+        id: "ch7_q_factor",
+        label: "Quality Factor (Sharpness of Resonance) & Bandwidth",
+        eq: "Q = ω<sub>0</sub>L / R = (1 / R)√(L / C) = ω<sub>0</sub> / (2Δω)",
+        units: "Dimensionless; higher Q → sharper resonance & better tuning",
+        whenToUse: "Lower resistance R gives higher Q and sharper current peak; at resonance V_L = V_C = Q · V_source.",
+        keywords: ["quality factor", "q factor", "sharpness", "bandwidth", "resonance", "tuning"]
+      },
+      {
+        id: "ch7_wattless",
+        label: "Wattless Current & Active Power Component",
+        eq: "I<sub>wattless</sub> = I<sub>rms</sub> sinφ ;  I<sub>active</sub> = I<sub>rms</sub> cosφ",
+        units: "Power factor cosφ = R / Z (0 ≤ cosφ ≤ 1)",
+        whenToUse: "Wattless current consumes zero average power over a cycle (e.g., choke coil in AC circuits).",
+        keywords: ["wattless", "power factor", "choke", "active", "cos phi"]
       }
     ]
   },
@@ -453,6 +661,38 @@ export const CHAPTER_FORMULAS = {
         units: "Wavelength λ decreases left→right; Energy hν increases left→right",
         whenToUse: "Memorize 1 production source & 1 use for each band (e.g., Microwaves: RADAR/ovens; IR: greenhouse/remotes; UV: LASIK/water purifier).",
         keywords: ["spectrum", "microwave", "infrared", "ultraviolet", "x-ray", "gamma", "radio", "wavelength"]
+      },
+      {
+        id: "ch8_ampere_maxwell",
+        label: "Ampere-Maxwell Circuital Law",
+        eq: "∮ B · dl = μ<sub>0</sub>(I<sub>c</sub> + ε<sub>0</sub> dΦ<sub>E</sub> / dt)",
+        units: "I_c + I_d is continuous everywhere across capacitor & wires",
+        whenToUse: "Resolves the inconsistency of Ampere's law inside a charging capacitor: outside I_c ≠ 0, I_d = 0; between plates I_c = 0, I_d = I_c.",
+        keywords: ["ampere maxwell", "displacement current", "charging capacitor", "continuity"]
+      },
+      {
+        id: "ch8_wave_eq",
+        label: "Plane EM Wave Equations & E/B Relation",
+        eq: "E<sub>y</sub> = E<sub>0</sub> sin(kx − ωt) ;  B<sub>z</sub> = B<sub>0</sub> sin(kx − ωt) ;  E<sub>0</sub> / B<sub>0</sub> = c",
+        units: "k = 2π/λ, ω = 2πν, c = ω/k; Direction of propagation = Ê × B̂",
+        whenToUse: "Guaranteed 2M/3M CBSE numerical! Extract k, ω, E₀ from given wave equation to find λ, ν, B₀ = E₀/c, and direction Ê × B̂.",
+        keywords: ["plane wave", "E0/B0", "sin(kx", "propagation", "transverse", "direction"]
+      },
+      {
+        id: "ch8_intensity",
+        label: "Energy Density & Intensity of EM Wave",
+        eq: "u<sub>E</sub> = u<sub>B</sub> = ¼ ε<sub>0</sub> E<sub>0</sub><sup>2</sup> ;  u<sub>avg</sub> = ½ ε<sub>0</sub> E<sub>0</sub><sup>2</sup> ;  I = u<sub>avg</sub> c",
+        units: "u_avg in J m⁻³; Intensity I in W m⁻²",
+        whenToUse: "Electric and magnetic fields share the total EM wave energy equally (50% electric, 50% magnetic).",
+        keywords: ["intensity", "energy density", "equal", "em wave", "u_avg"]
+      },
+      {
+        id: "ch8_rad_pressure",
+        label: "Momentum & Radiation Pressure of EM Wave",
+        eq: "p = U / c (absorbed) ;  P<sub>abs</sub> = I / c ;  P<sub>ref</sub> = 2I / c",
+        units: "SI Unit: N m⁻² (Pa); Double momentum transfer on reflection",
+        whenToUse: "Complete reflection reverses photon momentum, doubling both momentum delivered (2U/c) and radiation pressure (2I/c).",
+        keywords: ["radiation pressure", "momentum", "absorbed", "reflected", "surface"]
       }
     ]
   },
@@ -525,6 +765,30 @@ export const CHAPTER_FORMULAS = {
         units: "At near point D: M = (f_o/f_e)(1 + f_e/D)",
         whenToUse: "Objective needs LARGE focal length & LARGE aperture (more light, better resolution). Reflecting Cassegrain avoids chromatic aberration.",
         keywords: ["telescope", "astronomical", "cassegrain", "reflecting", "aperture", "normal adjustment"]
+      },
+      {
+        id: "ch9_real_apparent",
+        label: "Real Depth, Apparent Depth & Normal Shift",
+        eq: "n = d<sub>real</sub> / d<sub>app</sub> ;  Shift = t (1 − 1 / n)",
+        units: "Valid for near-normal viewing; denser medium appears shallower",
+        whenToUse: "Use for coin-in-water / glass slab microscope focusing numericals; shift is towards the observer.",
+        keywords: ["apparent depth", "real depth", "normal shift", "glass slab", "tank", "coin"]
+      },
+      {
+        id: "ch9_silvered_lens",
+        label: "Lenses Separated by Distance d & Silvered Lens",
+        eq: "1 / F = 1 / f<sub>1</sub> + 1 / f<sub>2</sub> − d / (f<sub>1</sub>f<sub>2</sub>) ;  1 / F<sub>eq</sub> = 2 / f<sub>L</sub> + 1 / f<sub>m</sub>",
+        units: "For lenses in contact (d = 0): P = P₁ + P₂",
+        whenToUse: "When light passes through a lens, reflects off a mirror, and returns through the lens, use 1/F_eq = 2/f_L + 1/f_m (focal length of liquid-mirror combo!).",
+        keywords: ["combination", "contact", "separated", "silvered", "liquid", "plane mirror"]
+      },
+      {
+        id: "ch9_thin_prism",
+        label: "Small-Angle (Thin) Prism Deviation & Telescope Length",
+        eq: "δ = (n − 1) A ;  L<sub>normal</sub> = f<sub>o</sub> + f<sub>e</sub>",
+        units: "Thin prism valid for A ≤ 10°; Violet bends most (n_V > n_R)",
+        whenToUse: "For normal adjustment (relaxed eye) of astronomical telescope, tube length L = f_o + f_e and M = −f_o/f_e.",
+        keywords: ["thin prism", "small angle", "tube length", "normal adjustment", "telescope"]
       }
     ]
   },
@@ -565,6 +829,38 @@ export const CHAPTER_FORMULAS = {
         units: "Angular width of central max = 2λ/a (TWICE secondary maxima)",
         whenToUse: "Don't confuse with YDSE! In single-slit, a sinθ = nλ gives MINIMA, and intensity drops rapidly for higher orders.",
         keywords: ["diffraction", "single slit", "central maximum", "minima", "angular width"]
+      },
+      {
+        id: "ch10_intensity_ratio",
+        label: "Max/Min Intensity Ratio in Interference",
+        eq: "I<sub>max</sub> / I<sub>min</sub> = (√I<sub>1</sub> + √I<sub>2</sub>)<sup>2</sup> / (√I<sub>1</sub> − √I<sub>2</sub>)<sup>2</sup> = (a<sub>1</sub> + a<sub>2</sub>)<sup>2</sup> / (a<sub>1</sub> − a<sub>2</sub>)<sup>2</sup>",
+        units: "Slit width w ∝ Intensity I ∝ a²",
+        whenToUse: "Top CBSE 2M numerical! If slit width ratio w₁:w₂ is given, take √(w₁/w₂) = a₁/a₂ first, then plug into (a₁+a₂)²/(a₁−a₂)².",
+        keywords: ["intensity ratio", "slit width", "Imax", "Imin", "amplitude", "interference"]
+      },
+      {
+        id: "ch10_ydse_medium",
+        label: "YDSE in Liquid Medium & Angular Fringe Width",
+        eq: "β′ = β / n ;  θ = β / D = λ / d",
+        units: "θ in radians; θ is independent of screen distance D",
+        whenToUse: "Immersing YDSE apparatus in water (n = 4/3) reduces λ to λ/n, so fringes shrink by factor n!",
+        keywords: ["water", "liquid", "immersed", "angular width", "fringe", "ydse"]
+      },
+      {
+        id: "ch10_coherent",
+        label: "Path–Phase Relation & Coherent vs Incoherent Addition",
+        eq: "Δφ = (2π / λ) Δx ;  I<sub>coh</sub> = 4I<sub>0</sub> cos<sup>2</sup>(φ/2) ;  I<sub>incoh</sub> = I<sub>1</sub> + I<sub>2</sub>",
+        units: "Average intensity of interference = 2I₀ (energy conserved!)",
+        whenToUse: "Two independent bulbs are incoherent (no sustained pattern, uniform I₁ + I₂); energy is merely redistributed in interference.",
+        keywords: ["coherent", "incoherent", "phase difference", "path difference", "sustained"]
+      },
+      {
+        id: "ch10_central_max",
+        label: "Single-Slit Central Maximum Width & Angular Width",
+        eq: "W<sub>0</sub> = 2λD / a ;  2θ<sub>1</sub> = 2λ / a ;  z<sub>F</sub> = a<sup>2</sup> / λ",
+        units: "Central max is TWICE as wide as secondary maxima (λD/a)",
+        whenToUse: "If slit width 'a' is halved, central maximum width W₀ DOUBLES and its intensity drops! Classic CBSE conceptual question.",
+        keywords: ["central maximum", "single slit", "diffraction", "angular width", "fresnel"]
       }
     ]
   },
@@ -597,6 +893,38 @@ export const CHAPTER_FORMULAS = {
         units: "For electron accelerated by V volts: λ = 1.227 / √V nm = 12.27 / √V Å",
         whenToUse: "For same K, lighter particle has LARGER λ (λ ∝ 1/√m). For same V, λ ∝ 1/√(mq). Frequent ratio MCQ!",
         keywords: ["de broglie", "de-broglie", "matter wave", "wavelength", "proton", "alpha", "electron", "accelerating potential"]
+      },
+      {
+        id: "ch11_work_function",
+        label: "Work Function, Threshold Frequency & Wavelength",
+        eq: "φ<sub>0</sub> = hν<sub>0</sub> = hc / λ<sub>0</sub> ;  λ<sub>0</sub>(Å) ≈ 12400 / φ<sub>0</sub>(eV)",
+        units: "1 eV = 1.6 × 10⁻¹⁹ J; hc ≈ 1240 eV·nm",
+        whenToUse: "Photoemission occurs ONLY if ν ≥ ν₀ (equivalently λ ≤ λ₀), regardless of how intense the light is.",
+        keywords: ["work function", "threshold", "frequency", "wavelength", "photoemission"]
+      },
+      {
+        id: "ch11_stopping_pot",
+        label: "Stopping Potential vs Frequency Graph (Slope & Intercept)",
+        eq: "V<sub>0</sub> = (h / e) ν − (φ<sub>0</sub> / e) ;  Slope = h / e",
+        units: "Slope h/e ≈ 4.14 × 10⁻¹⁵ V s (same for ALL metals!)",
+        whenToUse: "Top CBSE graph question! Graphs for two different metals are parallel straight lines (same slope h/e) with different x-intercepts ν₀.",
+        keywords: ["stopping potential", "slope", "intercept", "graph", "cut-off", "parallel"]
+      },
+      {
+        id: "ch11_debroglie_acc",
+        label: "de Broglie Wavelength of Accelerated Charged Particle",
+        eq: "λ = h / √(2m q V) ;  λ<sub>e</sub> = 12.27 / √V Å",
+        units: "For same V: λ ∝ 1/√(mq); For same KE: λ ∝ 1/√m",
+        whenToUse: "Guaranteed 2M comparison (proton vs α-particle vs deuteron): check carefully whether same V, same K, or same v is given!",
+        keywords: ["de broglie", "accelerated", "potential", "proton", "alpha", "12.27"]
+      },
+      {
+        id: "ch11_photo_laws",
+        label: "Photoelectric Intensity vs Saturation Current & K_max",
+        eq: "I<sub>sat</sub> ∝ Intensity (for ν &gt; ν<sub>0</sub>) ;  K<sub>max</sub> = eV<sub>0</sub> (indep. of I)",
+        units: "Instantaneous emission (< 10⁻⁹ s); 1 photon → 1 electron",
+        whenToUse: "Increasing intensity (at fixed ν) raises saturation current ONLY, not V₀ or K_max; increasing ν raises V₀ and K_max.",
+        keywords: ["saturation current", "intensity", "photocurrent", "kinetic energy", "stopping"]
       }
     ]
   },
@@ -637,6 +965,38 @@ export const CHAPTER_FORMULAS = {
         units: "R = 1.097 × 10⁷ m⁻¹; Lyman (n₁=1, UV), Balmer (n₁=2, Vis), Paschen (n₁=3, IR)",
         whenToUse: "Shortest λ (series limit): n₂ = ∞. Longest λ (first line): n₂ = n₁ + 1. Max spectral lines from n = n(n−1)/2.",
         keywords: ["lyman", "balmer", "paschen", "rydberg", "spectral", "transition", "hydrogen", "series"]
+      },
+      {
+        id: "ch12_impact_param",
+        label: "Rutherford Impact Parameter & Scattering Angle",
+        eq: "b = (1 / 4πε<sub>0</sub>) · (Z e<sup>2</sup> cot(θ / 2)) / K",
+        units: "Head-on collision: b = 0 → θ = 180° (rebounds back)",
+        whenToUse: "Smaller impact parameter b causes larger scattering angle θ; large b passes nearly undeflected (θ ≈ 0°).",
+        keywords: ["impact parameter", "rutherford", "scattering", "alpha", "gold foil"]
+      },
+      {
+        id: "ch12_bohr_vel",
+        label: "Bohr Orbital Radius, Speed & Time Period Scaling",
+        eq: "r<sub>n</sub> = 0.529 (n<sup>2</sup> / Z) Å ;  v<sub>n</sub> = (c / 137)(Z / n) ;  T<sub>n</sub> ∝ n<sup>3</sup> / Z<sup>2</sup>",
+        units: "Bohr radius a₀ = 0.529 Å; v₁ = 2.18 × 10⁶ m s⁻¹",
+        whenToUse: "Memorise the power laws: r_n ∝ n², v_n ∝ 1/n, T_n ∝ n³, frequency f_n ∝ 1/n³. Asked directly in MCQs!",
+        keywords: ["bohr radius", "speed", "velocity", "time period", "orbit", "scaling"]
+      },
+      {
+        id: "ch12_ke_pe_te",
+        label: "Kinetic, Potential & Total Energy in Bohr Orbit",
+        eq: "K<sub>n</sub> = −E<sub>n</sub> ;  U<sub>n</sub> = 2 E<sub>n</sub> ;  E<sub>n</sub> = −13.6 (Z<sup>2</sup> / n<sup>2</sup>) eV",
+        units: "H-atom ground state: E₁ = −13.6 eV, K₁ = +13.6 eV, U₁ = −27.2 eV",
+        whenToUse: "Super-frequent 1M/2M question: if E_n = −3.4 eV (n = 2), then K = +3.4 eV and U = −6.8 eV instantly!",
+        keywords: ["kinetic energy", "potential energy", "total energy", "ground state", "13.6", "bohr"]
+      },
+      {
+        id: "ch12_spectral_lines",
+        label: "Number of Spectral Lines & de Broglie Quantisation",
+        eq: "N = n(n − 1) / 2 ;  2πr<sub>n</sub> = nλ ⇒ L = nh / (2π)",
+        units: "Lyman (UV, n₁=1), Balmer (Visible, n₁=2), Paschen (IR, n₁=3)",
+        whenToUse: "de Broglie standing-wave condition 2πr = nλ gives the 2M derivation of Bohr's second postulate!",
+        keywords: ["spectral lines", "lyman", "balmer", "paschen", "standing wave", "quantisation"]
       }
     ]
   },
@@ -669,6 +1029,38 @@ export const CHAPTER_FORMULAS = {
         units: "Nearly constant (~8 MeV) for 30 < A < 170 due to saturation of nuclear force",
         whenToUse: "Heavy nuclei (U-235) undergo FISSION and light nuclei (H-2) undergo FUSION to move toward higher BE/A.",
         keywords: ["binding energy per nucleon", "fission", "fusion", "nuclear force", "iron", "stability"]
+      },
+      {
+        id: "ch13_amu_energy",
+        label: "Atomic Mass Unit & Mass-Energy Equivalence",
+        eq: "1 u = 1.6605 × 10<sup>−27</sup> kg ≡ 931.5 MeV / c<sup>2</sup>",
+        units: "1 MeV = 1.6 × 10⁻¹³ J",
+        whenToUse: "Multiply mass defect Δm (in u) directly by 931.5 to get energy in MeV — saves time and avoids calculation errors.",
+        keywords: ["amu", "931.5", "mass energy", "einstein", "mev", "unified"]
+      },
+      {
+        id: "ch13_be_per_nucleon",
+        label: "Binding Energy & Binding Energy per Nucleon",
+        eq: "E<sub>b</sub> = [Z m<sub>p</sub> + (A − Z) m<sub>n</sub> − M<sub>N</sub>] × 931.5 MeV ;  E<sub>bn</sub> = E<sub>b</sub> / A",
+        units: "Max E_bn ≈ 8.75 MeV for Fe-56; Plateau 30 < A < 170 (~8 MeV)",
+        whenToUse: "Higher E_bn means greater nuclear stability; constancy of E_bn in middle range proves short-range saturation of nuclear force.",
+        keywords: ["binding energy", "nucleon", "fe-56", "stability", "mass defect"]
+      },
+      {
+        id: "ch13_q_value",
+        label: "Q-Value of Nuclear Reaction (Fission & Fusion)",
+        eq: "Q = (M<sub>react</sub> − M<sub>prod</sub>) c<sup>2</sup> = BE<sub>prod</sub> − BE<sub>react</sub>",
+        units: "Q > 0: Exothermic (energy released); Q < 0: Endothermic",
+        whenToUse: "Watch the sign! With masses it is (Reactants − Products); with Binding Energies it is (Products − Reactants)!",
+        keywords: ["q value", "fission", "fusion", "exothermic", "nuclear reaction", "energy released"]
+      },
+      {
+        id: "ch13_nuclear_force",
+        label: "Properties of Nuclear Force & Potential Energy Curve",
+        eq: "Strongest (100× F<sub>e</sub>), Short-range (2–3 fm), Charge-independent; Repulsive for r &lt; 0.8 fm",
+        units: "Minimum PE at r₀ ≈ 0.8 fm; vanishes for r > 3–4 fm",
+        whenToUse: "Classic 2M/3M CBSE graph question: PE vs r curve has minimum at r₀ ≈ 0.8 fm; explains why nuclei don't collapse.",
+        keywords: ["nuclear force", "short range", "charge independent", "0.8 fm", "saturation", "potential energy"]
       }
     ]
   },
@@ -701,6 +1093,38 @@ export const CHAPTER_FORMULAS = {
         units: "For 50 Hz AC mains: Half-wave ripple = 50 Hz; Full-wave ripple = 100 Hz",
         whenToUse: "Draw centre-tap transformer + 2 diodes (D₁, D₂) + load R_L + clear input/output waveforms for full 3M/5M credit!",
         keywords: ["rectifier", "half-wave", "full-wave", "ripple", "waveform", "filter"]
+      },
+      {
+        id: "ch14_conductivity",
+        label: "Electrical Conductivity & Mass Action Law",
+        eq: "σ = e (n<sub>e</sub> μ<sub>e</sub> + n<sub>h</sub> μ<sub>h</sub>) ;  n<sub>e</sub> n<sub>h</sub> = n<sub>i</sub><sup>2</sup>",
+        units: "σ in S m⁻¹ (Ω⁻¹ m⁻¹); In pure Si: n_e = n_h = n_i",
+        whenToUse: "Use n_e n_h = n_i² to find minority carrier concentration after doping; μ_e > μ_h so n-type conducts slightly better.",
+        keywords: ["conductivity", "mass action", "intrinsic", "extrinsic", "doping", "minority"]
+      },
+      {
+        id: "ch14_biasing",
+        label: "Forward Bias vs Reverse Bias (Depletion Width & Barrier)",
+        eq: "FB: V<sub>eff</sub> = V<sub>0</sub> − V (W ↓, I in mA) ;  RB: V<sub>eff</sub> = V<sub>0</sub> + V (W ↑, I in μA)",
+        units: "Knee voltage: Si ≈ 0.7 V, Ge ≈ 0.3 V; Dynamic R_d = ΔV/ΔI",
+        whenToUse: "In Forward Bias (p to +, n to −), barrier & depletion width shrink and majority carriers flow; in Reverse Bias, tiny μA drift current of minority carriers flows.",
+        keywords: ["forward bias", "reverse bias", "depletion", "barrier", "knee voltage", "dynamic resistance"]
+      },
+      {
+        id: "ch14_energy_gap",
+        label: "Energy Band Gap Classification (Conductors, SC, Insulators)",
+        eq: "Metal: E<sub>g</sub> ≈ 0 ;  Si: 1.1 eV, Ge: 0.7 eV ;  Insulator: E<sub>g</sub> &gt; 3 eV",
+        units: "At T = 0 K, pure semiconductor behaves as a perfect insulator",
+        whenToUse: "For n-type, donor level lies just below conduction band (~0.01–0.05 eV); for p-type, acceptor level lies just above valence band.",
+        keywords: ["energy band", "band gap", "valence", "conduction", "donor", "acceptor", "insulator"]
+      },
+      {
+        id: "ch14_ripple_freq",
+        label: "Rectifier Output Ripple Frequency & Filter Action",
+        eq: "f<sub>out</sub>(Half-Wave) = f<sub>in</sub> ;  f<sub>out</sub>(Full-Wave) = 2 f<sub>in</sub>",
+        units: "For 50 Hz mains: HWR ripple = 50 Hz, FWR ripple = 100 Hz",
+        whenToUse: "Classic 1M CBSE MCQ! Capacitor filter connected in parallel with load R_L smooths pulsating DC into steady DC.",
+        keywords: ["rectifier", "ripple", "frequency", "half wave", "full wave", "filter", "50 hz"]
       }
     ]
   }
@@ -717,7 +1141,20 @@ export const TOP_DERIVATIONS = [
   { ch: 9, title: "Lens Maker's Formula & Prism Minimum Deviation Formula", freq: "5M · Highest Weightage Ch 9", steps: "Apply spherical refraction n₂/v − n₁/u = (n₂−n₁)/R at both surfaces and add; for prism use A = r₁+r₂ and δ = i+e−A." },
   { ch: 9, title: "Astronomical Telescope & Compound Microscope Magnification", freq: "3M/5M · Asked 4 times", steps: "Draw neat ray diagram with arrows → M = β/α ≈ tanβ / tanα → substitute focal lengths for normal adjustment & D." },
   { ch: 10, title: "Huygens' Principle Verification of Reflection & Snell's Law", freq: "3M · Board Classic", steps: "Construct incident & refracted wavefronts → equate travel times AB/v₁ = CD/v₂ → prove sin i / sin r = v₁/v₂ = n₂/n₁." },
-  { ch: 14, title: "Full-Wave Center-Tap Rectifier Circuit & Waveforms", freq: "3M · Asked 3 times", steps: "Show D₁ conducts in +ve half-cycle and D₂ in −ve half-cycle → unidirectional current through R_L → draw input/output waves." }
+  { ch: 14, title: "Full-Wave Center-Tap Rectifier Circuit & Waveforms", freq: "3M · Asked 3 times", steps: "Show D₁ conducts in +ve half-cycle and D₂ in −ve half-cycle → unidirectional current through R_L → draw input/output waves." },
+  { ch: 2, title: "Electric Potential due to an Electric Dipole at Any Point (r, θ)", freq: "3M · Classic Board Derivation", steps: "Write V = kq(1/r₁ − 1/r₂) → approximate r₁ ≈ r − a cosθ and r₂ ≈ r + a cosθ for r ≫ a → V = kp cosθ / r² (zero on equatorial plane)." },
+  { ch: 3, title: "Equivalent EMF & Internal Resistance of Two Cells in Parallel + Wheatstone Bridge", freq: "3M/5M · Very High Priority", steps: "Write I = I₁ + I₂ with I_k = (E_k − V)/r_k → solve for V = E_eq − I r_eq → E_eq/r_eq = E₁/r₁ + E₂/r₂; for Wheatstone apply KVL with I_g = 0." },
+  { ch: 4, title: "Biot-Savart Law: Magnetic Field on Axis of a Circular Current Loop", freq: "5M · Asked 3 times", steps: "Take element dl at top & bottom → perpendicular dB cosθ components cancel → integrate dB sinθ = (μ₀I dl / 4πr²)(R/r) → B = μ₀IR² / [2(R²+x²)^(3/2)]." },
+  { ch: 4, title: "Force per Unit Length Between Two Parallel Current Wires & 1 Ampere", freq: "3M/5M · Core Board Question", steps: "Field of wire 1 at wire 2 is B₁ = μ₀I₁/(2πd) → force on length L of wire 2 is F = I₂LB₁ → F/L = μ₀I₁I₂/(2πd); same direction attracts." },
+  { ch: 5, title: "Bar Magnet as Equivalent Solenoid & Magnetic Dipole Moment of Revolving Electron", freq: "3M · High Priority", steps: "Integrate axial field of thin circular strips of solenoid to get B = (μ₀/4π)(2m/r³); for electron I = e/T = ev/(2πr) → m = IA = evr/2 = (e/2m_e)L." },
+  { ch: 6, title: "Self-Inductance of Long Solenoid & Mutual Inductance of Two Coaxial Solenoids", freq: "3M · Asked Repeatedly", steps: "Write B = μ₀nI inside solenoid → total flux NΦ = (nl)(μ₀nIA) = μ₀n²AlI → L = μ₀N²A/l; similarly M = μ₀N₁N₂A/l for coaxial solenoids." },
+  { ch: 7, title: "Transformer Principle, Turns Ratio & Four Sources of Energy Loss", freq: "3M/5M · Asked Every Year", steps: "Apply Faraday's law ε_p = −N_p dΦ/dt and ε_s = −N_s dΦ/dt → V_s/V_p = N_s/N_p = I_p/I_s (ideal) → list flux leakage, copper, eddy & hysteresis losses." },
+  { ch: 8, title: "Displacement Current & Consistency of Ampere-Maxwell Law", freq: "3M · Conceptual Favourite", steps: "In charging capacitor Φ_E = EA = q/ε₀ → dΦ_E/dt = I_c/ε₀ → I_d = ε₀ dΦ_E/dt = I_c → proves ∮ B·dl = μ₀(I_c + I_d) is consistent across surfaces." },
+  { ch: 10, title: "YDSE Fringe Width β = λD/d & Single-Slit Diffraction Minima Condition", freq: "3M/5M · Highest Weightage Ch 10", steps: "Path difference Δx = y d / D → equate to nλ for bright fringes → β = y_(n+1) − y_n = λD/d; for single slit divide width 'a' into pairs → a sinθ = nλ for minima." },
+  { ch: 11, title: "Einstein's Photoelectric Equation & Failure of Wave Theory", freq: "3M · Guaranteed Board Topic", steps: "Energy of 1 photon hν = φ₀ + K_max → eV₀ = hν − hν₀ → explains threshold ν₀, instant emission & K_max independence of intensity (wave theory fails all 3)." },
+  { ch: 12, title: "Bohr's Theory of Hydrogen Atom: Orbital Radius r_n & Total Energy E_n", freq: "5M · Asked 3 times", steps: "Equate mv²/r = ke²/r² and mvr = nh/(2π) → solve r_n = ε₀n²h²/(πme²) ∝ n² → substitute into E_n = K + U = −ke²/(2r_n) = −13.6/n² eV." },
+  { ch: 13, title: "Nuclear Density Independence of A & Binding Energy Curve (Fission/Fusion)", freq: "3M · Board Classic", steps: "Use R = R₀A^(1/3) → V = (4/3)πR₀³A → ρ = (A·m)/(4/3 π R₀³ A) = 3m/(4πR₀³) ≈ 2.3×10¹⁷ kg/m³ (independent of A); explain fission & fusion via rising E_bn." },
+  { ch: 14, title: "Formation of Depletion Region & Potential Barrier in p-n Junction Diode", freq: "3M · Asked Every Year", steps: "Concentration gradient drives diffusion of holes (p→n) & electrons (n→p) → exposes immobile donor (+)/acceptor (−) ions → creates E-field & drift current until I_drift = I_diff." }
 ];
 
 export const PRACTICAL_VIVA = [
@@ -767,6 +1204,38 @@ export const PRACTICAL_VIVA = [
     viva: [
       "Q: Why is current in mA in forward bias but μA in reverse bias? A: Forward bias conducts via majority carriers (low resistance); reverse bias only via minority carriers.",
       "Q: Typical knee/threshold voltage? A: ~0.7 V for Silicon and ~0.3 V for Germanium."
+    ]
+  },
+  {
+    exp: "7. Focal Length of Concave Mirror (u–v & 1/u–1/v Graph)",
+    apparatus: "Optical Bench, Concave Mirror, Two Optical Needles, Knitting Needle",
+    viva: [
+      "Q: Why must the object needle be placed beyond the focus F? A: Only when u > f does a concave mirror form a real, inverted image whose parallax can be removed on an optical bench.",
+      "Q: What is the shape of the u vs v graph and 1/u vs 1/v graph? A: u–v is a rectangular hyperbola; 1/u–1/v is a straight line with slope −1 and intercepts 1/f."
+    ]
+  },
+  {
+    exp: "8. Conversion of Galvanometer into Ammeter & Voltmeter",
+    apparatus: "Weston Galvanometer, Low Resistance Shunt Wire / High Resistance Box, Standard Ammeter/Voltmeter, Battery",
+    viva: [
+      "Q: Why is a shunt connected in parallel to make an ammeter? A: It bypasses most of the circuit current and lowers net resistance so the ammeter doesn't alter circuit current.",
+      "Q: What happens if a voltmeter is connected in series? A: Its very high resistance drops circuit current nearly to zero, though it will not burn out."
+    ]
+  },
+  {
+    exp: "9. Refractive Index of Liquid using Convex Lens & Plane Mirror",
+    apparatus: "Convex Lens, Plane Mirror, Stand with Optical Needle, Water/Liquid, Plumb Line",
+    viva: [
+      "Q: What type of lens is formed by the water layer between the convex lens and plane mirror? A: A plano-concave lens of focal length f_w (negative), found via 1/F = 1/f_g + 1/f_w.",
+      "Q: Why must the needle tip coincide with its own inverted image? A: Rays strike the plane mirror normally and retrace their path, so the needle lies at the exact combined focus F."
+    ]
+  },
+  {
+    exp: "10. p-n Junction Diode I–V Characteristics (Forward & Reverse Bias)",
+    apparatus: "p-n Junction Diode Kit, Milliammeter (FB), Microammeter (RB), Voltmeter, DC Power Supply",
+    viva: [
+      "Q: Why do we use a milliammeter in forward bias but a microammeter in reverse bias? A: Forward current is due to majority carriers (mA range), whereas reverse saturation current is due to minority carriers (μA range).",
+      "Q: What is knee (cut-in) voltage? A: The forward voltage (~0.7 V for Si, ~0.3 V for Ge) beyond which forward current rises sharply."
     ]
   }
 ];
@@ -918,7 +1387,60 @@ export const FORMULA_LATEX_MAP = {
   "BE / A  (Peak ≈ 8.75 MeV at <sup>56</sup>Fe)": "\\dfrac{\\text{BE}}{A} \\;\\text{peaks at}\\; \\approx 8.75\\,\\text{MeV}\\;\\text{for}\\; {}^{56}\\text{Fe}",
   "n<sub>e</sub> · n<sub>h</sub> = n<sub>i</sub><sup>2</sup> ;  I = I<sub>e</sub> + I<sub>h</sub>": "n_e \\cdot n_h = n_i^2, \\quad I = I_e + I_h",
   "r<sub>d</sub> = ΔV / ΔI ;  V<sub>knee</sub> ≈ 0.7 V (Si), 0.3 V (Ge)": "r_d = \\dfrac{\\Delta V}{\\Delta I}, \\quad V_{\\text{knee}} \\approx 0.7\\,\\text{V (Si)},\\; 0.3\\,\\text{V (Ge)}",
-  "f<sub>out, half</sub> = f<sub>in</sub> ;  f<sub>out, full</sub> = 2 f<sub>in</sub>": "f_{\\text{out, half}} = f_{\\text{in}}, \\quad f_{\\text{out, full}} = 2f_{\\text{in}}"
+  "f<sub>out, half</sub> = f<sub>in</sub> ;  f<sub>out, full</sub> = 2 f<sub>in</sub>": "f_{\\text{out, half}} = f_{\\text{in}}, \\quad f_{\\text{out, full}} = 2f_{\\text{in}}",
+  "U = −p · E = −pE cosθ ;  W = pE(cosθ<sub>1</sub> − cosθ<sub>2</sub>)": "U = -\\vec{p}\\cdot\\vec{E} = -pE\\cos\\theta, \\quad W = pE(\\cos\\theta_1 - \\cos\\theta_2)",
+  "λ = dq / dl ;  σ = dq / dS ;  ρ = dq / dV": "\\lambda = \\dfrac{dq}{dl}, \\quad \\sigma = \\dfrac{dq}{dS}, \\quad \\rho = \\dfrac{dq}{dV}",
+  "E<sub>out</sub> = kQ / r<sup>2</sup> ;  E<sub>surf</sub> = σ / ε<sub>0</sub> ;  E<sub>in</sub> = 0": "E_{\\text{out}} = \\dfrac{kQ}{r^2}\\;(r>R), \\quad E_{\\text{surf}} = \\dfrac{\\sigma}{\\varepsilon_0}, \\quad E_{\\text{in}} = 0\\;(r<R)",
+  "E = −dV / dr ;  V<sub>B</sub> − V<sub>A</sub> = −∫ E · dr": "E = -\\dfrac{dV}{dr}, \\quad V_B - V_A = -\\int_A^B \\vec{E}\\cdot d\\vec{r}",
+  "C = ε<sub>0</sub>A / [d − t + (t / K)]": "C = \\dfrac{\\varepsilon_0 A}{d - t + \\dfrac{t}{K}}",
+  "V const: Q′ = KQ, U′ = KU ;  Q const: V′ = V/K, U′ = U/K": "\\text{Battery ON: } Q'=KQ,\\; U'=KU \\quad | \\quad \\text{OFF: } V'=\\dfrac{V}{K},\\; U'=\\dfrac{U}{K}",
+  "C = 4πε<sub>0</sub>R ;  u<sub>E</sub> = ½ ε<sub>0</sub> E<sup>2</sup>": "C = 4\\pi\\varepsilon_0 R, \\quad u_E = \\dfrac{1}{2}\\varepsilon_0 E^2",
+  "J = I / A = σ E ;  μ = |v<sub>d</sub>| / E = eτ / m": "\\vec{J} = \\dfrac{I}{A}\\hat{n} = \\sigma \\vec{E}, \\quad \\mu = \\dfrac{|v_d|}{E} = \\dfrac{e\\tau}{m}",
+  "R<sub>T</sub> = R<sub>0</sub>[1 + α(T − T<sub>0</sub>)] ;  ρ<sub>T</sub> = ρ<sub>0</sub>(1 + αΔT)": "R_T = R_0\\left[1 + \\alpha(T - T_0)\\right], \\quad \\rho_T = \\rho_0(1 + \\alpha\\Delta T)",
+  "P = VI = I<sup>2</sup>R = V<sup>2</sup>/R ;  P<sub>max</sub> = E<sup>2</sup>/(4r) at R = r": "P = VI = I^2 R = \\dfrac{V^2}{R}, \\quad P_{\\max} = \\dfrac{\\mathcal{E}^2}{4r}\\;(\\text{at } R=r)",
+  "S = R · (100 − l) / l": "S = R\\left(\\dfrac{100 - l}{l}\\right)",
+  "F = I (L × B) = I L B sinθ": "\\vec{F} = I(\\vec{L} \\times \\vec{B}), \\quad F = ILB\\sin\\theta",
+  "B<sub>axis</sub> = μ<sub>0</sub>NIR<sup>2</sup> / [2(R<sup>2</sup> + x<sup>2</sup>)<sup>3/2</sup>] ;  B<sub>c</sub> = μ<sub>0</sub>NI / (2R)": "B_{\\text{axis}} = \\dfrac{\\mu_0 N I R^2}{2(R^2 + x^2)^{3/2}}, \\quad B_{\\text{centre}} = \\dfrac{\\mu_0 N I}{2R}",
+  "v = E / B ;  p = v<sub>∥</sub> T = (2πm v cosθ) / (qB)": "v = \\dfrac{E}{B}, \\quad p = v_\\parallel T = \\dfrac{2\\pi m v \\cos\\theta}{qB}",
+  "S = I<sub>g</sub> G / (I − I<sub>g</sub>) ;  R<sub>s</sub> = (V / I<sub>g</sub>) − G": "S = \\dfrac{I_g G}{I - I_g}\\;(\\text{parallel}), \\quad R_s = \\dfrac{V}{I_g} - G\\;(\\text{series})",
+  "τ = m × B = mB sinθ ;  U = −mB cosθ": "\\vec{\\tau} = \\vec{m}\\times\\vec{B} = mB\\sin\\theta, \\quad U = -\\vec{m}\\cdot\\vec{B} = -mB\\cos\\theta",
+  "m = N I A ;  m<sub>e</sub> = e v r / 2 = (e / 2m<sub>e</sub>) L": "m = N I A, \\quad m_e = \\dfrac{evr}{2} = \\dfrac{e}{2m_e}L, \\quad \\mu_B = \\dfrac{eh}{4\\pi m_e}",
+  "B = μ<sub>0</sub>(H + M) = μH ;  μ<sub>r</sub> = 1 + χ ;  χ = M / H": "B = \\mu_0(H + M) = \\mu H, \\quad \\mu_r = \\dfrac{\\mu}{\\mu_0} = 1 + \\chi, \\quad \\chi = \\dfrac{M}{H}",
+  "Dia: −1 ≤ χ &lt; 0 ;  Para: 0 &lt; χ ≪ 1 ;  Ferro: χ ≫ 1": "\\text{Dia: } -1 \\le \\chi < 0 \\quad | \\quad \\text{Para: } 0 < \\chi \\ll 1 \\quad | \\quad \\text{Ferro: } \\chi \\gg 1",
+  "I = |ε| / R = (N / R) |dΦ / dt| ;  q = N |ΔΦ| / R": "I = \\dfrac{|\\varepsilon|}{R} = \\dfrac{N}{R}\\left|\\dfrac{d\\Phi_B}{dt}\\right|, \\quad q = \\dfrac{N\\,|\\Delta\\Phi_B|}{R}",
+  "L<sub>s</sub> = L<sub>1</sub> + L<sub>2</sub> ;  1 / L<sub>p</sub> = 1 / L<sub>1</sub> + 1 / L<sub>2</sub>": "L_s = L_1 + L_2, \\quad \\dfrac{1}{L_p} = \\dfrac{1}{L_1} + \\dfrac{1}{L_2}",
+  "F = B<sup>2</sup>l<sup>2</sup>v / R ;  P<sub>mech</sub> = Fv = B<sup>2</sup>l<sup>2</sup>v<sup>2</sup> / R = P<sub>Joule</sub>": "F = \\dfrac{B^2 l^2 v}{R}, \\quad P_{\\text{mech}} = Fv = \\dfrac{B^2 l^2 v^2}{R} = I^2 R",
+  "I<sub>avg(half)</sub> = 2I<sub>0</sub> / π ≈ 0.637 I<sub>0</sub> ;  I<sub>avg(full)</sub> = 0": "I_{\\text{avg (half)}} = \\dfrac{2I_0}{\\pi} \\approx 0.637\\,I_0, \\quad I_{\\text{avg (full)}} = 0",
+  "Pure R: φ = 0 ;  Pure L: V leads I by π/2 ;  Pure C: I leads V by π/2": "\\text{Pure } R:\\; \\phi=0 \\quad | \\quad \\text{Pure } L:\\; V \\text{ leads } I \\text{ by } \\dfrac{\\pi}{2} \\quad | \\quad \\text{Pure } C:\\; I \\text{ leads } V \\text{ by } \\dfrac{\\pi}{2}",
+  "Q = ω<sub>0</sub>L / R = (1 / R)√(L / C) = ω<sub>0</sub> / (2Δω)": "Q = \\dfrac{\\omega_0 L}{R} = \\dfrac{1}{R}\\sqrt{\\dfrac{L}{C}} = \\dfrac{\\omega_0}{\\Delta\\omega}",
+  "I<sub>wattless</sub> = I<sub>rms</sub> sinφ ;  I<sub>active</sub> = I<sub>rms</sub> cosφ": "I_{\\text{wattless}} = I_{\\text{rms}}\\sin\\phi, \\quad I_{\\text{active}} = I_{\\text{rms}}\\cos\\phi",
+  "∮ B · dl = μ<sub>0</sub>(I<sub>c</sub> + ε<sub>0</sub> dΦ<sub>E</sub> / dt)": "\\oint \\vec{B}\\cdot d\\vec{l} = \\mu_0\\!\\left(I_c + \\varepsilon_0 \\dfrac{d\\Phi_E}{dt}\\right)",
+  "E<sub>y</sub> = E<sub>0</sub> sin(kx − ωt) ;  B<sub>z</sub> = B<sub>0</sub> sin(kx − ωt) ;  E<sub>0</sub> / B<sub>0</sub> = c": "E_y = E_0\\sin(kx-\\omega t), \\quad B_z = B_0\\sin(kx-\\omega t), \\quad \\dfrac{E_0}{B_0} = c",
+  "u<sub>E</sub> = u<sub>B</sub> = ¼ ε<sub>0</sub> E<sub>0</sub><sup>2</sup> ;  u<sub>avg</sub> = ½ ε<sub>0</sub> E<sub>0</sub><sup>2</sup> ;  I = u<sub>avg</sub> c": "u_{\\text{avg}} = \\dfrac{1}{2}\\varepsilon_0 E_0^2 = \\dfrac{B_0^2}{2\\mu_0} = \\varepsilon_0 E_{\\text{rms}}^2, \\quad I = u_{\\text{avg}}\\,c",
+  "p = U / c (absorbed) ;  P<sub>abs</sub> = I / c ;  P<sub>ref</sub> = 2I / c": "p_{\\text{abs}} = \\dfrac{U}{c}, \\quad P_{\\text{abs}} = \\dfrac{I}{c}, \\quad P_{\\text{ref}} = \\dfrac{2I}{c}",
+  "n = d<sub>real</sub> / d<sub>app</sub> ;  Shift = t (1 − 1 / n)": "n = \\dfrac{d_{\\text{real}}}{d_{\\text{app}}}, \\quad \\Delta t = t\\left(1 - \\dfrac{1}{n}\\right)",
+  "1 / F = 1 / f<sub>1</sub> + 1 / f<sub>2</sub> − d / (f<sub>1</sub>f<sub>2</sub>) ;  1 / F<sub>eq</sub> = 2 / f<sub>L</sub> + 1 / f<sub>m</sub>": "\\dfrac{1}{F} = \\dfrac{1}{f_1} + \\dfrac{1}{f_2} - \\dfrac{d}{f_1 f_2}, \\quad \\dfrac{1}{F_{\\text{eq}}} = \\dfrac{2}{f_L} + \\dfrac{1}{f_m}",
+  "δ = (n − 1) A ;  L<sub>normal</sub> = f<sub>o</sub> + f<sub>e</sub>": "\\delta = (n - 1)A, \\quad L_{\\text{normal}} = f_o + f_e, \\quad L_D = f_o + \\dfrac{f_e D}{f_e + D}",
+  "I<sub>max</sub> / I<sub>min</sub> = (√I<sub>1</sub> + √I<sub>2</sub>)<sup>2</sup> / (√I<sub>1</sub> − √I<sub>2</sub>)<sup>2</sup> = (a<sub>1</sub> + a<sub>2</sub>)<sup>2</sup> / (a<sub>1</sub> − a<sub>2</sub>)<sup>2</sup>": "\\dfrac{I_{\\max}}{I_{\\min}} = \\left(\\dfrac{\\sqrt{I_1}+\\sqrt{I_2}}{\\sqrt{I_1}-\\sqrt{I_2}}\\right)^2 = \\left(\\dfrac{a_1+a_2}{a_1-a_2}\\right)^2",
+  "β′ = β / n ;  θ = β / D = λ / d": "\\beta' = \\dfrac{\\beta}{n} = \\dfrac{\\lambda D}{n d}, \\quad \\theta = \\dfrac{\\beta}{D} = \\dfrac{\\lambda}{d}",
+  "Δφ = (2π / λ) Δx ;  I<sub>coh</sub> = 4I<sub>0</sub> cos<sup>2</sup>(φ/2) ;  I<sub>incoh</sub> = I<sub>1</sub> + I<sub>2</sub>": "\\Delta\\phi = \\dfrac{2\\pi}{\\lambda}\\Delta x, \\quad I_{\\text{coh}} = 4I_0\\cos^2\\!\\left(\\dfrac{\\phi}{2}\\right), \\quad I_{\\text{incoh}} = I_1 + I_2",
+  "W<sub>0</sub> = 2λD / a ;  2θ<sub>1</sub> = 2λ / a ;  z<sub>F</sub> = a<sup>2</sup> / λ": "W_0 = \\dfrac{2\\lambda D}{a}, \\quad 2\\theta_1 = \\dfrac{2\\lambda}{a}, \\quad z_F = \\dfrac{a^2}{\\lambda}",
+  "φ<sub>0</sub> = hν<sub>0</sub> = hc / λ<sub>0</sub> ;  λ<sub>0</sub>(Å) ≈ 12400 / φ<sub>0</sub>(eV)": "\\phi_0 = h\\nu_0 = \\dfrac{hc}{\\lambda_0}, \\quad \\lambda_0\\,(\\text{\\AA}) \\approx \\dfrac{12400}{\\phi_0\\,(\\text{eV})}",
+  "V<sub>0</sub> = (h / e) ν − (φ<sub>0</sub> / e) ;  Slope = h / e": "V_0 = \\left(\\dfrac{h}{e}\\right)\\nu - \\dfrac{\\phi_0}{e}, \\quad \\text{Slope} = \\dfrac{h}{e}",
+  "λ = h / √(2m q V) ;  λ<sub>e</sub> = 12.27 / √V Å": "\\lambda = \\dfrac{h}{\\sqrt{2mqV}}, \\quad \\lambda_e = \\dfrac{12.27}{\\sqrt{V}}\\;\\text{\\AA} = \\dfrac{1.227}{\\sqrt{V}}\\;\\text{nm}",
+  "I<sub>sat</sub> ∝ Intensity (for ν &gt; ν<sub>0</sub>) ;  K<sub>max</sub> = eV<sub>0</sub> (indep. of I)": "I_{\\text{sat}} \\propto \\text{Intensity}\\;(\\nu > \\nu_0), \\quad K_{\\max} = eV_0 \\text{ (independent of Intensity)}",
+  "b = (1 / 4πε<sub>0</sub>) · (Z e<sup>2</sup> cot(θ / 2)) / K": "b = \\dfrac{1}{4\\pi\\varepsilon_0}\\,\\dfrac{Ze^2\\cot(\\theta/2)}{K}",
+  "r<sub>n</sub> = 0.529 (n<sup>2</sup> / Z) Å ;  v<sub>n</sub> = (c / 137)(Z / n) ;  T<sub>n</sub> ∝ n<sup>3</sup> / Z<sup>2</sup>": "r_n = 0.529\\,\\dfrac{n^2}{Z}\\;\\text{\\AA}, \\quad v_n = \\dfrac{c}{137}\\dfrac{Z}{n}, \\quad T_n \\propto \\dfrac{n^3}{Z^2}",
+  "K<sub>n</sub> = −E<sub>n</sub> ;  U<sub>n</sub> = 2 E<sub>n</sub> ;  E<sub>n</sub> = −13.6 (Z<sup>2</sup> / n<sup>2</sup>) eV": "K_n = -E_n, \\quad U_n = 2E_n, \\quad E_n = -13.6\\,\\dfrac{Z^2}{n^2}\\;\\text{eV}",
+  "N = n(n − 1) / 2 ;  2πr<sub>n</sub> = nλ ⇒ L = nh / (2π)": "N_{\\text{lines}} = \\dfrac{n(n-1)}{2}, \\quad 2\\pi r_n = n\\lambda \\implies L = \\dfrac{nh}{2\\pi}",
+  "1 u = 1.6605 × 10<sup>−27</sup> kg ≡ 931.5 MeV / c<sup>2</sup>": "1\\;\\text{u} = 1.6605\\times 10^{-27}\\;\\text{kg} \\equiv 931.5\\;\\text{MeV}/c^2, \\quad E = \\Delta m\\,c^2",
+  "E<sub>b</sub> = [Z m<sub>p</sub> + (A − Z) m<sub>n</sub> − M<sub>N</sub>] × 931.5 MeV ;  E<sub>bn</sub> = E<sub>b</sub> / A": "E_b = \\left[Zm_p + (A-Z)m_n - M_N\\right]c^2, \\quad E_{bn} = \\dfrac{E_b}{A}",
+  "Q = (M<sub>react</sub> − M<sub>prod</sub>) c<sup>2</sup> = BE<sub>prod</sub> − BE<sub>react</sub>": "Q = (M_{\\text{react}} - M_{\\text{prod}})\\,c^2 = \\text{BE}_{\\text{prod}} - \\text{BE}_{\\text{react}}",
+  "Strongest (100× F<sub>e</sub>), Short-range (2–3 fm), Charge-independent; Repulsive for r &lt; 0.8 fm": "r < 0.8\\;\\text{fm}:\\;\\text{Repulsive} \\quad | \\quad 0.8 < r < 3\\;\\text{fm}:\\;\\text{Strongly Attractive}",
+  "σ = e (n<sub>e</sub> μ<sub>e</sub> + n<sub>h</sub> μ<sub>h</sub>) ;  n<sub>e</sub> n<sub>h</sub> = n<sub>i</sub><sup>2</sup>": "\\sigma = e(n_e \\mu_e + n_h \\mu_h), \\quad n_e n_h = n_i^2",
+  "FB: V<sub>eff</sub> = V<sub>0</sub> − V (W ↓, I in mA) ;  RB: V<sub>eff</sub> = V<sub>0</sub> + V (W ↑, I in μA)": "\\text{Forward: } V_{\\text{eff}} = V_0 - V\\;(W\\downarrow) \\quad | \\quad \\text{Reverse: } V_{\\text{eff}} = V_0 + V\\;(W\\uparrow)",
+  "Metal: E<sub>g</sub> ≈ 0 ;  Si: 1.1 eV, Ge: 0.7 eV ;  Insulator: E<sub>g</sub> &gt; 3 eV": "\\text{Metal: } E_g \\approx 0 \\quad | \\quad \\text{Semiconductor: } E_g < 3\\;\\text{eV} \\quad | \\quad \\text{Insulator: } E_g > 3\\;\\text{eV}",
+  "f<sub>out</sub>(Half-Wave) = f<sub>in</sub> ;  f<sub>out</sub>(Full-Wave) = 2 f<sub>in</sub>": "f_{\\text{out}}\\,(\\text{HWR}) = f_{\\text{in}}, \\quad f_{\\text{out}}\\,(\\text{FWR}) = 2 f_{\\text{in}}"
 };
 
 export const CHAPTER_VISUAL_THEMES = {
@@ -952,7 +1474,16 @@ export const FORMULA_CONCEPT_VISUALS = {
   "K<sub>max</sub> = e V<sub>0</sub> = hν − φ<sub>0</sub> = h(ν − ν<sub>0</sub>)": { src: "./diagrams_exam/diag_19_photoelectric_vs_nu.png", cap: "Stopping Potential vs Incident Frequency Graph" },
   "BE / A  (Peak ≈ 8.75 MeV at <sup>56</sup>Fe)": { src: "./diagrams_exam/diag_21_be_per_nucleon.png", cap: "Binding Energy per Nucleon (BE/A vs A) Curve" },
   "r<sub>d</sub> = ΔV / ΔI ;  V<sub>knee</sub> ≈ 0.7 V (Si), 0.3 V (Ge)": { src: "./diagrams_exam/diag_23_diode_vi.png", cap: "p-n Junction Diode V-I Characteristic Curve" },
-  "f<sub>out, half</sub> = f<sub>in</sub> ;  f<sub>out, full</sub> = 2 f<sub>in</sub>": { src: "./diagrams_exam/diag_24_full_wave_rectifier.png", cap: "Centre-Tap Full-Wave Rectifier Circuit & Output" }
+  "f<sub>out, half</sub> = f<sub>in</sub> ;  f<sub>out, full</sub> = 2 f<sub>in</sub>": { src: "./diagrams_exam/diag_24_full_wave_rectifier.png", cap: "Centre-Tap Full-Wave Rectifier Circuit & Output" },
+  "E<sub>out</sub> = kQ / r<sup>2</sup> ;  E<sub>surf</sub> = σ / ε<sub>0</sub> ;  E<sub>in</sub> = 0": { src: "./diagrams_exam/diag_02_sphere_e_vs_x.png", cap: "Electric Field E vs Distance for Charged Spherical Shell" },
+  "E = −dV / dr ;  V<sub>B</sub> − V<sub>A</sub> = −∫ E · dr": { src: "./diagrams_exam/diag_05_electron_plates.png", cap: "Uniform Electric Field & Potential Between Parallel Plates" },
+  "S = R · (100 − l) / l": { src: "./diagrams_exam/diag_29_2023_main_q34_kirchhoff_2loop.png", cap: "DC Bridge & Two-Loop Circuit Analysis" },
+  "1 / F = 1 / f<sub>1</sub> + 1 / f<sub>2</sub> − d / (f<sub>1</sub>f<sub>2</sub>) ;  1 / F<sub>eq</sub> = 2 / f<sub>L</sub> + 1 / f<sub>m</sub>": { src: "./diagrams_exam/diag_18_lens_liquid_mirror.png", cap: "Convex Lens + Liquid + Plane Mirror Combination" },
+  "δ = (n − 1) A ;  L<sub>normal</sub> = f<sub>o</sub> + f<sub>e</sub>": { src: "./diagrams_exam/diag_34_2023_comp_q35_grazing_prism.png", cap: "Prism Refraction & Grazing Emergence Geometry" },
+  "V<sub>0</sub> = (h / e) ν − (φ<sub>0</sub> / e) ;  Slope = h / e": { src: "./diagrams_exam/diag_19_photoelectric_vs_nu.png", cap: "Stopping Potential V₀ vs Frequency ν (Slope = h/e)" },
+  "I<sub>sat</sub> ∝ Intensity (for ν &gt; ν<sub>0</sub>) ;  K<sub>max</sub> = eV<sub>0</sub> (indep. of I)": { src: "./diagrams_exam/diag_20_photocurrent_curves.png", cap: "Photocurrent vs Collector Potential at Varying Intensities" },
+  "Strongest (100× F<sub>e</sub>), Short-range (2–3 fm), Charge-independent; Repulsive for r &lt; 0.8 fm": { src: "./diagrams_exam/diag_22_nucleon_pe.png", cap: "Nuclear Force Potential Energy vs Nucleon Separation r" },
+  "FB: V<sub>eff</sub> = V<sub>0</sub> − V (W ↓, I in mA) ;  RB: V<sub>eff</sub> = V<sub>0</sub> + V (W ↑, I in μA)": { src: "./diagrams_exam/diag_23_diode_vi.png", cap: "p-n Junction Diode Forward & Reverse Bias I–V Characteristics" }
 };
 
 export function renderFormulaMath(formulaOrEq) {

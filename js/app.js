@@ -1,5 +1,5 @@
-import * as fbService from "./firebase-service.js?v=12.6";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.6";
+import * as fbService from "./firebase-service.js?v=12.7";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.7";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -10,25 +10,25 @@ import {
   CHAPTER_VISUAL_THEMES,
   FORMULA_CONCEPT_VISUALS,
   renderFormulaMath
-} from "./physics-vault.js?v=12.6";
-import { createMockTestController } from "./mock-test.js?v=12.6";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.6";
+} from "./physics-vault.js?v=12.7";
+import { createMockTestController } from "./mock-test.js?v=12.7";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.7";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=12.6";
+} from "./pro-features.js?v=12.7";
 import {
   openDailyRevisionQueueModal,
   openNumericalTrainerModal,
   openStudyPlannerModal,
   openCheatSheetModal,
   openFocusTimerModal
-} from "./board-mastery-suite.js?v=12.6";
-import { mountTheoryHub } from "./theory-hub.js?v=12.6";
-import { mountNcertHub } from "./ncert-hub.js?v=12.6";
-import { mountBoardBoosters } from "./board-boosters.js?v=12.6";
+} from "./board-mastery-suite.js?v=12.7";
+import { mountTheoryHub } from "./theory-hub.js?v=12.7";
+import { mountNcertHub } from "./ncert-hub.js?v=12.7";
+import { mountBoardBoosters } from "./board-boosters.js?v=12.7";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -39,7 +39,7 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=12.6";
+} from "./ai-tutor.js?v=12.7";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
@@ -47,7 +47,7 @@ import {
   mountAudioRevisionView,
   equationToSpeech,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=12.6";
+} from "./student-tools.js?v=12.7";
 
 const {
   USE_FIREBASE,
@@ -968,7 +968,7 @@ function renderVaultView() {
         };
         return `
           <div class="vault-chapter-section">
-            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=12.6')">
+            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=12.7')">
               <div class="vf-banner-content">
                 <span class="vault-unit-pill">&#10024; ${escapeHtml(ch.unit)}</span>
                 <h3>Ch ${String(no).padStart(2, "0")}: ${escapeHtml(ch.name)}</h3>
@@ -1000,8 +1000,8 @@ function renderVaultView() {
 
                         ${
                           visual
-                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=12.6" title="Click to zoom HD diagram">
-                                <img src="${escapeHtml(visual.src)}?v=12.6" alt="${escapeHtml(visual.cap)}" loading="lazy" />
+                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=12.7" title="Click to zoom HD diagram">
+                                <img src="${escapeHtml(visual.src)}?v=12.7" alt="${escapeHtml(visual.cap)}" loading="lazy" />
                                 <div class="vf-visual-cap"><span>&#128208; ${escapeHtml(visual.cap)}</span><span class="vf-zoom-tag">&#128269; Zoom</span></div>
                               </div>`
                             : ""
@@ -2276,7 +2276,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=12.6`
+        ? `./${q.diagram_path}?v=12.7`
         : null;
 
       const diagramHtml = imgUrl

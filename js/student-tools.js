@@ -7,7 +7,7 @@
  *  4. Hands-Free Audio Revision Mode (Web Speech API)
  */
 
-import { CHAPTER_FORMULAS, PRACTICAL_VIVA } from "./physics-vault.js?v=12.8";
+import { getActiveChapterFormulas, getActivePracticalViva, renderFormulaMath } from "./physics-vault.js?v=13.4";
 import {
   TTS_VOICES,
   getSelectedTtsVoice,
@@ -17,7 +17,7 @@ import {
   pauseHumanAiVoice,
   resumeHumanAiVoice,
   setHumanAiVoiceRate
-} from "./ai-tutor.js?v=12.8";
+} from "./ai-tutor.js?v=13.4";
 
 const BLITZ_BEST_KEY = "cbse_phy_blitz_best_v52";
 const FLASH_MASTERED_KEY = "cbse_phy_flash_mastered_v52";
@@ -28,7 +28,7 @@ const SCRATCHPAD_KEY = "cbse_phy_scratchpad_v52";
    ============================================================================ */
 function getAllFormulasFlat(chapterFilter = "") {
   const list = [];
-  for (const [no, ch] of Object.entries(CHAPTER_FORMULAS)) {
+  for (const [no, ch] of Object.entries(getActiveChapterFormulas())) {
     if (chapterFilter && String(no) !== String(chapterFilter)) continue;
     for (const f of ch.formulas) {
       list.push({
@@ -761,7 +761,7 @@ export function mountAudioRevisionView({ containerEl, questions, chapterFilter =
         };
       });
     }
-    return PRACTICAL_VIVA.map((p) => ({
+    return getActivePracticalViva().map((p) => ({
       badge: "CBSE Practical Viva",
       title: p.exp,
       displayBody: `<p><strong>Apparatus:</strong> ${escapeHtml(p.apparatus)}</p><ul class="viva-list">${p.viva.map((v) => `<li>${escapeHtml(v)}</li>`).join("")}</ul>`,

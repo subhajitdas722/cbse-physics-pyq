@@ -1,3 +1,4 @@
+import { consumePaperQuota } from "./usage-pro.js?v=13.4";
 /**
  * CBSE Class XII Physics (042) — AI-Powered Timed Board Mock Test Engine (v5.8)
  * Supports:
@@ -8,8 +9,8 @@
  * + Embedded AI Mock Coach & Post-Exam AI Analysis
  */
 
-import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=12.8";
-import { mountCustomExamHub } from "./custom-exam.js?v=12.8";
+import { analyzeStudentWeakSpots, mountAiTutorPanel } from "./ai-tutor.js?v=13.4";
+import { mountCustomExamHub } from "./custom-exam.js?v=13.4";
 
 const MOCK_HISTORY_KEY = "cbse_phy_mock_history_v5";
 
@@ -191,6 +192,8 @@ export function createMockTestController({
   }
 
   function startMock(mode) {
+    const _pQuota = consumePaperQuota("CBSE Model / Sample Paper");
+    if (!_pQuota.allowed) return;
     const qs = getQuestions();
     const recs = getRecords();
     let paper = [];
@@ -372,7 +375,7 @@ function renderExamScreen() {
 
           ${
             q.diagram_path
-              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=12.8" alt="Exam figure" style="max-height:280px;" /></div>`
+              ? `<div class="q-diagram-stage" style="border:1px solid var(--border);border-radius:12px;margin:12px 0;"><img src="./${escapeHtml(q.diagram_path)}?v=13.4" alt="Exam figure" style="max-height:280px;" /></div>`
               : ""
           }
 

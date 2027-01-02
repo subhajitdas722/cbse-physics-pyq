@@ -1198,3 +1198,109 @@ export async function deleteCustomDiagram(id) {
     }
   }
 }
+
+// ============================================================================
+// v13.0: PRO UNLIMITED ACCESS & UPI PAYMENT VERIFICATION (8293435307@upi)
+// ============================================================================
+const LOCAL_PRO_REQS_KEY = "cbse_phy_v13_local_pro_reqs";
+
+function readLocalProReqs() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_PRO_REQS_KEY) || "[]"); }
+  catch { return []; }
+}
+
+function writeLocalProReqs(arr) {
+  try { localStorage.setItem(LOCAL_PRO_REQS_KEY, JSON.stringify(arr.slice(0, 100))); }
+  catch {}
+}
+
+export async function fetchUserProStatus(uid) {
+  if (!uid || !isCloudReady()) return null;
+  try {
+    await ensureFirebase();
+    const snap = await fbFsMod.getDoc(fbFsMod.doc(db, "pro_users", uid));
+    return snap.exists() ? snap.data() : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function submitProPaymentRequest(payload) {
+  const id = `upi_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const docObj = {
+    id,
+    ...payload,
+    status: "pending",
+    createdAt: new Date().toISOString()
+  };
+  const local = readLocalProReqs();
+  local.unshift(docObj);
+  writeLocalProReqs(local);
+
+  if (isCloudReady()) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.setDoc(fbFsMod.doc(db, "pro_payments", id), docObj, { merge: true });
+      return { ok: true, id, cloud: true };
+    } catch {
+      return { ok: true, id, cloud: false };
+    }
+  }
+  return { ok: true, id, cloud: false };
+}
+
+export async function fetchAllProPaymentRequests() {
+  const local = readLocalProReqs();
+  if (!isCloudReady()) return local;
+  try {
+    await ensureFirebase();
+    const snap = await fbFsMod.getDocs(fbFsMod.collection(db, "pro_payments"));
+    const cloud = [];
+    snap.forEach((d) => cloud.push({ id: d.id, ...d.data() }));
+    const merged = new Map();
+    [...local, ...cloud].forEach((r) => merged.set(r.id, r));
+    return [...merged.values()].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  } catch {
+    return local;
+  }
+}
+
+export async function reviewProPaymentRequest(reqId, { status, uid, planName, days, reviewerEmail }) {
+  const nowIso = new Date().toISOString();
+  const expiresAt = status === "approved"
+    ? new Date(Date.now() + Number(days || 30) * 86400000).toISOString()
+    : null;
+
+  const local = readLocalProReqs().map((r) =>
+    r.id === reqId ? { ...r, status, reviewedAt: nowIso, reviewedBy: reviewerEmail || "admin", expiresAt } : r
+  );
+  writeLocalProReqs(local);
+
+  if (isCloudReady()) {
+    try {
+      await ensureFirebase();
+      await fbFsMod.setDoc(
+        fbFsMod.doc(db, "pro_payments", reqId),
+        { status, reviewedAt: nowIso, reviewedBy: reviewerEmail || "admin", expiresAt },
+        { merge: true }
+      );
+      if (status === "approved" && uid) {
+        await fbFsMod.setDoc(
+          fbFsMod.doc(db, "pro_users", uid),
+          {
+            isPro: true,
+            planName: planName || "Pro Unlimited",
+            expiresAt,
+            approvedAt: nowIso,
+            approvedBy: reviewerEmail || "admin"
+          },
+          { merge: true }
+        );
+      }
+      return { ok: true, expiresAt };
+    } catch (e) {
+      return { ok: false, error: e?.message || "Cloud error" };
+    }
+  }
+  return { ok: true, expiresAt };
+}

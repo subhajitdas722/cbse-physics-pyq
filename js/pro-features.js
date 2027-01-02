@@ -6,7 +6,7 @@
  * 4. WhatsApp / Parent Weekly Progress Card (1080x1350 Canvas PNG + 1-Click WhatsApp Share)
  */
 
-import { getFirestoreContext } from "./firebase-service.js?v=12.8";
+import { getFirestoreContext } from "./firebase-service.js?v=13.4";
 
 const DERIV_DONE_KEY = "cbse_phy_deriv_done_v86";
 

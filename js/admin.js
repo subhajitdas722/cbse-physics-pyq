@@ -1,3 +1,5 @@
+import { mountPdfImporter } from "./pdf-importer.js?v=13.4";
+import { fetchAllProPaymentRequests, reviewProPaymentRequest } from "./firebase-service.js?v=13.4";
 import {
   USE_FIREBASE,
   subscribeAuth,
@@ -17,10 +19,10 @@ import {
   fetchCustomDiagrams,
   saveCustomDiagram,
   deleteCustomDiagram
-} from "./firebase-service.js?v=12.8";
-import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=12.8";
+} from "./firebase-service.js?v=13.4";
+import { TEACHER_BRAND, openPrintableCheckedReport } from "./custom-exam.js?v=13.4";
 import { GOOGLE_DRIVE_FOLDER_URL } from "./firebase-config.js";
-import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=12.8";
+import { downloadTextFile, objectsToCsv } from "./drive-utils.js?v=13.4";
 
 const state = {
   user: null,
@@ -1427,3 +1429,90 @@ function renderCustomDiagramsTab() {
     });
   });
 }
+
+// v13.0: Admin 1-Click UPI Pro Payment Approval Panel (8293435307@upi)
+async function renderProUpiRequests() {
+  const root = document.getElementById("adminProUpiRoot");
+  if (!root) return;
+  root.innerHTML = `<div class="panel" style="padding:20px;">Loading UPI Pro payment requests…</div>`;
+  const list = await fetchAllProPaymentRequests();
+  if (!list.length) {
+    root.innerHTML = `
+      <div class="panel" style="padding:24px;text-align:center;">
+        <h3 style="margin:0 0 8px;">💳 UPI Pro Payment Requests (8293435307@upi)</h3>
+        <p style="color:var(--text-muted);margin:0;">No student UPI payment requests yet. When students exceed 10 AI uses/day or 1 Model Paper/day and submit a UTR, they will appear here for 1-click activation.</p>
+      </div>`;
+    return;
+  }
+  root.innerHTML = `
+    <div class="panel" style="padding:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0;">💳 UPI Pro Payment Requests (8293435307@upi)</h3>
+          <small style="color:var(--text-muted);">Verify the 12-digit UTR in your UPI app and click Approve to activate Unlimited Pro immediately.</small>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="refreshProUpiBtn">🔄 Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Plan &amp; Amount</th><th>UTR Ref</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${list.map((r) => `
+              <tr>
+                <td><strong>${String(r.studentName || "Student").replace(/</g, "&lt;")}</strong><br><small>${String(r.email || r.contact || "").replace(/</g, "&lt;")}</small></td>
+                <td><strong>${String(r.planName || "").replace(/</g, "&lt;")}</strong><br><small>₹${Number(r.amount || 0)} · ${Number(r.days || 30)} days</small></td>
+                <td><code>${String(r.utrNumber || "").replace(/</g, "&lt;")}</code><br><small>${r.createdAt ? new Date(r.createdAt).toLocaleString() : ""}</small></td>
+                <td><span class="badge ${r.status === "approved" ? "badge-teal" : r.status === "rejected" ? "badge-rose" : "badge-amber"}">${String(r.status || "pending").toUpperCase()}</span></td>
+                <td>
+                  ${r.status === "pending" ? `
+                    <button type="button" class="btn btn-success btn-sm" data-pro-act="approved" data-req-id="${r.id}">✅ Approve</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-pro-act="rejected" data-req-id="${r.id}">✕ Reject</button>
+                  ` : `<small>${r.expiresAt ? "Valid till " + new Date(r.expiresAt).toLocaleDateString() : "Reviewed"}</small>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  root.querySelector("#refreshProUpiBtn")?.addEventListener("click", renderProUpiRequests);
+  root.querySelectorAll("[data-pro-act]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-req-id");
+      const status = btn.getAttribute("data-pro-act");
+      const req = list.find((x) => x.id === id);
+      if (!req) return;
+      btn.disabled = true;
+      await reviewProPaymentRequest(id, {
+        status,
+        uid: req.uid || "",
+        planName: req.planName,
+        days: req.days,
+        reviewerEmail: "subhajitdas722@gmail.com"
+      });
+      renderProUpiRequests();
+    });
+  });
+}
+document.addEventListener("click", (e) => {
+  const tabBtn = e.target.closest('[data-tab="tabProUpi"]');
+  if (tabBtn) renderProUpiRequests();
+});
+
+// v13.2: Mount Smart PDF QP & MS Importer on tab open
+let _pdfImpMounted = false;
+document.addEventListener("click", (e) => {
+  const tabBtn = e.target.closest('[data-tab="tabPdfImporter"]');
+  if (tabBtn && !_pdfImpMounted) {
+    _pdfImpMounted = true;
+    const root = document.getElementById("adminPdfImporterRoot");
+    if (root) {
+      mountPdfImporter({
+        containerEl: root,
+        existingQuestions: typeof allQuestions !== "undefined" ? allQuestions : [],
+        showToast: typeof showToast === "function" ? showToast : () => {}
+      });
+    }
+  }
+});

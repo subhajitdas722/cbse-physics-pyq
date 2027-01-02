@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <link rel="stylesheet" href="./css/styles.css?v=12.8" />
+  <link rel="stylesheet" href="./css/styles.css?v=13.4" />
 </head>
 <body>
   <div id="modeBanner" class="mode-banner hidden">
@@ -63,8 +63,10 @@
         <button class="tab-btn active" data-tab="tabQuestions">Manage Questions &amp; Answers</button>
         <button class="tab-btn" data-tab="tabExamVerify">&#128221; Exam Copy Verification</button>
         <button class="tab-btn" data-tab="tabBankAudit">&#128218; Bank Matrix &amp; Duplicates</button>
+        <button class="tab-btn" data-tab="tabPdfImporter">&#128196; PDF QP &amp; MS Importer</button>
         <button class="tab-btn" data-tab="tabTheoryPublisher">&#128214; Daily Theory Publisher</button>
         <button class="tab-btn" data-tab="tabCustomDiagrams">&#128208; Custom Diagrams (AI Label-Lock)</button>
+        <button class="tab-btn" data-tab="tabProUpi">&#128179; UPI Pro Requests</button>
         <button class="tab-btn" data-tab="tabStudents">Student Records</button>
         <button class="tab-btn" data-tab="tabAnalytics">Batch Analytics</button>
         <button class="tab-btn" data-tab="tabAssignments">Homework Builder</button>
@@ -116,6 +118,8 @@
       </section>
 
       <!-- TAB 2: STUDENT RECORDS -->
+      <section id="tabPdfImporter" class="tab-panel"><div id="adminPdfImporterRoot"></div></section>
+
       <section id="tabTheoryPublisher" class="tab-panel">
         <div id="adminTheoryPublisherRoot"></div>
       </section>
@@ -124,6 +128,8 @@
       <section id="tabCustomDiagrams" class="tab-panel">
         <div id="customDiagramsRoot"></div>
       </section>
+
+      <section id="tabProUpi" class="tab-panel"><div id="adminProUpiRoot"></div></section>
 
       <section id="tabStudents" class="tab-panel">
         <div class="results-toolbar">
@@ -366,6 +372,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module" src="./js/admin.js?v=12.8"></script>
+  <script type="module" src="./js/admin.js?v=13.4"></script>
 </body>
 </html>

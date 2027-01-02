@@ -1,5 +1,5 @@
 /**
- * CBSE Class XII Physics (042) — Ultimate Colourful Formula, Derivation & Practical Viva Vault (v5.1)
+ * CBSE Class XII Physics (042) — Ultimate Colourful Formula, Derivation & Practical Viva Vault (v13.4 · Class XI & XII Dual Vault)
  * 126 Board-Essential Formulas across all 14 NCERT Chapters (v12.7) with:
  *  - Unit/Chapter vibrant colour themes
  *  - Variables & SI units
@@ -1260,7 +1260,9 @@ export function getLinkedQuestionsForFormula(formula, chapterNo, allQuestions) {
  * Smart PYQ -> Matching Formulas Matcher
  */
 export function getMatchingFormulasForQuestion(q) {
-  const ch = CHAPTER_FORMULAS[Number(q.chapter_no)];
+  const isC11 = String(q?.id || "").startsWith("C11_") || (typeof window !== "undefined" && window.__ACTIVE_CLASS__ === "11");
+  const bank = isC11 ? CLASS11_CHAPTER_FORMULAS : CHAPTER_FORMULAS;
+  const ch = bank[Number(q.chapter_no)];
   if (!ch) return [];
   const hay = `${q.topic || ""} ${q.question_text || ""} ${q.marking_scheme || ""}`.toLowerCase();
 
@@ -1282,15 +1284,18 @@ export function getMatchingFormulasForQuestion(q) {
 }
 
 export function getFormulaById(formulaId) {
-  for (const [chNo, ch] of Object.entries(CHAPTER_FORMULAS)) {
-    const f = ch.formulas.find((item) => item.id === formulaId);
-    if (f) return { ...f, chapterNo: Number(chNo), chapterName: ch.name, theme: ch.theme, accent: ch.accent };
+  for (const bank of [CHAPTER_FORMULAS, CLASS11_CHAPTER_FORMULAS]) {
+    for (const [chNo, ch] of Object.entries(bank)) {
+      const f = ch.formulas.find((item) => item.id === formulaId);
+      if (f) return { ...f, chapterNo: Number(chNo), chapterName: ch.name, theme: ch.theme, accent: ch.accent };
+    }
   }
   return null;
 }
 
 export function getQuestionHint(q) {
-  const ch = CHAPTER_FORMULAS[Number(q.chapter_no)];
+  const isC11 = String(q?.id || "").startsWith("C11_") || (typeof window !== "undefined" && window.__ACTIVE_CLASS__ === "11");
+  const ch = (isC11 ? CLASS11_CHAPTER_FORMULAS : CHAPTER_FORMULAS)[Number(q.chapter_no)];
   const matched = getMatchingFormulasForQuestion(q);
 
   let msTip = "";
@@ -1440,7 +1445,120 @@ export const FORMULA_LATEX_MAP = {
   "σ = e (n<sub>e</sub> μ<sub>e</sub> + n<sub>h</sub> μ<sub>h</sub>) ;  n<sub>e</sub> n<sub>h</sub> = n<sub>i</sub><sup>2</sup>": "\\sigma = e(n_e \\mu_e + n_h \\mu_h), \\quad n_e n_h = n_i^2",
   "FB: V<sub>eff</sub> = V<sub>0</sub> − V (W ↓, I in mA) ;  RB: V<sub>eff</sub> = V<sub>0</sub> + V (W ↑, I in μA)": "\\text{Forward: } V_{\\text{eff}} = V_0 - V\\;(W\\downarrow) \\quad | \\quad \\text{Reverse: } V_{\\text{eff}} = V_0 + V\\;(W\\uparrow)",
   "Metal: E<sub>g</sub> ≈ 0 ;  Si: 1.1 eV, Ge: 0.7 eV ;  Insulator: E<sub>g</sub> &gt; 3 eV": "\\text{Metal: } E_g \\approx 0 \\quad | \\quad \\text{Semiconductor: } E_g < 3\\;\\text{eV} \\quad | \\quad \\text{Insulator: } E_g > 3\\;\\text{eV}",
-  "f<sub>out</sub>(Half-Wave) = f<sub>in</sub> ;  f<sub>out</sub>(Full-Wave) = 2 f<sub>in</sub>": "f_{\\text{out}}\\,(\\text{HWR}) = f_{\\text{in}}, \\quad f_{\\text{out}}\\,(\\text{FWR}) = 2 f_{\\text{in}}"
+  "f<sub>out</sub>(Half-Wave) = f<sub>in</sub> ;  f<sub>out</sub>(Full-Wave) = 2 f<sub>in</sub>": "f_{\\text{out}}\\,(\\text{HWR}) = f_{\\text{in}}, \\quad f_{\\text{out}}\\,(\\text{FWR}) = 2 f_{\\text{in}}",
+  // ── Class XI NCERT Formula Vault (112 formulas, 14 chapters) ──
+  "D = b / θ ;  1″ = 4.85 × 10⁻⁶ rad": "D = \\dfrac{b}{\\theta}, \\quad 1'' = 4.85\\times 10^{-6}\\;\\text{rad}",
+  "n₂ = n₁ (M₁/M₂)ᵃ (L₁/L₂)ᵇ (T₁/T₂)ᶜ": "n_2 = n_1 \\left(\\dfrac{M_1}{M_2}\\right)^a \\left(\\dfrac{L_1}{L_2}\\right)^b \\left(\\dfrac{T_1}{T_2}\\right)^c",
+  "[LHS] = [Each Term on RHS] ;  [sin θ] = [M⁰L⁰T⁰]": "[\\text{LHS}] = [\\text{Each Term on RHS}], \\quad [\\theta] = [M^0 L^0 T^0]",
+  "Δa_mean = Σ|aᵢ − a_mean|/n ;  δa% = (Δa_mean / a_mean) × 100%": "\\Delta a_{\\text{mean}} = \\dfrac{1}{n}\\sum_{i=1}^n |a_i - a_{\\text{mean}}|, \\quad \\delta a\\% = \\dfrac{\\Delta a_{\\text{mean}}}{a_{\\text{mean}}}\\times 100\\%",
+  "Z = A ± B  ⇒  ΔZ = ΔA + ΔB": "Z = A \\pm B \\implies \\Delta Z = \\Delta A + \\Delta B",
+  "Z = Aᵖ B^q / Cʳ  ⇒  ΔZ/Z = p(ΔA/A) + q(ΔB/B) + r(ΔC/C)": "Z = \\dfrac{A^p B^q}{C^r} \\implies \\dfrac{\\Delta Z}{Z} = p\\dfrac{\\Delta A}{A} + q\\dfrac{\\Delta B}{B} + r\\dfrac{\\Delta C}{C}",
+  "LC_vernier = 1 MSD − 1 VSD ;  LC_screw = Pitch / N": "\\text{LC}_{\\text{vernier}} = 1\\,\\text{MSD} - 1\\,\\text{VSD}, \\quad \\text{LC}_{\\text{screw}} = \\dfrac{\\text{Pitch}}{N_{\\text{circular}}}",
+  "+/− → least decimal places ;  ×/÷ → least significant figures": "\\text{Add/Sub} \\to \\text{least decimal places} \\quad | \\quad \\text{Mul/Div} \\to \\text{least sig. figs.}",
+  "v_avg = Δx/Δt ;  v = dx/dt ;  a = dv/dt = v(dv/dx)": "v_{\\text{avg}} = \\dfrac{\\Delta x}{\\Delta t}, \\quad v = \\dfrac{dx}{dt}, \\quad a = \\dfrac{dv}{dt} = v\\dfrac{dv}{dx}",
+  "Equal dist: v_avg = 2v₁v₂/(v₁+v₂) ;  Equal time: v_avg = (v₁+v₂)/2": "v_{\\text{avg (eq. dist)}} = \\dfrac{2v_1 v_2}{v_1 + v_2}, \\quad v_{\\text{avg (eq. time)}} = \\dfrac{v_1 + v_2}{2}",
+  "v = u + at ;  s = ut + ½at² ;  v² = u² + 2as": "v = u + at, \\quad s = ut + \\dfrac{1}{2}at^2, \\quad v^2 - u^2 = 2as",
+  "sₙ = u + (a/2)(2n − 1)": "s_n = u + \\dfrac{a}{2}(2n - 1)",
+  "d_s = u² / (2a) ;  d_total = u t_r + u² / (2a)": "d_s = \\dfrac{u^2}{2a}, \\quad d_{\\text{total}} = u\\,t_r + \\dfrac{u^2}{2a}",
+  "H_max = u²/(2g) ;  T_flight = 2u/g ;  t_fall = √(2h/g)": "H_{\\max} = \\dfrac{u^2}{2g}, \\quad T_{\\text{flight}} = \\dfrac{2u}{g}, \\quad v = \\sqrt{2gh}",
+  "Slope(x–t) = v ;  Slope(v–t) = a ;  Area(v–t) = Δx ;  Area(a–t) = Δv": "\\text{Slope}(x\\text{–}t) = v, \\quad \\text{Slope}(v\\text{–}t) = a, \\quad \\text{Area}(v\\text{–}t) = \\Delta x",
+  "v_AB = v_A − v_B ;  x_AB(t) = (x_A0 − x_B0) + (v_A − v_B)t": "v_{AB} = v_A - v_B, \\quad x_{AB}(t) = x_{AB}(0) + v_{AB}\\,t",
+  "R = √(A² + B² + 2AB cosθ) ;  tanα = B sinθ / (A + B cosθ)": "R = \\sqrt{A^2 + B^2 + 2AB\\cos\\theta}, \\quad \\tan\\alpha = \\dfrac{B\\sin\\theta}{A + B\\cos\\theta}",
+  "A · B = AB cosθ ;  |A × B| = AB sinθ ;  A ⊥ B ⇔ A · B = 0": "\\vec{A}\\cdot\\vec{B} = AB\\cos\\theta, \\quad |\\vec{A}\\times\\vec{B}| = AB\\sin\\theta",
+  "y = x tanθ − (g x²) / (2 u² cos²θ) = x tanθ (1 − x/R)": "y = x\\tan\\theta - \\dfrac{g x^2}{2u^2\\cos^2\\theta} = x\\tan\\theta\\!\\left(1 - \\dfrac{x}{R}\\right)",
+  "T = 2u sinθ/g ;  H = u² sin²θ/(2g) ;  R = u² sin(2θ)/g": "T = \\dfrac{2u\\sin\\theta}{g}, \\quad H = \\dfrac{u^2\\sin^2\\theta}{2g}, \\quad R = \\dfrac{u^2\\sin(2\\theta)}{g}",
+  "T = √(2h/g) ;  R = u √(2h/g) ;  v = √(u² + 2gh)": "T = \\sqrt{\\dfrac{2h}{g}}, \\quad R = u\\sqrt{\\dfrac{2h}{g}}, \\quad v = \\sqrt{u^2 + 2gh}",
+  "v_rm = v_r − v_m ;  Shortest time: t = d/v_b ;  Shortest path: sinθ = v_r/v_b": "\\vec{v}_{rm} = \\vec{v}_r - \\vec{v}_m, \\quad t_{\\min} = \\dfrac{d}{v_b}, \\quad \\sin\\theta_{\\text{drift}=0} = \\dfrac{v_r}{v_b}",
+  "v = ωr ;  a_c = v²/r = ω²r = 4π²ν²r": "v = \\omega r, \\quad a_c = \\dfrac{v^2}{r} = \\omega^2 r = 4\\pi^2 \\nu^2 r",
+  "a_net = √(a_c² + a_t²) ;  a_t = dv/dt = αr ;  tanφ = a_c / a_t": "a_{\\text{net}} = \\sqrt{a_c^2 + a_t^2}, \\quad a_t = \\dfrac{dv}{dt} = \\alpha r",
+  "p = m v ;  F = dp/dt = m a (for constant m)": "\\vec{p} = m\\vec{v}, \\quad \\vec{F} = \\dfrac{d\\vec{p}}{dt} = m\\vec{a}",
+  "J = F_avg Δt = ∫ F dt = Δp = m(v − u)": "\\vec{J} = \\vec{F}_{\\text{avg}}\\Delta t = \\int \\vec{F}\\,dt = \\Delta\\vec{p} = m(\\vec{v} - \\vec{u})",
+  "F_ext = 0  ⇒  Σp_i = Σp_f ;  v_recoil = −(m v) / M": "\\vec{F}_{\\text{ext}} = 0 \\implies \\sum \\vec{p}_i = \\sum \\vec{p}_f, \\quad v_{\\text{recoil}} = -\\dfrac{mv}{M}",
+  "Up: N = m(g + a) ;  Down: N = m(g − a) ;  Free fall: N = 0": "N_{\\text{up}} = m(g + a), \\quad N_{\\text{down}} = m(g - a), \\quad N_{\\text{free fall}} = 0",
+  "a = (m₂ − m₁)g / (m₁ + m₂) ;  T = 2m₁m₂ g / (m₁ + m₂)": "a = \\dfrac{(m_2 - m_1)g}{m_1 + m_2}, \\quad T = \\dfrac{2m_1 m_2 g}{m_1 + m_2}",
+  "f_s ≤ μ_s N ;  f_k = μ_k N ;  tanθ_r = μ_s": "f_s \\le \\mu_s N, \\quad f_k = \\mu_k N, \\quad \\tan\\theta_{\\text{repose}} = \\mu_s",
+  "v_max = √(μ_s R g) ;  Cyclist lean: tanθ = v² / (Rg)": "v_{\\max} = \\sqrt{\\mu_s R g}, \\quad \\tan\\theta_{\\text{cyclist}} = \\dfrac{v^2}{Rg}",
+  "v_opt = √(Rg tanθ) ;  v_max = √[Rg (μ_s + tanθ) / (1 − μ_s tanθ)]": "v_{\\text{opt}} = \\sqrt{Rg\\tan\\theta}, \\quad v_{\\max} = \\sqrt{Rg\\,\\dfrac{\\mu_s + \\tan\\theta}{1 - \\mu_s\\tan\\theta}}",
+  "W = F · s = Fs cosθ ;  W = ∫ F(x) dx = Area(F–x)": "W = \\vec{F}\\cdot\\vec{s} = Fs\\cos\\theta, \\quad W = \\int_{x_1}^{x_2} F(x)\\,dx",
+  "W_net = ΔK = ½mv² − ½mu² ;  K = p² / (2m)": "W_{\\text{net}} = \\Delta K = \\dfrac{1}{2}mv^2 - \\dfrac{1}{2}mu^2, \\quad K = \\dfrac{p^2}{2m}",
+  "F = −dU / dx ;  ΔU = −W_conservative ;  U_g = mgh": "F = -\\dfrac{dU}{dx}, \\quad \\Delta U = -W_{\\text{cons}}, \\quad U_g = mgh",
+  "F_s = −kx ;  U_s = ½ k x² ;  W_ext = ½ k (x₂² − x₁²)": "F_s = -kx, \\quad U_s = \\dfrac{1}{2}kx^2, \\quad W_{\\text{ext}} = \\dfrac{1}{2}k(x_2^2 - x_1^2)",
+  "v_bottom ≥ √(5gR) ;  v_top ≥ √(gR) ;  T_bottom − T_top = 6mg": "v_{\\text{bottom}} \\ge \\sqrt{5gR}, \\quad v_{\\text{top}} \\ge \\sqrt{gR}, \\quad T_{\\text{bottom}} - T_{\\text{top}} = 6mg",
+  "P_avg = W / t ;  P_inst = dW/dt = F · v = Fv cosθ": "P_{\\text{avg}} = \\dfrac{W}{t}, \\quad P_{\\text{inst}} = \\vec{F}\\cdot\\vec{v} = Fv\\cos\\theta",
+  "v₁ = [(m₁−m₂)u₁ + 2m₂u₂]/(m₁+m₂) ;  e = (v₂−v₁)/(u₁−u₂) = 1": "v_1 = \\dfrac{(m_1 - m_2)u_1 + 2m_2 u_2}{m_1 + m_2}, \\quad e = \\dfrac{v_2 - v_1}{u_1 - u_2} = 1",
+  "v_c = (m₁u₁ + m₂u₂)/(m₁+m₂) ;  ΔK_loss = ½ [m₁m₂/(m₁+m₂)](u₁ − u₂)²": "v_c = \\dfrac{m_1 u_1 + m_2 u_2}{m_1 + m_2}, \\quad \\Delta K_{\\text{loss}} = \\dfrac{1}{2}\\dfrac{m_1 m_2}{m_1 + m_2}(u_1 - u_2)^2",
+  "R_cm = Σ(mᵢrᵢ)/M ;  V_cm = Σ(mᵢvᵢ)/M ;  F_ext = M a_cm": "\\vec{R}_{\\text{cm}} = \\dfrac{\\sum m_i \\vec{r}_i}{M}, \\quad \\vec{V}_{\\text{cm}} = \\dfrac{\\sum m_i \\vec{v}_i}{M}, \\quad \\vec{F}_{\\text{ext}} = M\\vec{a}_{\\text{cm}}",
+  "τ = r × F = I α ;  L = r × p = I ω ;  τ = dL / dt": "\\vec{\\tau} = \\vec{r}\\times\\vec{F} = I\\vec{\\alpha}, \\quad \\vec{L} = \\vec{r}\\times\\vec{p} = I\\vec{\\omega}, \\quad \\vec{\\tau} = \\dfrac{d\\vec{L}}{dt}",
+  "Ring: MR² ;  Disc/Cyl: ½MR² ;  Solid Sphere: ⅖MR² ;  Rod(mid): ML²/12": "I_{\\text{ring}} = MR^2, \\quad I_{\\text{disc}} = \\dfrac{1}{2}MR^2, \\quad I_{\\text{sphere}} = \\dfrac{2}{5}MR^2, \\quad I_{\\text{rod}} = \\dfrac{ML^2}{12}",
+  "I = I_cm + M d²  (Parallel) ;  I_z = I_x + I_y  (Perpendicular, planar)": "I = I_{\\text{cm}} + Md^2 \\;\\text{(Parallel)}, \\quad I_z = I_x + I_y \\;\\text{(Perpendicular, planar)}",
+  "ω = ω₀ + αt ;  θ = ω₀t + ½αt² ;  ω² = ω₀² + 2αθ ;  P = τω": "\\omega = \\omega_0 + \\alpha t, \\quad \\theta = \\omega_0 t + \\dfrac{1}{2}\\alpha t^2, \\quad \\omega^2 = \\omega_0^2 + 2\\alpha\\theta, \\quad P = \\tau\\omega",
+  "K_rot = ½ I ω² = L²/(2I) ;  K_roll = ½Mv² (1 + K²/R²)": "K_{\\text{rot}} = \\dfrac{1}{2}I\\omega^2 = \\dfrac{L^2}{2I}, \\quad K_{\\text{roll}} = \\dfrac{1}{2}Mv^2\\!\\left(1 + \\dfrac{K^2}{R^2}\\right)",
+  "a = g sinθ / (1 + K²/R²) ;  v = √[2gh / (1 + K²/R²)]": "a = \\dfrac{g\\sin\\theta}{1 + \\frac{K^2}{R^2}}, \\quad v = \\sqrt{\\dfrac{2gh}{1 + \\frac{K^2}{R^2}}}",
+  "Translational: ΣF = 0 ;  Rotational: Στ = 0 (about any point)": "\\sum \\vec{F} = 0 \\;\\text{(Translational)}, \\quad \\sum \\vec{\\tau} = 0 \\;\\text{(Rotational)}",
+  "dA/dt = L/(2m) = const ;  T² ∝ a³  (T² = 4π²a³ / GM)": "\\dfrac{dA}{dt} = \\dfrac{L}{2m} = \\text{const}, \\quad T^2 = \\dfrac{4\\pi^2}{GM}\\,a^3",
+  "F = G m₁m₂ / r² ;  g = GM / R² = (4/3)πGρR": "F = \\dfrac{G m_1 m_2}{r^2}, \\quad g = \\dfrac{GM}{R^2} = \\dfrac{4}{3}\\pi G\\rho R",
+  "g_h = g R² / (R + h)² ;  g_h ≈ g(1 − 2h/R)  (for h ≪ R)": "g_h = \\dfrac{gR^2}{(R + h)^2}, \\quad g_h \\approx g\\!\\left(1 - \\dfrac{2h}{R}\\right)\\;\\;(h \\ll R)",
+  "g_d = g(1 − d/R) ;  g_λ = g − Rω² cos²λ": "g_d = g\\!\\left(1 - \\dfrac{d}{R}\\right), \\quad g_\\lambda = g - R\\omega^2\\cos^2\\lambda",
+  "V = −GM / r ;  U = −GMm / r ;  ΔU = mgh / (1 + h/R)": "V = -\\dfrac{GM}{r}, \\quad U = -\\dfrac{GMm}{r}, \\quad \\Delta U = \\dfrac{mgh}{1 + h/R}",
+  "v_e = √(2GM / R) = √(2gR) ≈ 11.2 km/s (Earth)": "v_e = \\sqrt{\\dfrac{2GM}{R}} = \\sqrt{2gR} \\approx 11.2\\;\\text{km s}^{-1}",
+  "v_o = √(GM / r) = √(gR² / (R+h)) ;  v_e = √2 v_o (near surface)": "v_o = \\sqrt{\\dfrac{GM}{R+h}}, \\quad T = 2\\pi\\sqrt{\\dfrac{(R+h)^3}{GM}}, \\quad v_e = \\sqrt{2}\\,v_o",
+  "K = +GMm/(2r) ;  U = −GMm/r ;  E = −GMm/(2r) = −K = U/2": "K = \\dfrac{GMm}{2r}, \\quad U = -\\dfrac{GMm}{r}, \\quad E = -\\dfrac{GMm}{2r} = -K = \\dfrac{U}{2}",
+  "Stress σ = F / A ;  Strain ε = ΔL / L ;  σ = E ε (elastic limit)": "\\sigma = \\dfrac{F}{A}, \\quad \\varepsilon = \\dfrac{\\Delta L}{L}, \\quad \\sigma = E\\,\\varepsilon",
+  "Y = (F L) / (A ΔL) ;  ΔL_self = (ρ g L²) / (2Y)": "Y = \\dfrac{FL}{A\\,\\Delta L}, \\quad \\Delta L_{\\text{self-weight}} = \\dfrac{\\rho g L^2}{2Y}",
+  "B = −ΔP / (ΔV / V) ;  Compressibility k = 1 / B": "B = -\\dfrac{\\Delta P}{\\Delta V / V}, \\quad k = \\dfrac{1}{B}",
+  "G = η = (F_t / A) / θ = (F_t L) / (A Δx)": "G = \\eta = \\dfrac{F_t / A}{\\theta} = \\dfrac{F_t L}{A\\,\\Delta x}",
+  "σ = −(Δd / d) / (ΔL / L) ;  −1 < σ < 0.5 (practical: 0 to 0.5)": "\\sigma = -\\dfrac{\\Delta d / d}{\\Delta L / L}, \\quad 0 \\le \\sigma \\le 0.5",
+  "U = ½ F ΔL = ½ (YA/L)(ΔL)² ;  u = ½ × Stress × Strain = σ²/(2Y)": "U = \\dfrac{1}{2}F\\,\\Delta L, \\quad u = \\dfrac{U}{V} = \\dfrac{1}{2}\\sigma\\varepsilon = \\dfrac{\\sigma^2}{2Y} = \\dfrac{1}{2}Y\\varepsilon^2",
+  "σ_thermal = Y α ΔT ;  F_thermal = Y A α ΔT": "\\sigma_{\\text{thermal}} = Y\\alpha\\Delta T, \\quad F_{\\text{thermal}} = YA\\alpha\\Delta T",
+  "δ = W l³ / (4 b d³ Y) ;  A_min = Mg / σ_max": "\\delta = \\dfrac{W l^3}{4 b d^3 Y}, \\quad A_{\\min} = \\dfrac{Mg}{\\sigma_{\\max}}",
+  "P = P₀ + ρgh ;  F₁ / A₁ = F₂ / A₂": "P = P_0 + \\rho gh, \\quad \\dfrac{F_1}{A_1} = \\dfrac{F_2}{A_2}",
+  "F_B = V_sub ρ_fluid g ;  Fraction submerged = ρ_body / ρ_fluid": "F_B = V_{\\text{sub}}\\rho_f g, \\quad \\dfrac{V_{\\text{sub}}}{V} = \\dfrac{\\rho_{\\text{body}}}{\\rho_f}",
+  "A₁ v₁ = A₂ v₂ = Q (Volume flow rate)": "A_1 v_1 = A_2 v_2 = \\text{const}",
+  "P + ½ρv² + ρgh = const ;  v_efflux = √(2gh)": "P + \\dfrac{1}{2}\\rho v^2 + \\rho gh = \\text{const}, \\quad v_{\\text{efflux}} = \\sqrt{2gh}",
+  "F = −η A (dv/dx) ;  F_viscous = 6π η r v": "F = -\\eta A\\dfrac{dv}{dx}, \\quad F_v = 6\\pi\\eta r v",
+  "v_t = 2r²(ρ − σ)g / (9η) ;  R_e = ρ v d / η": "v_t = \\dfrac{2r^2(\\rho - \\sigma)g}{9\\eta}, \\quad R_e = \\dfrac{\\rho v d}{\\eta}",
+  "S = F / l = ΔU / ΔA ;  ΔP_drop = 2S/R ;  ΔP_bubble = 4S/R": "S = \\dfrac{F}{l} = \\dfrac{\\Delta U}{\\Delta A}, \\quad \\Delta P_{\\text{drop}} = \\dfrac{2S}{R}, \\quad \\Delta P_{\\text{bubble}} = \\dfrac{4S}{R}",
+  "h = (2 S cosθ) / (r ρ g) ;  h r = const": "h = \\dfrac{2S\\cos\\theta}{r\\rho g}, \\quad h\\,r = \\text{const}",
+  "C / 5 = (F − 32) / 9 = (K − 273.15) / 5": "\\dfrac{C}{5} = \\dfrac{F - 32}{9} = \\dfrac{K - 273.15}{5}",
+  "ΔL = LαΔT ;  ΔA = AβΔT ;  ΔV = VγΔT ;  α : β : γ = 1 : 2 : 3": "\\Delta L = L\\alpha\\Delta T, \\quad \\Delta V = V\\gamma\\Delta T, \\quad \\alpha : \\beta : \\gamma = 1 : 2 : 3",
+  "Q = m c ΔT ;  Q_phase = m L ;  Heat Lost = Heat Gained": "Q = mc\\Delta T, \\quad Q_{\\text{phase}} = mL, \\quad Q_{\\text{lost}} = Q_{\\text{gained}}",
+  "H = dQ/dt = K A (T₁ − T₂) / L ;  R_th = L / (K A)": "H = \\dfrac{dQ}{dt} = \\dfrac{KA(T_1 - T_2)}{L}, \\quad R_{\\text{th}} = \\dfrac{L}{KA}",
+  "P = e σ A T⁴ ;  P_net = e σ A (T⁴ − T₀⁴)": "P = e\\sigma A T^4, \\quad P_{\\text{net}} = e\\sigma A(T^4 - T_0^4)",
+  "λ_m · T = b = 2.9 × 10⁻³ m K": "\\lambda_m T = b = 2.9\\times 10^{-3}\\;\\text{m K}",
+  "−dT/dt = k(T − T₀) ;  (T₁ − T₂)/t = K [(T₁ + T₂)/2 − T₀]": "-\\dfrac{dT}{dt} = k(T - T_0), \\quad \\dfrac{T_1 - T_2}{t} = K\\!\\left(\\dfrac{T_1 + T_2}{2} - T_0\\right)",
+  "ΔT / T = ½ α Δθ  (Time lost/day = ½ α Δθ × 86400 s)": "\\dfrac{\\Delta T}{T} = \\dfrac{1}{2}\\alpha\\,\\Delta\\theta",
+  "ΔQ = ΔU + ΔW = ΔU + P ΔV": "\\Delta Q = \\Delta U + \\Delta W = \\Delta U + P\\,\\Delta V",
+  "C_p − C_v = R ;  γ = C_p / C_v = 1 + 2/f": "C_p - C_v = R, \\quad \\gamma = \\dfrac{C_p}{C_v} = 1 + \\dfrac{2}{f}",
+  "PV = const ;  W_iso = nRT ln(V₂/V₁) = 2.303 nRT log₁₀(P₁/P₂)": "PV = \\text{const}, \\quad W_{\\text{iso}} = nRT\\ln\\!\\left(\\dfrac{V_2}{V_1}\\right) = 2.303\\,nRT\\log_{10}\\!\\left(\\dfrac{P_1}{P_2}\\right)",
+  "PV^γ = const ;  TV^(γ−1) = const ;  W_ad = nR(T₁ − T₂) / (γ − 1)": "PV^\\gamma = \\text{const}, \\quad TV^{\\gamma-1} = \\text{const}, \\quad W_{\\text{ad}} = \\dfrac{P_1 V_1 - P_2 V_2}{\\gamma - 1} = \\dfrac{nR(T_1 - T_2)}{\\gamma - 1}",
+  "Isobaric: W = PΔV = nRΔT ;  Isochoric: W = 0, ΔQ = ΔU = nC_vΔT": "\\text{Isobaric: } W = P\\Delta V = nR\\Delta T \\quad | \\quad \\text{Isochoric: } W = 0,\\; \\Delta Q = nC_v\\Delta T",
+  "η = W / Q₁ = 1 − Q₂ / Q₁": "\\eta = \\dfrac{W}{Q_1} = 1 - \\dfrac{Q_2}{Q_1}",
+  "η_Carnot = 1 − (T₂ / T₁)  (T₁, T₂ MUST be in Kelvin!)": "\\eta_{\\text{Carnot}} = 1 - \\dfrac{T_2}{T_1}",
+  "α (COP) = Q₂ / W = T₂ / (T₁ − T₂) ;  α = (1 − η) / η": "\\alpha = \\dfrac{Q_2}{W} = \\dfrac{Q_2}{Q_1 - Q_2} = \\dfrac{T_2}{T_1 - T_2} = \\dfrac{1 - \\eta}{\\eta}",
+  "PV = nRT = N k_B T ;  P = (ρ R T) / M": "PV = nRT = N k_B T, \\quad P = \\dfrac{\\rho RT}{M}",
+  "P = (1/3) ρ v_rms² = (2/3) E_trans ;  E_trans = (3/2) PV": "P = \\dfrac{1}{3}\\rho\\,v_{\\text{rms}}^2 = \\dfrac{2}{3}E_{\\text{trans}}, \\quad K_{\\text{avg/molecule}} = \\dfrac{3}{2}k_B T",
+  "v_rms = √(3RT/M) ;  v_avg = √(8RT/πM) ;  v_mp = √(2RT/M)": "v_{\\text{rms}} = \\sqrt{\\dfrac{3RT}{M}}, \\quad v_{\\text{avg}} = \\sqrt{\\dfrac{8RT}{\\pi M}}, \\quad v_{\\text{mp}} = \\sqrt{\\dfrac{2RT}{M}}",
+  "E_per_DOF = ½ k_B T ;  U_molar = (f / 2) R T ;  U = (f / 2) n R T": "E_{\\text{DOF}} = \\dfrac{1}{2}k_B T, \\quad U = \\dfrac{f}{2}nRT",
+  "C_v = (f/2)R ;  C_p = (f/2 + 1)R ;  γ = 1 + 2/f": "C_v = \\dfrac{f}{2}R, \\quad C_p = \\left(\\dfrac{f}{2} + 1\\right)R, \\quad \\gamma = 1 + \\dfrac{2}{f}",
+  "C_v,mix = (n₁C_v1 + n₂C_v2)/(n₁+n₂) ;  (n₁+n₂)/(γ_mix−1) = n₁/(γ₁−1) + n₂/(γ₂−1)": "C_{v,\\text{mix}} = \\dfrac{n_1 C_{v1} + n_2 C_{v2}}{n_1 + n_2}, \\quad \\dfrac{n_1 + n_2}{\\gamma_{\\text{mix}} - 1} = \\dfrac{n_1}{\\gamma_1 - 1} + \\dfrac{n_2}{\\gamma_2 - 1}",
+  "λ = 1 / (√2 π n d²) = k_B T / (√2 π d² P)": "\\lambda = \\dfrac{1}{\\sqrt{2}\\,\\pi n d^2} = \\dfrac{k_B T}{\\sqrt{2}\\,\\pi d^2 P}",
+  "P_total = P₁ + P₂ + ... ;  f_coll = v_avg / λ = √2 π n d² v_avg": "P_{\\text{total}} = \\sum P_i, \\quad f_{\\text{coll}} = \\dfrac{v_{\\text{avg}}}{\\lambda}",
+  "x(t) = A cos(ωt + φ) ;  d²x/dt² + ω²x = 0 ;  a = −ω²x": "x(t) = A\\cos(\\omega t + \\phi), \\quad \\dfrac{d^2 x}{dt^2} + \\omega^2 x = 0, \\quad a = -\\omega^2 x",
+  "v = ±ω √(A² − x²) ;  v_max = ωA (at x=0) ;  a_max = ω²A (at x=±A)": "v = \\pm\\omega\\sqrt{A^2 - x^2}, \\quad v_{\\max} = \\omega A, \\quad a_{\\max} = \\omega^2 A",
+  "K = ½k(A² − x²) ;  U = ½kx² ;  E = K + U = ½kA² = ½mω²A²": "K = \\dfrac{1}{2}k(A^2 - x^2), \\quad U = \\dfrac{1}{2}kx^2, \\quad E = \\dfrac{1}{2}kA^2 = \\dfrac{1}{2}m\\omega^2 A^2",
+  "T = 2π √(m / k) ;  Series: 1/k_s = 1/k₁ + 1/k₂ ;  Parallel: k_p = k₁ + k₂": "T = 2\\pi\\sqrt{\\dfrac{m}{k}}, \\quad \\dfrac{1}{k_s} = \\dfrac{1}{k_1} + \\dfrac{1}{k_2}, \\quad k_p = k_1 + k_2",
+  "T = 2π √(L / g_eff) ;  Seconds pendulum: T = 2 s, L ≈ 1 m": "T = 2\\pi\\sqrt{\\dfrac{L}{g_{\\text{eff}}}}, \\quad T_{\\text{seconds}} = 2\\;\\text{s}\\;(L \\approx 0.993\\;\\text{m})",
+  "T = 2π √[1 / (g(1/L + 1/R))] ;  L → ∞: T = 2π√(R/g) ≈ 84.6 min": "T = 2\\pi\\sqrt{\\dfrac{1}{g\\!\\left(\\frac{1}{L} + \\frac{1}{R}\\right)}}, \\quad T_{\\text{tunnel}} = 2\\pi\\sqrt{\\dfrac{R}{g}} \\approx 84.6\\;\\text{min}",
+  "U-tube: T = 2π √(L / 2g) ;  Floating cylinder: T = 2π √(h / g)": "T_{\\text{U-tube}} = 2\\pi\\sqrt{\\dfrac{L}{2g}}, \\quad T_{\\text{float}} = 2\\pi\\sqrt{\\dfrac{h}{g}}",
+  "0 → A/2: T/12 ;  A/2 → A: T/6 ;  0 → A/√2: T/8 ;  0 → A: T/4": "0 \\to \\dfrac{A}{2}: \\dfrac{T}{12}, \\quad \\dfrac{A}{2} \\to A: \\dfrac{T}{6}, \\quad 0 \\to \\dfrac{A}{\\sqrt{2}}: \\dfrac{T}{8}",
+  "y(x,t) = A sin(kx − ωt + φ) ;  v = ω / k = ν λ": "y(x,t) = A\\sin(kx - \\omega t + \\phi), \\quad v = \\dfrac{\\omega}{k} = \\nu\\lambda",
+  "v = √(T / μ)  where μ = m / L = ρ A": "v = \\sqrt{\\dfrac{T}{\\mu}}, \\quad \\mu = \\dfrac{m}{L} = \\rho A",
+  "v_gas = √(γ P / ρ) = √(γ R T / M) ;  v_solid = √(Y / ρ)": "v_{\\text{gas}} = \\sqrt{\\dfrac{\\gamma P}{\\rho}} = \\sqrt{\\dfrac{\\gamma RT}{M}}, \\quad v_{\\text{solid}} = \\sqrt{\\dfrac{Y}{\\rho}}",
+  "y = y₁ + y₂ ;  Δφ = (2π / λ) Δx = (2π / T) Δt": "y = y_1 + y_2, \\quad \\Delta\\phi = \\dfrac{2\\pi}{\\lambda}\\Delta x = \\dfrac{2\\pi}{T}\\Delta t",
+  "y(x,t) = 2A sin(kx) cos(ωt) ;  Node–Node = λ/2 ;  Node–Antinode = λ/4": "y(x,t) = 2A\\sin(kx)\\cos(\\omega t), \\quad d_{NN} = \\dfrac{\\lambda}{2}, \\quad d_{NA} = \\dfrac{\\lambda}{4}",
+  "νₙ = (n / 2L) √(T / μ) = n ν₁  (n = 1, 2, 3, ...)": "\\nu_n = \\dfrac{n}{2L}\\sqrt{\\dfrac{T}{\\mu}} = n\\nu_1 \\quad (n = 1, 2, 3, \\dots)",
+  "Closed: νₙ = (2n−1)v/(4L) (odd only) ;  Open: νₙ = nv/(2L) (all)": "\\nu_{\\text{closed}} = \\dfrac{(2n-1)v}{4L}\\;(\\text{odd only}), \\quad \\nu_{\\text{open}} = \\dfrac{nv}{2L}\\;(\\text{all})",
+  "f_beat = |ν₁ − ν₂| ;  Waxing ⇒ ν ↓ ;  Filing ⇒ ν ↑": "f_{\\text{beat}} = |\\nu_1 - \\nu_2|, \\quad \\nu_{\\text{waxed}} \\downarrow, \\quad \\nu_{\\text{filed}} \\uparrow"
 };
 
 export const CHAPTER_VISUAL_THEMES = {
@@ -1499,4 +1617,1948 @@ export function renderFormulaMath(formulaOrEq) {
     } catch (_) {}
   }
   return eq;
+}
+
+
+// ============================================================================
+// CBSE CLASS XI PHYSICS (042) — COMPLETE 14-CHAPTER FORMULA, DERIVATION & VIVA VAULT (v13.4)
+// 112 NCERT/JEE/NEET Essential Formulas with 100% Display KaTeX Coverage
+// ============================================================================
+export const CLASS11_CHAPTER_FORMULAS = {
+  "1": {
+    "name": "Units and Measurements",
+    "unit": "Unit I · Physical World & Measurement",
+    "theme": "theme-indigo",
+    "accent": "#4f46e5",
+    "formulas": [
+      {
+        "id": "c11_ch1_parallax",
+        "label": "Parallax Method for Large Distances",
+        "eq": "D = b / θ ;  1″ = 4.85 × 10⁻⁶ rad",
+        "latex": "D = \\dfrac{b}{\\theta}, \\quad 1'' = 4.85\\times 10^{-6}\\;\\text{rad}",
+        "units": "b = basis (m); θ = parallax angle (rad); 1 AU = 1.496×10¹¹ m",
+        "whenToUse": "Find distance of planets or nearby stars; always convert θ from arcseconds/minutes to radians first.",
+        "keywords": [
+          "parallax",
+          "parsec",
+          "light year",
+          "astronomical unit",
+          "angle"
+        ]
+      },
+      {
+        "id": "c11_ch1_unit_conversion",
+        "label": "Unit Conversion via Dimensions",
+        "eq": "n₂ = n₁ (M₁/M₂)ᵃ (L₁/L₂)ᵇ (T₁/T₂)ᶜ",
+        "latex": "n_2 = n_1 \\left(\\dfrac{M_1}{M_2}\\right)^a \\left(\\dfrac{L_1}{L_2}\\right)^b \\left(\\dfrac{T_1}{T_2}\\right)^c",
+        "units": "n₁u₁ = n₂u₂ = constant; [Q] = [MᵃLᵇTᶜ]",
+        "whenToUse": "Convert SI to CGS (e.g., 1 J = 10⁷ erg, 1 N = 10⁵ dyne) or into a new fundamental unit system.",
+        "keywords": [
+          "convert",
+          "cgs",
+          "erg",
+          "dyne",
+          "unit system",
+          "dimensional"
+        ]
+      },
+      {
+        "id": "c11_ch1_homogeneity",
+        "label": "Principle of Dimensional Homogeneity",
+        "eq": "[LHS] = [Each Term on RHS] ;  [sin θ] = [M⁰L⁰T⁰]",
+        "latex": "[\\text{LHS}] = [\\text{Each Term on RHS}], \\quad [\\theta] = [M^0 L^0 T^0]",
+        "units": "Trigonometric, exponential & log arguments are dimensionless",
+        "whenToUse": "Check dimensional correctness or find unknown constants a, b in equations like v = at + b/(t + c).",
+        "keywords": [
+          "homogeneity",
+          "dimension",
+          "correctness",
+          "dimensionless",
+          "constant"
+        ]
+      },
+      {
+        "id": "c11_ch1_abs_rel_error",
+        "label": "Mean Absolute, Relative & Percentage Error",
+        "eq": "Δa_mean = Σ|aᵢ − a_mean|/n ;  δa% = (Δa_mean / a_mean) × 100%",
+        "latex": "\\Delta a_{\\text{mean}} = \\dfrac{1}{n}\\sum_{i=1}^n |a_i - a_{\\text{mean}}|, \\quad \\delta a\\% = \\dfrac{\\Delta a_{\\text{mean}}}{a_{\\text{mean}}}\\times 100\\%",
+        "units": "Absolute error has same unit as quantity; relative error is dimensionless",
+        "whenToUse": "Use for repeated experimental readings (e.g., refractive index, pendulum time period).",
+        "keywords": [
+          "absolute error",
+          "relative error",
+          "percentage error",
+          "mean"
+        ]
+      },
+      {
+        "id": "c11_ch1_error_add_sub",
+        "label": "Error in Sum or Difference",
+        "eq": "Z = A ± B  ⇒  ΔZ = ΔA + ΔB",
+        "latex": "Z = A \\pm B \\implies \\Delta Z = \\Delta A + \\Delta B",
+        "units": "Maximum permissible absolute errors ALWAYS add",
+        "whenToUse": "Even when subtracting two quantities (e.g., ΔT = T₂ − T₁), their absolute errors ADD.",
+        "keywords": [
+          "sum",
+          "difference",
+          "error",
+          "maximum error",
+          "combination"
+        ]
+      },
+      {
+        "id": "c11_ch1_error_power",
+        "label": "Error in Product, Quotient & Powers",
+        "eq": "Z = Aᵖ B^q / Cʳ  ⇒  ΔZ/Z = p(ΔA/A) + q(ΔB/B) + r(ΔC/C)",
+        "latex": "Z = \\dfrac{A^p B^q}{C^r} \\implies \\dfrac{\\Delta Z}{Z} = p\\dfrac{\\Delta A}{A} + q\\dfrac{\\Delta B}{B} + r\\dfrac{\\Delta C}{C}",
+        "units": "Multiply by 100% for percentage error; powers become positive multipliers",
+        "whenToUse": "Most tested Class XI numerical! Quantity with highest power contributes most to percentage error.",
+        "keywords": [
+          "percentage error",
+          "power",
+          "product",
+          "quotient",
+          "pendulum",
+          "density"
+        ]
+      },
+      {
+        "id": "c11_ch1_vernier_screw",
+        "label": "Least Count of Vernier Callipers & Screw Gauge",
+        "eq": "LC_vernier = 1 MSD − 1 VSD ;  LC_screw = Pitch / N",
+        "latex": "\\text{LC}_{\\text{vernier}} = 1\\,\\text{MSD} - 1\\,\\text{VSD}, \\quad \\text{LC}_{\\text{screw}} = \\dfrac{\\text{Pitch}}{N_{\\text{circular}}}",
+        "units": "Typical LC: Vernier = 0.01 cm, Screw Gauge = 0.001 cm",
+        "whenToUse": "Always subtract zero error (with sign) from observed reading: True = Observed − (Zero Error).",
+        "keywords": [
+          "vernier",
+          "screw gauge",
+          "least count",
+          "pitch",
+          "zero error"
+        ]
+      },
+      {
+        "id": "c11_ch1_sig_figs",
+        "label": "Significant Figures in Arithmetic",
+        "eq": "+/− → least decimal places ;  ×/÷ → least significant figures",
+        "latex": "\\text{Add/Sub} \\to \\text{least decimal places} \\quad | \\quad \\text{Mul/Div} \\to \\text{least sig. figs.}",
+        "units": "Trailing zeros after decimal ARE significant (e.g., 2.300 has 4 SF)",
+        "whenToUse": "Round final experimental answers to proper significant figures in 1-mark MCQs and lab questions.",
+        "keywords": [
+          "significant",
+          "rounding",
+          "decimal",
+          "trailing zero"
+        ]
+      }
+    ]
+  },
+  "2": {
+    "name": "Motion in a Straight Line",
+    "unit": "Unit II · Kinematics",
+    "theme": "theme-violet",
+    "accent": "#7c3aed",
+    "formulas": [
+      {
+        "id": "c11_ch2_avg_inst_vel",
+        "label": "Average & Instantaneous Velocity / Acceleration",
+        "eq": "v_avg = Δx/Δt ;  v = dx/dt ;  a = dv/dt = v(dv/dx)",
+        "latex": "v_{\\text{avg}} = \\dfrac{\\Delta x}{\\Delta t}, \\quad v = \\dfrac{dx}{dt}, \\quad a = \\dfrac{dv}{dt} = v\\dfrac{dv}{dx}",
+        "units": "v in m s⁻¹; a in m s⁻²; |Displacement| ≤ Distance",
+        "whenToUse": "Use calculus form whenever x(t) or v(t) is non-uniform; use a = v(dv/dx) when time t is absent.",
+        "keywords": [
+          "instantaneous",
+          "average velocity",
+          "derivative",
+          "acceleration",
+          "position"
+        ]
+      },
+      {
+        "id": "c11_ch2_avg_speed_special",
+        "label": "Average Speed Shortcuts (Equal Distance / Equal Time)",
+        "eq": "Equal dist: v_avg = 2v₁v₂/(v₁+v₂) ;  Equal time: v_avg = (v₁+v₂)/2",
+        "latex": "v_{\\text{avg (eq. dist)}} = \\dfrac{2v_1 v_2}{v_1 + v_2}, \\quad v_{\\text{avg (eq. time)}} = \\dfrac{v_1 + v_2}{2}",
+        "units": "Harmonic mean for equal distances; arithmetic mean for equal times",
+        "whenToUse": "Instant MCQ shortcut for two-leg journeys at constant speeds v₁ and v₂.",
+        "keywords": [
+          "average speed",
+          "half distance",
+          "harmonic mean",
+          "journey"
+        ]
+      },
+      {
+        "id": "c11_ch2_kinematic_eqs",
+        "label": "Three Equations of Uniformly Accelerated Motion",
+        "eq": "v = u + at ;  s = ut + ½at² ;  v² = u² + 2as",
+        "latex": "v = u + at, \\quad s = ut + \\dfrac{1}{2}at^2, \\quad v^2 - u^2 = 2as",
+        "units": "Valid ONLY when acceleration a is constant in magnitude & direction",
+        "whenToUse": "Core kinematics equations; also use s = ½(u + v)t when a is not given.",
+        "keywords": [
+          "uniform acceleration",
+          "kinematics",
+          "equation of motion",
+          "displacement",
+          "velocity"
+        ]
+      },
+      {
+        "id": "c11_ch2_nth_second",
+        "label": "Displacement in the n-th Second",
+        "eq": "sₙ = u + (a/2)(2n − 1)",
+        "latex": "s_n = u + \\dfrac{a}{2}(2n - 1)",
+        "units": "Dimensions of sₙ are [LT⁻¹] × [1 s] = [L] (dimensionally valid!)",
+        "whenToUse": "Find distance covered specifically during the n-th second; from rest (u=0), s₁:s₂:s₃ = 1:3:5 (Galileo's law).",
+        "keywords": [
+          "nth second",
+          "galileo",
+          "odd numbers",
+          "distance in"
+        ]
+      },
+      {
+        "id": "c11_ch2_stopping_dist",
+        "label": "Stopping Distance & Reaction Time",
+        "eq": "d_s = u² / (2a) ;  d_total = u t_r + u² / (2a)",
+        "latex": "d_s = \\dfrac{u^2}{2a}, \\quad d_{\\text{total}} = u\\,t_r + \\dfrac{u^2}{2a}",
+        "units": "d_s ∝ u² (doubling speed quadruples braking distance!)",
+        "whenToUse": "Braking vehicle problems; remember to include u·t_r if driver reaction time is given.",
+        "keywords": [
+          "stopping distance",
+          "brakes",
+          "retardation",
+          "reaction time"
+        ]
+      },
+      {
+        "id": "c11_ch2_free_fall",
+        "label": "Vertical Motion Under Gravity (Free Fall)",
+        "eq": "H_max = u²/(2g) ;  T_flight = 2u/g ;  t_fall = √(2h/g)",
+        "latex": "H_{\\max} = \\dfrac{u^2}{2g}, \\quad T_{\\text{flight}} = \\dfrac{2u}{g}, \\quad v = \\sqrt{2gh}",
+        "units": "g = 9.8 m s⁻² downward; at highest point v = 0, a = −g ≠ 0",
+        "whenToUse": "Ball thrown vertically upward or dropped from a tower; use consistent upward (+) sign convention.",
+        "keywords": [
+          "free fall",
+          "gravity",
+          "thrown vertically",
+          "maximum height",
+          "tower"
+        ]
+      },
+      {
+        "id": "c11_ch2_graphs",
+        "label": "Kinematic Graph Rules (x–t, v–t, a–t)",
+        "eq": "Slope(x–t) = v ;  Slope(v–t) = a ;  Area(v–t) = Δx ;  Area(a–t) = Δv",
+        "latex": "\\text{Slope}(x\\text{–}t) = v, \\quad \\text{Slope}(v\\text{–}t) = a, \\quad \\text{Area}(v\\text{–}t) = \\Delta x",
+        "units": "Total distance = sum of |areas|; displacement = signed sum of areas",
+        "whenToUse": "Essential for CBSE graph-based competency MCQs; concave-up x–t graph means positive acceleration.",
+        "keywords": [
+          "graph",
+          "slope",
+          "area under curve",
+          "v-t graph",
+          "x-t graph"
+        ]
+      },
+      {
+        "id": "c11_ch2_relative_1d",
+        "label": "Relative Velocity in 1D",
+        "eq": "v_AB = v_A − v_B ;  x_AB(t) = (x_A0 − x_B0) + (v_A − v_B)t",
+        "latex": "v_{AB} = v_A - v_B, \\quad x_{AB}(t) = x_{AB}(0) + v_{AB}\\,t",
+        "units": "Opposite directions → speeds add; same direction → speeds subtract",
+        "whenToUse": "Overtaking trains, police-thief chase, or two balls crossing in vertical flight (a_rel = 0!).",
+        "keywords": [
+          "relative velocity",
+          "overtaking",
+          "train",
+          "crossing"
+        ]
+      }
+    ]
+  },
+  "3": {
+    "name": "Motion in a Plane",
+    "unit": "Unit II · Kinematics",
+    "theme": "theme-emerald",
+    "accent": "#059669",
+    "formulas": [
+      {
+        "id": "c11_ch3_vector_add",
+        "label": "Parallelogram Law of Vector Addition",
+        "eq": "R = √(A² + B² + 2AB cosθ) ;  tanα = B sinθ / (A + B cosθ)",
+        "latex": "R = \\sqrt{A^2 + B^2 + 2AB\\cos\\theta}, \\quad \\tan\\alpha = \\dfrac{B\\sin\\theta}{A + B\\cos\\theta}",
+        "units": "|A − B| ≤ R ≤ A + B; for |A| = |B|: R = 2A cos(θ/2)",
+        "whenToUse": "Find resultant of two forces/velocities at angle θ; α is angle of R with vector A.",
+        "keywords": [
+          "vector",
+          "parallelogram",
+          "resultant",
+          "magnitude",
+          "triangle law"
+        ]
+      },
+      {
+        "id": "c11_ch3_dot_cross",
+        "label": "Dot (Scalar) & Cross (Vector) Products",
+        "eq": "A · B = AB cosθ ;  |A × B| = AB sinθ ;  A ⊥ B ⇔ A · B = 0",
+        "latex": "\\vec{A}\\cdot\\vec{B} = AB\\cos\\theta, \\quad |\\vec{A}\\times\\vec{B}| = AB\\sin\\theta",
+        "units": "Area of parallelogram = |A × B|; Area of triangle = ½|A × B|",
+        "whenToUse": "Find angle between vectors via cosθ = (A·B)/(AB); check perpendicularity with A·B = 0.",
+        "keywords": [
+          "dot product",
+          "cross product",
+          "scalar product",
+          "perpendicular",
+          "angle between"
+        ]
+      },
+      {
+        "id": "c11_ch3_projectile_traj",
+        "label": "Equation of Trajectory of a Projectile",
+        "eq": "y = x tanθ − (g x²) / (2 u² cos²θ) = x tanθ (1 − x/R)",
+        "latex": "y = x\\tan\\theta - \\dfrac{g x^2}{2u^2\\cos^2\\theta} = x\\tan\\theta\\!\\left(1 - \\dfrac{x}{R}\\right)",
+        "units": "Parabolic path; horizontal velocity u_x = u cosθ stays constant",
+        "whenToUse": "Prove trajectory is a parabola or find height y at horizontal distance x.",
+        "keywords": [
+          "trajectory",
+          "parabola",
+          "projectile",
+          "horizontal"
+        ]
+      },
+      {
+        "id": "c11_ch3_projectile_t_h_r",
+        "label": "Projectile Time of Flight, Max Height & Range",
+        "eq": "T = 2u sinθ/g ;  H = u² sin²θ/(2g) ;  R = u² sin(2θ)/g",
+        "latex": "T = \\dfrac{2u\\sin\\theta}{g}, \\quad H = \\dfrac{u^2\\sin^2\\theta}{2g}, \\quad R = \\dfrac{u^2\\sin(2\\theta)}{g}",
+        "units": "R_max = u²/g at θ = 45°; equal range for θ and (90° − θ)",
+        "whenToUse": "Remember: R tanθ = 4H! At highest point, v = u cosθ (not zero) and v ⊥ a.",
+        "keywords": [
+          "time of flight",
+          "maximum height",
+          "horizontal range",
+          "projectile",
+          "45"
+        ]
+      },
+      {
+        "id": "c11_ch3_horiz_projectile",
+        "label": "Horizontal Projectile from Height h",
+        "eq": "T = √(2h/g) ;  R = u √(2h/g) ;  v = √(u² + 2gh)",
+        "latex": "T = \\sqrt{\\dfrac{2h}{g}}, \\quad R = u\\sqrt{\\dfrac{2h}{g}}, \\quad v = \\sqrt{u^2 + 2gh}",
+        "units": "Time of flight T is completely independent of horizontal launch speed u",
+        "whenToUse": "Package dropped from aeroplane or ball rolled off a cliff/table.",
+        "keywords": [
+          "aeroplane",
+          "cliff",
+          "horizontal projection",
+          "height"
+        ]
+      },
+      {
+        "id": "c11_ch3_relative_2d",
+        "label": "Relative Velocity in 2D (Rain-Man & River-Boat)",
+        "eq": "v_rm = v_r − v_m ;  Shortest time: t = d/v_b ;  Shortest path: sinθ = v_r/v_b",
+        "latex": "\\vec{v}_{rm} = \\vec{v}_r - \\vec{v}_m, \\quad t_{\\min} = \\dfrac{d}{v_b}, \\quad \\sin\\theta_{\\text{drift}=0} = \\dfrac{v_r}{v_b}",
+        "units": "Umbrella tilt: tanθ = v_man / v_rain with vertical",
+        "whenToUse": "Rain-umbrella tilt angle or swimmer crossing a flowing river.",
+        "keywords": [
+          "rain",
+          "umbrella",
+          "river",
+          "boat",
+          "swimmer",
+          "relative"
+        ]
+      },
+      {
+        "id": "c11_ch3_ucm",
+        "label": "Uniform Circular Motion & Centripetal Acceleration",
+        "eq": "v = ωr ;  a_c = v²/r = ω²r = 4π²ν²r",
+        "latex": "v = \\omega r, \\quad a_c = \\dfrac{v^2}{r} = \\omega^2 r = 4\\pi^2 \\nu^2 r",
+        "units": "ω = 2π/T = 2πν (rad s⁻¹); a_c always points toward the centre",
+        "whenToUse": "Speed is constant in UCM, but velocity and a_c continuously change direction.",
+        "keywords": [
+          "circular motion",
+          "centripetal",
+          "angular velocity",
+          "omega"
+        ]
+      },
+      {
+        "id": "c11_ch3_non_ucm",
+        "label": "Non-Uniform Circular Motion (Net Acceleration)",
+        "eq": "a_net = √(a_c² + a_t²) ;  a_t = dv/dt = αr ;  tanφ = a_c / a_t",
+        "latex": "a_{\\text{net}} = \\sqrt{a_c^2 + a_t^2}, \\quad a_t = \\dfrac{dv}{dt} = \\alpha r",
+        "units": "a_c changes direction; tangential acceleration a_t changes speed",
+        "whenToUse": "Cyclist braking or accelerating on a circular track.",
+        "keywords": [
+          "tangential",
+          "non-uniform circular",
+          "net acceleration",
+          "cyclist"
+        ]
+      }
+    ]
+  },
+  "4": {
+    "name": "Laws of Motion",
+    "unit": "Unit III · Laws of Motion",
+    "theme": "theme-sky",
+    "accent": "#0284c7",
+    "formulas": [
+      {
+        "id": "c11_ch4_newton2",
+        "label": "Newton's Second Law & Momentum",
+        "eq": "p = m v ;  F = dp/dt = m a (for constant m)",
+        "latex": "\\vec{p} = m\\vec{v}, \\quad \\vec{F} = \\dfrac{d\\vec{p}}{dt} = m\\vec{a}",
+        "units": "1 N = 1 kg m s⁻² = 10⁵ dyne; p in kg m s⁻¹",
+        "whenToUse": "Always draw a Free Body Diagram (FBD) and write ΣF = ma along each axis.",
+        "keywords": [
+          "newton",
+          "second law",
+          "momentum",
+          "force",
+          "mass"
+        ]
+      },
+      {
+        "id": "c11_ch4_impulse",
+        "label": "Impulse–Momentum Theorem",
+        "eq": "J = F_avg Δt = ∫ F dt = Δp = m(v − u)",
+        "latex": "\\vec{J} = \\vec{F}_{\\text{avg}}\\Delta t = \\int \\vec{F}\\,dt = \\Delta\\vec{p} = m(\\vec{v} - \\vec{u})",
+        "units": "SI Unit: N s or kg m s⁻¹; Area under F–t graph = Impulse",
+        "whenToUse": "Bat hitting ball, bouncing ball (Δp = 2mv cosθ), or catching a cricket ball (↑Δt ⇒ ↓F).",
+        "keywords": [
+          "impulse",
+          "cricket",
+          "bouncing",
+          "area under f-t",
+          "change in momentum"
+        ]
+      },
+      {
+        "id": "c11_ch4_conservation_p",
+        "label": "Conservation of Linear Momentum & Recoil",
+        "eq": "F_ext = 0  ⇒  Σp_i = Σp_f ;  v_recoil = −(m v) / M",
+        "latex": "\\vec{F}_{\\text{ext}} = 0 \\implies \\sum \\vec{p}_i = \\sum \\vec{p}_f, \\quad v_{\\text{recoil}} = -\\dfrac{mv}{M}",
+        "units": "Valid for isolated systems (gun-bullet, bomb explosion, rocket)",
+        "whenToUse": "For rocket propulsion: thrust F = u_rel |dm/dt|.",
+        "keywords": [
+          "conservation of momentum",
+          "recoil",
+          "gun",
+          "bullet",
+          "explosion",
+          "rocket"
+        ]
+      },
+      {
+        "id": "c11_ch4_lift",
+        "label": "Apparent Weight in an Accelerating Lift",
+        "eq": "Up: N = m(g + a) ;  Down: N = m(g − a) ;  Free fall: N = 0",
+        "latex": "N_{\\text{up}} = m(g + a), \\quad N_{\\text{down}} = m(g - a), \\quad N_{\\text{free fall}} = 0",
+        "units": "Weighing machine reads Normal reaction N (in N or N/g kg)",
+        "whenToUse": "Check whether lift accelerates upward (heavier) or downward (lighter); uniform velocity gives N = mg.",
+        "keywords": [
+          "lift",
+          "elevator",
+          "apparent weight",
+          "weighing machine",
+          "free fall"
+        ]
+      },
+      {
+        "id": "c11_ch4_pulley",
+        "label": "Atwood Machine (Pulley–Mass System)",
+        "eq": "a = (m₂ − m₁)g / (m₁ + m₂) ;  T = 2m₁m₂ g / (m₁ + m₂)",
+        "latex": "a = \\dfrac{(m_2 - m_1)g}{m_1 + m_2}, \\quad T = \\dfrac{2m_1 m_2 g}{m_1 + m_2}",
+        "units": "Assumes massless inextensible string & frictionless pulley",
+        "whenToUse": "Force on pulley clamp = 2T; for block on smooth table connected to hanging m₂, a = m₂g/(m₁+m₂).",
+        "keywords": [
+          "pulley",
+          "tension",
+          "atwood",
+          "connected blocks",
+          "string"
+        ]
+      },
+      {
+        "id": "c11_ch4_friction",
+        "label": "Static, Limiting & Kinetic Friction",
+        "eq": "f_s ≤ μ_s N ;  f_k = μ_k N ;  tanθ_r = μ_s",
+        "latex": "f_s \\le \\mu_s N, \\quad f_k = \\mu_k N, \\quad \\tan\\theta_{\\text{repose}} = \\mu_s",
+        "units": "μ_s > μ_k > μ_r (rolling); friction is independent of apparent contact area",
+        "whenToUse": "Static friction is self-adjusting (f_s = F_applied until F > μ_s N); angle of friction = angle of repose.",
+        "keywords": [
+          "friction",
+          "static",
+          "kinetic",
+          "angle of repose",
+          "inclined plane",
+          "rolling"
+        ]
+      },
+      {
+        "id": "c11_ch4_level_turn",
+        "label": "Vehicle on a Level Circular Road",
+        "eq": "v_max = √(μ_s R g) ;  Cyclist lean: tanθ = v² / (Rg)",
+        "latex": "v_{\\max} = \\sqrt{\\mu_s R g}, \\quad \\tan\\theta_{\\text{cyclist}} = \\dfrac{v^2}{Rg}",
+        "units": "Static friction provides the centripetal force mv²/R",
+        "whenToUse": "Independent of vehicle mass! If v > √(μ_s Rg), car skids outward.",
+        "keywords": [
+          "level road",
+          "circular turn",
+          "skid",
+          "cyclist",
+          "centripetal"
+        ]
+      },
+      {
+        "id": "c11_ch4_banking",
+        "label": "Banked Circular Road (With & Without Friction)",
+        "eq": "v_opt = √(Rg tanθ) ;  v_max = √[Rg (μ_s + tanθ) / (1 − μ_s tanθ)]",
+        "latex": "v_{\\text{opt}} = \\sqrt{Rg\\tan\\theta}, \\quad v_{\\max} = \\sqrt{Rg\\,\\dfrac{\\mu_s + \\tan\\theta}{1 - \\mu_s\\tan\\theta}}",
+        "units": "At v_opt, zero lateral friction is needed (no tyre wear!)",
+        "whenToUse": "Top 5-mark Class XI derivation! For v_min, reverse signs: (tanθ − μ_s)/(1 + μ_s tanθ).",
+        "keywords": [
+          "banking",
+          "banked road",
+          "optimum speed",
+          "maximum speed",
+          "curved road"
+        ]
+      }
+    ]
+  },
+  "5": {
+    "name": "Work, Energy and Power",
+    "unit": "Unit IV · Work, Energy & Power",
+    "theme": "theme-purple",
+    "accent": "#9333ea",
+    "formulas": [
+      {
+        "id": "c11_ch5_work",
+        "label": "Work Done by Constant & Variable Force",
+        "eq": "W = F · s = Fs cosθ ;  W = ∫ F(x) dx = Area(F–x)",
+        "latex": "W = \\vec{F}\\cdot\\vec{s} = Fs\\cos\\theta, \\quad W = \\int_{x_1}^{x_2} F(x)\\,dx",
+        "units": "SI Unit: Joule (1 J = 1 N m = 10⁷ erg); 1 eV = 1.6×10⁻¹⁹ J",
+        "whenToUse": "Work is zero when F ⊥ s (centripetal force, coolie walking horizontally).",
+        "keywords": [
+          "work done",
+          "variable force",
+          "area under f-x",
+          "cos theta"
+        ]
+      },
+      {
+        "id": "c11_ch5_we_theorem",
+        "label": "Work–Energy Theorem & KE–Momentum Relation",
+        "eq": "W_net = ΔK = ½mv² − ½mu² ;  K = p² / (2m)",
+        "latex": "W_{\\text{net}} = \\Delta K = \\dfrac{1}{2}mv^2 - \\dfrac{1}{2}mu^2, \\quad K = \\dfrac{p^2}{2m}",
+        "units": "Valid for ALL forces (conservative, non-conservative, variable)",
+        "whenToUse": "Fastest method to find speed changes! For same p, lighter mass has larger KE (K ∝ 1/m).",
+        "keywords": [
+          "work energy theorem",
+          "kinetic energy",
+          "momentum",
+          "stopping"
+        ]
+      },
+      {
+        "id": "c11_ch5_conservative_pe",
+        "label": "Conservative Force & Potential Energy",
+        "eq": "F = −dU / dx ;  ΔU = −W_conservative ;  U_g = mgh",
+        "latex": "F = -\\dfrac{dU}{dx}, \\quad \\Delta U = -W_{\\text{cons}}, \\quad U_g = mgh",
+        "units": "Work around a closed loop = 0 for conservative forces",
+        "whenToUse": "At equilibrium dU/dx = 0: stable (d²U/dx² > 0, U min), unstable (d²U/dx² < 0, U max).",
+        "keywords": [
+          "conservative",
+          "potential energy",
+          "equilibrium",
+          "closed path"
+        ]
+      },
+      {
+        "id": "c11_ch5_spring_pe",
+        "label": "Spring Force & Elastic Potential Energy",
+        "eq": "F_s = −kx ;  U_s = ½ k x² ;  W_ext = ½ k (x₂² − x₁²)",
+        "latex": "F_s = -kx, \\quad U_s = \\dfrac{1}{2}kx^2, \\quad W_{\\text{ext}} = \\dfrac{1}{2}k(x_2^2 - x_1^2)",
+        "units": "k = spring constant (N m⁻¹); U_s is always ≥ 0 (stretched or compressed)",
+        "whenToUse": "Block hitting a spring: ½mv² = ½kx_max² + μmgx_max.",
+        "keywords": [
+          "spring",
+          "hooke",
+          "elastic potential",
+          "compression",
+          "extension"
+        ]
+      },
+      {
+        "id": "c11_ch5_vertical_circle",
+        "label": "Motion in a Vertical Circle (String)",
+        "eq": "v_bottom ≥ √(5gR) ;  v_top ≥ √(gR) ;  T_bottom − T_top = 6mg",
+        "latex": "v_{\\text{bottom}} \\ge \\sqrt{5gR}, \\quad v_{\\text{top}} \\ge \\sqrt{gR}, \\quad T_{\\text{bottom}} - T_{\\text{top}} = 6mg",
+        "units": "At horizontal position, v_mid = √(3gR) and T = 3mg",
+        "whenToUse": "Critical speeds to just complete a vertical loop without the string slacking (T_top = 0).",
+        "keywords": [
+          "vertical circle",
+          "loop",
+          "tension",
+          "minimum speed",
+          "5gR"
+        ]
+      },
+      {
+        "id": "c11_ch5_power",
+        "label": "Average & Instantaneous Power",
+        "eq": "P_avg = W / t ;  P_inst = dW/dt = F · v = Fv cosθ",
+        "latex": "P_{\\text{avg}} = \\dfrac{W}{t}, \\quad P_{\\text{inst}} = \\vec{F}\\cdot\\vec{v} = Fv\\cos\\theta",
+        "units": "1 W = 1 J s⁻¹; 1 hp = 746 W; 1 kWh = 3.6 × 10⁶ J (unit of ENERGY!)",
+        "whenToUse": "Pump lifting water: P = (mgh + ½mv²)/t; constant power ⇒ v ∝ √t and x ∝ t^(3/2).",
+        "keywords": [
+          "power",
+          "watt",
+          "horsepower",
+          "pump",
+          "kwh"
+        ]
+      },
+      {
+        "id": "c11_ch5_elastic_1d",
+        "label": "1D Elastic Collision Velocities",
+        "eq": "v₁ = [(m₁−m₂)u₁ + 2m₂u₂]/(m₁+m₂) ;  e = (v₂−v₁)/(u₁−u₂) = 1",
+        "latex": "v_1 = \\dfrac{(m_1 - m_2)u_1 + 2m_2 u_2}{m_1 + m_2}, \\quad e = \\dfrac{v_2 - v_1}{u_1 - u_2} = 1",
+        "units": "Both momentum & KE conserved; equal masses exchange velocities!",
+        "whenToUse": "In 2D elastic glancing collision of equal masses (u₂ = 0), they fly off at 90°.",
+        "keywords": [
+          "elastic collision",
+          "restitution",
+          "head on",
+          "exchange velocities"
+        ]
+      },
+      {
+        "id": "c11_ch5_inelastic",
+        "label": "Perfectly Inelastic Collision & KE Loss",
+        "eq": "v_c = (m₁u₁ + m₂u₂)/(m₁+m₂) ;  ΔK_loss = ½ [m₁m₂/(m₁+m₂)](u₁ − u₂)²",
+        "latex": "v_c = \\dfrac{m_1 u_1 + m_2 u_2}{m_1 + m_2}, \\quad \\Delta K_{\\text{loss}} = \\dfrac{1}{2}\\dfrac{m_1 m_2}{m_1 + m_2}(u_1 - u_2)^2",
+        "units": "e = 0; momentum conserved, KE is NOT conserved (converted to heat/sound)",
+        "whenToUse": "Ballistic pendulum or bullet embedding in a wooden block.",
+        "keywords": [
+          "inelastic",
+          "loss of kinetic energy",
+          "stick together",
+          "ballistic"
+        ]
+      }
+    ]
+  },
+  "6": {
+    "name": "System of Particles and Rotational Motion",
+    "unit": "Unit V · Rotational Motion",
+    "theme": "theme-amber",
+    "accent": "#d97706",
+    "formulas": [
+      {
+        "id": "c11_ch6_com",
+        "label": "Centre of Mass (Position, Velocity & Acceleration)",
+        "eq": "R_cm = Σ(mᵢrᵢ)/M ;  V_cm = Σ(mᵢvᵢ)/M ;  F_ext = M a_cm",
+        "latex": "\\vec{R}_{\\text{cm}} = \\dfrac{\\sum m_i \\vec{r}_i}{M}, \\quad \\vec{V}_{\\text{cm}} = \\dfrac{\\sum m_i \\vec{v}_i}{M}, \\quad \\vec{F}_{\\text{ext}} = M\\vec{a}_{\\text{cm}}",
+        "units": "For two particles: r₁ = m₂d/(m₁+m₂) (COM is closer to heavier mass!)",
+        "whenToUse": "Internal forces (like shell explosion in mid-air) NEVER alter the trajectory of the COM.",
+        "keywords": [
+          "centre of mass",
+          "center of mass",
+          "two particle",
+          "explosion"
+        ]
+      },
+      {
+        "id": "c11_ch6_torque_angmom",
+        "label": "Torque & Angular Momentum",
+        "eq": "τ = r × F = I α ;  L = r × p = I ω ;  τ = dL / dt",
+        "latex": "\\vec{\\tau} = \\vec{r}\\times\\vec{F} = I\\vec{\\alpha}, \\quad \\vec{L} = \\vec{r}\\times\\vec{p} = I\\vec{\\omega}, \\quad \\vec{\\tau} = \\dfrac{d\\vec{L}}{dt}",
+        "units": "τ in N m; L in kg m² s⁻¹ (or J s); Rotational analogue of F = dp/dt",
+        "whenToUse": "If τ_ext = 0, L = Iω = constant (ice skater pulling arms in spins faster!).",
+        "keywords": [
+          "torque",
+          "angular momentum",
+          "conservation",
+          "skater",
+          "couple"
+        ]
+      },
+      {
+        "id": "c11_ch6_moi_std",
+        "label": "Standard Moments of Inertia (I = MK²)",
+        "eq": "Ring: MR² ;  Disc/Cyl: ½MR² ;  Solid Sphere: ⅖MR² ;  Rod(mid): ML²/12",
+        "latex": "I_{\\text{ring}} = MR^2, \\quad I_{\\text{disc}} = \\dfrac{1}{2}MR^2, \\quad I_{\\text{sphere}} = \\dfrac{2}{5}MR^2, \\quad I_{\\text{rod}} = \\dfrac{ML^2}{12}",
+        "units": "SI Unit: kg m²; Hollow sphere = ⅔MR²; Rod about end = ML²/3",
+        "whenToUse": "Memorize all 6 NCERT Table 6.1 values! Radius of gyration K = √(I/M).",
+        "keywords": [
+          "moment of inertia",
+          "ring",
+          "disc",
+          "sphere",
+          "rod",
+          "gyration"
+        ]
+      },
+      {
+        "id": "c11_ch6_axes_theorems",
+        "label": "Parallel & Perpendicular Axes Theorems",
+        "eq": "I = I_cm + M d²  (Parallel) ;  I_z = I_x + I_y  (Perpendicular, planar)",
+        "latex": "I = I_{\\text{cm}} + Md^2 \\;\\text{(Parallel)}, \\quad I_z = I_x + I_y \\;\\text{(Perpendicular, planar)}",
+        "units": "Perpendicular axis theorem applies ONLY to 2D planar laminas!",
+        "whenToUse": "Find MOI about a tangent or diameter (e.g., disc diameter = ¼MR², tangent in plane = ⁵⁄₄MR²).",
+        "keywords": [
+          "parallel axis",
+          "perpendicular axis",
+          "diameter",
+          "tangent",
+          "lamina"
+        ]
+      },
+      {
+        "id": "c11_ch6_rot_kinematics",
+        "label": "Rotational Kinematics & Rotational Power",
+        "eq": "ω = ω₀ + αt ;  θ = ω₀t + ½αt² ;  ω² = ω₀² + 2αθ ;  P = τω",
+        "latex": "\\omega = \\omega_0 + \\alpha t, \\quad \\theta = \\omega_0 t + \\dfrac{1}{2}\\alpha t^2, \\quad \\omega^2 = \\omega_0^2 + 2\\alpha\\theta, \\quad P = \\tau\\omega",
+        "units": "1 revolution = 2π rad; RPM to rad s⁻¹: ω = 2πN / 60",
+        "whenToUse": "Flywheel speeding up/slowing down; work done W = τθ.",
+        "keywords": [
+          "angular acceleration",
+          "flywheel",
+          "rpm",
+          "rotational power"
+        ]
+      },
+      {
+        "id": "c11_ch6_rot_ke",
+        "label": "Rotational & Total Rolling Kinetic Energy",
+        "eq": "K_rot = ½ I ω² = L²/(2I) ;  K_roll = ½Mv² (1 + K²/R²)",
+        "latex": "K_{\\text{rot}} = \\dfrac{1}{2}I\\omega^2 = \\dfrac{L^2}{2I}, \\quad K_{\\text{roll}} = \\dfrac{1}{2}Mv^2\\!\\left(1 + \\dfrac{K^2}{R^2}\\right)",
+        "units": "Pure rolling condition: v_cm = ωR and a_cm = αR",
+        "whenToUse": "Split rolling energy into translational (½Mv²) + rotational (½Iω²).",
+        "keywords": [
+          "rolling",
+          "rotational kinetic energy",
+          "pure rolling",
+          "radius of gyration"
+        ]
+      },
+      {
+        "id": "c11_ch6_rolling_incline",
+        "label": "Rolling Down an Inclined Plane",
+        "eq": "a = g sinθ / (1 + K²/R²) ;  v = √[2gh / (1 + K²/R²)]",
+        "latex": "a = \\dfrac{g\\sin\\theta}{1 + \\frac{K^2}{R^2}}, \\quad v = \\sqrt{\\dfrac{2gh}{1 + \\frac{K^2}{R^2}}}",
+        "units": "Race winner (smallest K²/R²): Solid Sphere (2/5) > Disc (1/2) > Hollow Sphere (2/3) > Ring (1)",
+        "whenToUse": "Classic CBSE & JEE race problem! Independent of mass M and radius R.",
+        "keywords": [
+          "inclined plane",
+          "rolling",
+          "solid sphere",
+          "ring",
+          "disc",
+          "reaches first"
+        ]
+      },
+      {
+        "id": "c11_ch6_equilibrium",
+        "label": "Conditions for Rigid Body Equilibrium",
+        "eq": "Translational: ΣF = 0 ;  Rotational: Στ = 0 (about any point)",
+        "latex": "\\sum \\vec{F} = 0 \\;\\text{(Translational)}, \\quad \\sum \\vec{\\tau} = 0 \\;\\text{(Rotational)}",
+        "units": "Principle of Moments: Load × Load arm = Effort × Effort arm",
+        "whenToUse": "Ladder leaning against wall, beam on two knife-edges, or see-saw balance.",
+        "keywords": [
+          "equilibrium",
+          "ladder",
+          "beam",
+          "moments",
+          "couple"
+        ]
+      }
+    ]
+  },
+  "7": {
+    "name": "Gravitation",
+    "unit": "Unit VI · Gravitation",
+    "theme": "theme-rose",
+    "accent": "#e11d48",
+    "formulas": [
+      {
+        "id": "c11_ch7_kepler",
+        "label": "Kepler's Laws of Planetary Motion",
+        "eq": "dA/dt = L/(2m) = const ;  T² ∝ a³  (T² = 4π²a³ / GM)",
+        "latex": "\\dfrac{dA}{dt} = \\dfrac{L}{2m} = \\text{const}, \\quad T^2 = \\dfrac{4\\pi^2}{GM}\\,a^3",
+        "units": "2nd law follows from conservation of angular momentum (v_p r_p = v_a r_a)",
+        "whenToUse": "Compare orbital periods of two satellites/planets: (T₁/T₂)² = (r₁/r₂)³.",
+        "keywords": [
+          "kepler",
+          "areal velocity",
+          "time period",
+          "semi-major axis",
+          "perihelion"
+        ]
+      },
+      {
+        "id": "c11_ch7_newton_grav",
+        "label": "Newton's Universal Law & Surface Gravity",
+        "eq": "F = G m₁m₂ / r² ;  g = GM / R² = (4/3)πGρR",
+        "latex": "F = \\dfrac{G m_1 m_2}{r^2}, \\quad g = \\dfrac{GM}{R^2} = \\dfrac{4}{3}\\pi G\\rho R",
+        "units": "G = 6.67 × 10⁻¹¹ N m² kg⁻²; R_E = 6400 km; g = 9.8 m s⁻²",
+        "whenToUse": "Compare g on different planets using mass/radius or density/radius ratios.",
+        "keywords": [
+          "universal gravitation",
+          "gravity",
+          "density",
+          "planet",
+          "cavendish"
+        ]
+      },
+      {
+        "id": "c11_ch7_g_height",
+        "label": "Variation of g with Altitude h",
+        "eq": "g_h = g R² / (R + h)² ;  g_h ≈ g(1 − 2h/R)  (for h ≪ R)",
+        "latex": "g_h = \\dfrac{gR^2}{(R + h)^2}, \\quad g_h \\approx g\\!\\left(1 - \\dfrac{2h}{R}\\right)\\;\\;(h \\ll R)",
+        "units": "Use exact formula whenever h is comparable to R (e.g., h = R ⇒ g_h = g/4)",
+        "whenToUse": "Remember: g decreases faster with height than with depth (2h/R vs d/R)!",
+        "keywords": [
+          "altitude",
+          "height",
+          "variation of g",
+          "above surface"
+        ]
+      },
+      {
+        "id": "c11_ch7_g_depth",
+        "label": "Variation of g with Depth d & Rotation",
+        "eq": "g_d = g(1 − d/R) ;  g_λ = g − Rω² cos²λ",
+        "latex": "g_d = g\\!\\left(1 - \\dfrac{d}{R}\\right), \\quad g_\\lambda = g - R\\omega^2\\cos^2\\lambda",
+        "units": "At Earth's centre (d = R), g = 0; at poles (λ = 90°), g is maximum",
+        "whenToUse": "Weight at depth d = R/2 is half of surface weight; g_h = g_d when d = 2h (for small h).",
+        "keywords": [
+          "depth",
+          "centre of earth",
+          "latitude",
+          "equator",
+          "poles"
+        ]
+      },
+      {
+        "id": "c11_ch7_gpe",
+        "label": "Gravitational Potential & Potential Energy",
+        "eq": "V = −GM / r ;  U = −GMm / r ;  ΔU = mgh / (1 + h/R)",
+        "latex": "V = -\\dfrac{GM}{r}, \\quad U = -\\dfrac{GMm}{r}, \\quad \\Delta U = \\dfrac{mgh}{1 + h/R}",
+        "units": "V in J kg⁻¹; U is always negative (bound attractive system)",
+        "whenToUse": "Use ΔU = mgh/(1 + h/R) when lifting a body to large height h comparable to R!",
+        "keywords": [
+          "gravitational potential",
+          "potential energy",
+          "work done",
+          "lift"
+        ]
+      },
+      {
+        "id": "c11_ch7_escape",
+        "label": "Escape Velocity",
+        "eq": "v_e = √(2GM / R) = √(2gR) ≈ 11.2 km/s (Earth)",
+        "latex": "v_e = \\sqrt{\\dfrac{2GM}{R}} = \\sqrt{2gR} \\approx 11.2\\;\\text{km s}^{-1}",
+        "units": "Independent of projectile mass m and angle of projection!",
+        "whenToUse": "If launched with v > v_e, interstellar speed at infinity is v_∞ = √(v² − v_e²).",
+        "keywords": [
+          "escape velocity",
+          "escape speed",
+          "11.2",
+          "interstellar"
+        ]
+      },
+      {
+        "id": "c11_ch7_orbital",
+        "label": "Orbital Velocity & Time Period of Satellite",
+        "eq": "v_o = √(GM / r) = √(gR² / (R+h)) ;  v_e = √2 v_o (near surface)",
+        "latex": "v_o = \\sqrt{\\dfrac{GM}{R+h}}, \\quad T = 2\\pi\\sqrt{\\dfrac{(R+h)^3}{GM}}, \\quad v_e = \\sqrt{2}\\,v_o",
+        "units": "Near Earth surface: v_o ≈ 7.92 km/s, T ≈ 84.6 min",
+        "whenToUse": "Geostationary satellite: T = 24 h, h ≈ 35,800 km, equatorial plane, west-to-east.",
+        "keywords": [
+          "orbital velocity",
+          "satellite",
+          "geostationary",
+          "polar satellite",
+          "84.6"
+        ]
+      },
+      {
+        "id": "c11_ch7_sat_energy",
+        "label": "Total Energy & Binding Energy of a Satellite",
+        "eq": "K = +GMm/(2r) ;  U = −GMm/r ;  E = −GMm/(2r) = −K = U/2",
+        "latex": "K = \\dfrac{GMm}{2r}, \\quad U = -\\dfrac{GMm}{r}, \\quad E = -\\dfrac{GMm}{2r} = -K = \\dfrac{U}{2}",
+        "units": "Binding energy BE = −E = +GMm/(2r)",
+        "whenToUse": "Notice the exact same E = −K = U/2 virial relation as Bohr's Hydrogen atom in Class XII!",
+        "keywords": [
+          "satellite energy",
+          "binding energy",
+          "total energy",
+          "virial"
+        ]
+      }
+    ]
+  },
+  "8": {
+    "name": "Mechanical Properties of Solids",
+    "unit": "Unit VII · Properties of Bulk Matter",
+    "theme": "theme-cyan",
+    "accent": "#0891b2",
+    "formulas": [
+      {
+        "id": "c11_ch8_stress_strain",
+        "label": "Stress, Strain & Hooke's Law",
+        "eq": "Stress σ = F / A ;  Strain ε = ΔL / L ;  σ = E ε (elastic limit)",
+        "latex": "\\sigma = \\dfrac{F}{A}, \\quad \\varepsilon = \\dfrac{\\Delta L}{L}, \\quad \\sigma = E\\,\\varepsilon",
+        "units": "Stress & Modulus: N m⁻² or Pa; Strain is dimensionless",
+        "whenToUse": "Breaking stress depends ONLY on material (independent of wire length or thickness).",
+        "keywords": [
+          "stress",
+          "strain",
+          "hooke",
+          "breaking stress",
+          "elastic limit"
+        ]
+      },
+      {
+        "id": "c11_ch8_youngs",
+        "label": "Young's Modulus of Elasticity (Y)",
+        "eq": "Y = (F L) / (A ΔL) ;  ΔL_self = (ρ g L²) / (2Y)",
+        "latex": "Y = \\dfrac{FL}{A\\,\\Delta L}, \\quad \\Delta L_{\\text{self-weight}} = \\dfrac{\\rho g L^2}{2Y}",
+        "units": "Y_steel > Y_rubber (steel is MORE elastic than rubber!)",
+        "whenToUse": "Elongation under own weight acts as if entire weight Mg is concentrated at L/2.",
+        "keywords": [
+          "young",
+          "elongation",
+          "wire",
+          "steel",
+          "rubber",
+          "own weight"
+        ]
+      },
+      {
+        "id": "c11_ch8_bulk",
+        "label": "Bulk Modulus (B) & Compressibility (k)",
+        "eq": "B = −ΔP / (ΔV / V) ;  Compressibility k = 1 / B",
+        "latex": "B = -\\dfrac{\\Delta P}{\\Delta V / V}, \\quad k = \\dfrac{1}{B}",
+        "units": "B in Pa; k in Pa⁻¹; Solids > Liquids > Gases for Bulk modulus",
+        "whenToUse": "Find fractional volume change of a sphere/water at ocean depth ΔP = ρgh.",
+        "keywords": [
+          "bulk modulus",
+          "compressibility",
+          "hydraulic",
+          "volume strain",
+          "ocean"
+        ]
+      },
+      {
+        "id": "c11_ch8_shear",
+        "label": "Shear Modulus (Modulus of Rigidity G)",
+        "eq": "G = η = (F_t / A) / θ = (F_t L) / (A Δx)",
+        "latex": "G = \\eta = \\dfrac{F_t / A}{\\theta} = \\dfrac{F_t L}{A\\,\\Delta x}",
+        "units": "Defined ONLY for solids (fluids have G = 0); typically G ≈ Y/3",
+        "whenToUse": "Tangential force shearing the top face of a metal cube/slab.",
+        "keywords": [
+          "shear modulus",
+          "rigidity",
+          "tangential",
+          "cube"
+        ]
+      },
+      {
+        "id": "c11_ch8_poisson",
+        "label": "Poisson's Ratio (σ)",
+        "eq": "σ = −(Δd / d) / (ΔL / L) ;  −1 < σ < 0.5 (practical: 0 to 0.5)",
+        "latex": "\\sigma = -\\dfrac{\\Delta d / d}{\\Delta L / L}, \\quad 0 \\le \\sigma \\le 0.5",
+        "units": "Dimensionless ratio of lateral strain to longitudinal strain",
+        "whenToUse": "For incompressible material (ΔV = 0), σ = 0.5.",
+        "keywords": [
+          "poisson",
+          "lateral strain",
+          "diameter",
+          "incompressible"
+        ]
+      },
+      {
+        "id": "c11_ch8_elastic_energy",
+        "label": "Elastic Potential Energy & Energy Density",
+        "eq": "U = ½ F ΔL = ½ (YA/L)(ΔL)² ;  u = ½ × Stress × Strain = σ²/(2Y)",
+        "latex": "U = \\dfrac{1}{2}F\\,\\Delta L, \\quad u = \\dfrac{U}{V} = \\dfrac{1}{2}\\sigma\\varepsilon = \\dfrac{\\sigma^2}{2Y} = \\dfrac{1}{2}Y\\varepsilon^2",
+        "units": "u in J m⁻³; Area under Stress–Strain curve = Energy density",
+        "whenToUse": "Half the work done by a hanging weight MgΔL is stored as elastic PE (½MgΔL), half lost as heat!",
+        "keywords": [
+          "elastic energy",
+          "energy density",
+          "stretched wire",
+          "stress strain curve"
+        ]
+      },
+      {
+        "id": "c11_ch8_thermal_stress",
+        "label": "Thermal Stress in a Clamped Rod",
+        "eq": "σ_thermal = Y α ΔT ;  F_thermal = Y A α ΔT",
+        "latex": "\\sigma_{\\text{thermal}} = Y\\alpha\\Delta T, \\quad F_{\\text{thermal}} = YA\\alpha\\Delta T",
+        "units": "Independent of rod length L!",
+        "whenToUse": "Metal rod fixed rigidly between two walls and heated/cooled by ΔT.",
+        "keywords": [
+          "thermal stress",
+          "clamped",
+          "rigid",
+          "heated rod"
+        ]
+      },
+      {
+        "id": "c11_ch8_beam_sag",
+        "label": "Depression of a Beam & Crane Rope Radius",
+        "eq": "δ = W l³ / (4 b d³ Y) ;  A_min = Mg / σ_max",
+        "latex": "\\delta = \\dfrac{W l^3}{4 b d^3 Y}, \\quad A_{\\min} = \\dfrac{Mg}{\\sigma_{\\max}}",
+        "units": "Use I-shaped girders (large depth d) to minimize sag δ ∝ 1/d³",
+        "whenToUse": "Explains why bridge beams are I-shaped and mountain height is limited to ~10 km (h_max = σ_max/ρg).",
+        "keywords": [
+          "beam",
+          "girder",
+          "crane",
+          "mountain",
+          "depression"
+        ]
+      }
+    ]
+  },
+  "9": {
+    "name": "Mechanical Properties of Fluids",
+    "unit": "Unit VII · Properties of Bulk Matter",
+    "theme": "theme-teal",
+    "accent": "#0d9488",
+    "formulas": [
+      {
+        "id": "c11_ch9_pascal_hydro",
+        "label": "Hydrostatic Pressure & Pascal's Law (Hydraulic Lift)",
+        "eq": "P = P₀ + ρgh ;  F₁ / A₁ = F₂ / A₂",
+        "latex": "P = P_0 + \\rho gh, \\quad \\dfrac{F_1}{A_1} = \\dfrac{F_2}{A_2}",
+        "units": "1 atm = 1.013 × 10⁵ Pa = 76 cm Hg; Gauge pressure = P − P₀ = ρgh",
+        "whenToUse": "Hydrostatic paradox: pressure depends ONLY on vertical depth h, not container shape.",
+        "keywords": [
+          "pascal",
+          "hydraulic",
+          "hydrostatic",
+          "gauge pressure",
+          "manometer"
+        ]
+      },
+      {
+        "id": "c11_ch9_archimedes",
+        "label": "Archimedes' Principle & Law of Floatation",
+        "eq": "F_B = V_sub ρ_fluid g ;  Fraction submerged = ρ_body / ρ_fluid",
+        "latex": "F_B = V_{\\text{sub}}\\rho_f g, \\quad \\dfrac{V_{\\text{sub}}}{V} = \\dfrac{\\rho_{\\text{body}}}{\\rho_f}",
+        "units": "Apparent weight in fluid = W(1 − ρ_f / ρ_b)",
+        "whenToUse": "Floating ice/ship problems; melting ice floating in pure water keeps water level UNCHANGED.",
+        "keywords": [
+          "buoyancy",
+          "archimedes",
+          "floating",
+          "submerged",
+          "ice"
+        ]
+      },
+      {
+        "id": "c11_ch9_continuity",
+        "label": "Equation of Continuity (Conservation of Mass)",
+        "eq": "A₁ v₁ = A₂ v₂ = Q (Volume flow rate)",
+        "latex": "A_1 v_1 = A_2 v_2 = \\text{const}",
+        "units": "Q in m³ s⁻¹; narrower pipe ⇒ faster fluid speed",
+        "whenToUse": "Valid for steady, incompressible fluid flow; combine with Bernoulli's equation.",
+        "keywords": [
+          "continuity",
+          "flow rate",
+          "pipe",
+          "nozzle",
+          "narrow"
+        ]
+      },
+      {
+        "id": "c11_ch9_bernoulli",
+        "label": "Bernoulli's Theorem & Torricelli's Law",
+        "eq": "P + ½ρv² + ρgh = const ;  v_efflux = √(2gh)",
+        "latex": "P + \\dfrac{1}{2}\\rho v^2 + \\rho gh = \\text{const}, \\quad v_{\\text{efflux}} = \\sqrt{2gh}",
+        "units": "Conservation of energy per unit volume; dynamic lift ΔP = ½ρ(v₂² − v₁²)",
+        "whenToUse": "Aerofoil lift, Magnus effect (spinning ball), venturimeter, and roof blowing off in storms!",
+        "keywords": [
+          "bernoulli",
+          "torricelli",
+          "aerofoil",
+          "venturimeter",
+          "magnus",
+          "efflux"
+        ]
+      },
+      {
+        "id": "c11_ch9_viscosity_stokes",
+        "label": "Newton's Law of Viscosity & Stokes' Law",
+        "eq": "F = −η A (dv/dx) ;  F_viscous = 6π η r v",
+        "latex": "F = -\\eta A\\dfrac{dv}{dx}, \\quad F_v = 6\\pi\\eta r v",
+        "units": "η in Pa s (or Poiseuille); 1 Pa s = 10 Poise; [η] = [ML⁻¹T⁻¹]",
+        "whenToUse": "Viscosity of liquids DECREASES with T, whereas viscosity of gases INCREASES with T.",
+        "keywords": [
+          "viscosity",
+          "stokes",
+          "poise",
+          "velocity gradient"
+        ]
+      },
+      {
+        "id": "c11_ch9_terminal_vel",
+        "label": "Terminal Velocity & Reynolds Number",
+        "eq": "v_t = 2r²(ρ − σ)g / (9η) ;  R_e = ρ v d / η",
+        "latex": "v_t = \\dfrac{2r^2(\\rho - \\sigma)g}{9\\eta}, \\quad R_e = \\dfrac{\\rho v d}{\\eta}",
+        "units": "v_t ∝ r²; R_e < 1000 (streamline/laminar), R_e > 2000 (turbulent)",
+        "whenToUse": "Raindrop falling at constant terminal speed; if n drops coalesce, R = n^(1/3) r ⇒ v_t' = n^(2/3) v_t.",
+        "keywords": [
+          "terminal velocity",
+          "raindrop",
+          "reynolds",
+          "turbulent",
+          "coalesce"
+        ]
+      },
+      {
+        "id": "c11_ch9_surface_tension",
+        "label": "Surface Tension, Surface Energy & Excess Pressure",
+        "eq": "S = F / l = ΔU / ΔA ;  ΔP_drop = 2S/R ;  ΔP_bubble = 4S/R",
+        "latex": "S = \\dfrac{F}{l} = \\dfrac{\\Delta U}{\\Delta A}, \\quad \\Delta P_{\\text{drop}} = \\dfrac{2S}{R}, \\quad \\Delta P_{\\text{bubble}} = \\dfrac{4S}{R}",
+        "units": "S in N m⁻¹ or J m⁻²; soap bubble has TWO free surfaces (4S/R!)",
+        "whenToUse": "Work to blow soap bubble of radius R: W = 2 × 4πR²S = 8πR²S. Smaller bubble has higher pressure!",
+        "keywords": [
+          "surface tension",
+          "surface energy",
+          "excess pressure",
+          "soap bubble",
+          "drop"
+        ]
+      },
+      {
+        "id": "c11_ch9_capillary",
+        "label": "Capillary Rise (Ascent Formula)",
+        "eq": "h = (2 S cosθ) / (r ρ g) ;  h r = const",
+        "latex": "h = \\dfrac{2S\\cos\\theta}{r\\rho g}, \\quad h\\,r = \\text{const}",
+        "units": "θ < 90° (water-glass) ⇒ rise; θ > 90° (Hg-glass) ⇒ depression",
+        "whenToUse": "In a tube of insufficient length (L < h), liquid does NOT overflow — meniscus flattens (R' increases).",
+        "keywords": [
+          "capillary",
+          "ascent",
+          "meniscus",
+          "angle of contact",
+          "mercury"
+        ]
+      }
+    ]
+  },
+  "10": {
+    "name": "Thermal Properties of Matter",
+    "unit": "Unit VII · Properties of Bulk Matter",
+    "theme": "theme-orange",
+    "accent": "#ea580c",
+    "formulas": [
+      {
+        "id": "c11_ch10_temp_scales",
+        "label": "Temperature Scale Conversions",
+        "eq": "C / 5 = (F − 32) / 9 = (K − 273.15) / 5",
+        "latex": "\\dfrac{C}{5} = \\dfrac{F - 32}{9} = \\dfrac{K - 273.15}{5}",
+        "units": "−40°C = −40°F; Triple point of water = 273.16 K (0.01°C)",
+        "whenToUse": "For temperature DIFFERENCES: ΔK = Δ°C = (5/9)Δ°F.",
+        "keywords": [
+          "celsius",
+          "fahrenheit",
+          "kelvin",
+          "thermometer",
+          "triple point"
+        ]
+      },
+      {
+        "id": "c11_ch10_expansion",
+        "label": "Linear, Area & Volume Thermal Expansion",
+        "eq": "ΔL = LαΔT ;  ΔA = AβΔT ;  ΔV = VγΔT ;  α : β : γ = 1 : 2 : 3",
+        "latex": "\\Delta L = L\\alpha\\Delta T, \\quad \\Delta V = V\\gamma\\Delta T, \\quad \\alpha : \\beta : \\gamma = 1 : 2 : 3",
+        "units": "α, β, γ in K⁻¹ or °C⁻¹; ρ' ≈ ρ(1 − γΔT)",
+        "whenToUse": "Water shows anomalous expansion between 0°C and 4°C (maximum density at 4°C).",
+        "keywords": [
+          "thermal expansion",
+          "linear",
+          "coefficient",
+          "anomalous",
+          "4 degree"
+        ]
+      },
+      {
+        "id": "c11_ch10_calorimetry",
+        "label": "Specific Heat, Latent Heat & Calorimetry",
+        "eq": "Q = m c ΔT ;  Q_phase = m L ;  Heat Lost = Heat Gained",
+        "latex": "Q = mc\\Delta T, \\quad Q_{\\text{phase}} = mL, \\quad Q_{\\text{lost}} = Q_{\\text{gained}}",
+        "units": "c_water = 4186 J kg⁻¹K⁻¹ = 1 cal g⁻¹°C⁻¹; L_ice = 80 cal/g; L_steam = 540 cal/g",
+        "whenToUse": "Steam burns are more severe than boiling water at 100°C due to extra 540 cal/g latent heat!",
+        "keywords": [
+          "calorimetry",
+          "specific heat",
+          "latent heat",
+          "ice",
+          "steam",
+          "mixture"
+        ]
+      },
+      {
+        "id": "c11_ch10_conduction",
+        "label": "Thermal Conduction & Thermal Resistance",
+        "eq": "H = dQ/dt = K A (T₁ − T₂) / L ;  R_th = L / (K A)",
+        "latex": "H = \\dfrac{dQ}{dt} = \\dfrac{KA(T_1 - T_2)}{L}, \\quad R_{\\text{th}} = \\dfrac{L}{KA}",
+        "units": "K in W m⁻¹ K⁻¹; Series: R_eq = R₁ + R₂; Parallel: 1/R_eq = 1/R₁ + 1/R₂",
+        "whenToUse": "Treat composite slabs just like electrical resistors (T ↔ V, H ↔ I) to find junction temperature!",
+        "keywords": [
+          "conduction",
+          "thermal conductivity",
+          "composite slab",
+          "junction temperature"
+        ]
+      },
+      {
+        "id": "c11_ch10_stefan",
+        "label": "Stefan–Boltzmann Law of Radiation",
+        "eq": "P = e σ A T⁴ ;  P_net = e σ A (T⁴ − T₀⁴)",
+        "latex": "P = e\\sigma A T^4, \\quad P_{\\text{net}} = e\\sigma A(T^4 - T_0^4)",
+        "units": "σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴; T MUST be in Kelvin!",
+        "whenToUse": "Doubling absolute temperature T increases radiated power 16-fold (2⁴ = 16).",
+        "keywords": [
+          "stefan",
+          "boltzmann",
+          "blackbody",
+          "radiation",
+          "emissivity"
+        ]
+      },
+      {
+        "id": "c11_ch10_wien",
+        "label": "Wien's Displacement Law",
+        "eq": "λ_m · T = b = 2.9 × 10⁻³ m K",
+        "latex": "\\lambda_m T = b = 2.9\\times 10^{-3}\\;\\text{m K}",
+        "units": "Hotter stars peak at shorter wavelengths (blue > white > yellow > red)",
+        "whenToUse": "Find surface temperature of Sun or stars from their peak emission wavelength λ_m.",
+        "keywords": [
+          "wien",
+          "displacement law",
+          "wavelength",
+          "star",
+          "blackbody"
+        ]
+      },
+      {
+        "id": "c11_ch10_newton_cool",
+        "label": "Newton's Law of Cooling",
+        "eq": "−dT/dt = k(T − T₀) ;  (T₁ − T₂)/t = K [(T₁ + T₂)/2 − T₀]",
+        "latex": "-\\dfrac{dT}{dt} = k(T - T_0), \\quad \\dfrac{T_1 - T_2}{t} = K\\!\\left(\\dfrac{T_1 + T_2}{2} - T_0\\right)",
+        "units": "Valid for small temperature difference (T − T₀) ≪ T₀",
+        "whenToUse": "Top Class XI numerical: use average-temperature form to find time to cool across next interval.",
+        "keywords": [
+          "newton",
+          "cooling",
+          "surroundings",
+          "cools from"
+        ]
+      },
+      {
+        "id": "c11_ch10_pendulum_temp",
+        "label": "Thermal Effect on Pendulum Clock",
+        "eq": "ΔT / T = ½ α Δθ  (Time lost/day = ½ α Δθ × 86400 s)",
+        "latex": "\\dfrac{\\Delta T}{T} = \\dfrac{1}{2}\\alpha\\,\\Delta\\theta",
+        "units": "Summer (↑θ): L increases ⇒ T increases ⇒ clock runs SLOW (loses time)",
+        "whenToUse": "Classic conceptual & numerical question linking thermal expansion with SHM.",
+        "keywords": [
+          "pendulum clock",
+          "summer",
+          "winter",
+          "loses time",
+          "gains time"
+        ]
+      }
+    ]
+  },
+  "11": {
+    "name": "Thermodynamics",
+    "unit": "Unit VIII · Thermodynamics",
+    "theme": "theme-red",
+    "accent": "#dc2626",
+    "formulas": [
+      {
+        "id": "c11_ch11_first_law",
+        "label": "First Law of Thermodynamics",
+        "eq": "ΔQ = ΔU + ΔW = ΔU + P ΔV",
+        "latex": "\\Delta Q = \\Delta U + \\Delta W = \\Delta U + P\\,\\Delta V",
+        "units": "ΔU depends ONLY on initial & final states; ΔQ and ΔW are path functions",
+        "whenToUse": "Sign convention: +ΔQ (heat absorbed), +ΔW (work done BY gas during expansion), ΔU = n C_v ΔT.",
+        "keywords": [
+          "first law",
+          "internal energy",
+          "work done",
+          "state function",
+          "cyclic"
+        ]
+      },
+      {
+        "id": "c11_ch11_mayer",
+        "label": "Mayer's Relation & Adiabatic Index (γ)",
+        "eq": "C_p − C_v = R ;  γ = C_p / C_v = 1 + 2/f",
+        "latex": "C_p - C_v = R, \\quad \\gamma = \\dfrac{C_p}{C_v} = 1 + \\dfrac{2}{f}",
+        "units": "R = 8.314 J mol⁻¹ K⁻¹; Monoatomic γ = 5/3, Diatomic γ = 7/5 = 1.4",
+        "whenToUse": "C_p > C_v because at constant pressure extra heat is needed to perform expansion work PΔV.",
+        "keywords": [
+          "mayer",
+          "Cp - Cv",
+          "gamma",
+          "molar specific heat"
+        ]
+      },
+      {
+        "id": "c11_ch11_isothermal",
+        "label": "Isothermal Process (T = const, ΔU = 0)",
+        "eq": "PV = const ;  W_iso = nRT ln(V₂/V₁) = 2.303 nRT log₁₀(P₁/P₂)",
+        "latex": "PV = \\text{const}, \\quad W_{\\text{iso}} = nRT\\ln\\!\\left(\\dfrac{V_2}{V_1}\\right) = 2.303\\,nRT\\log_{10}\\!\\left(\\dfrac{P_1}{P_2}\\right)",
+        "units": "Slow process in conducting walls; Slope on P–V graph = −P/V",
+        "whenToUse": "All heat supplied converts directly into work (ΔQ = ΔW since ΔU = 0).",
+        "keywords": [
+          "isothermal",
+          "constant temperature",
+          "work done",
+          "log"
+        ]
+      },
+      {
+        "id": "c11_ch11_adiabatic",
+        "label": "Adiabatic Process (ΔQ = 0)",
+        "eq": "PV^γ = const ;  TV^(γ−1) = const ;  W_ad = nR(T₁ − T₂) / (γ − 1)",
+        "latex": "PV^\\gamma = \\text{const}, \\quad TV^{\\gamma-1} = \\text{const}, \\quad W_{\\text{ad}} = \\dfrac{P_1 V_1 - P_2 V_2}{\\gamma - 1} = \\dfrac{nR(T_1 - T_2)}{\\gamma - 1}",
+        "units": "Sudden/fast process (tyre burst); Adiabatic slope = −γ(P/V) (γ times steeper!)",
+        "whenToUse": "Adiabatic expansion cools the gas (ΔU = −W < 0); adiabatic compression heats it.",
+        "keywords": [
+          "adiabatic",
+          "steep",
+          "tyre burst",
+          "slope",
+          "sudden"
+        ]
+      },
+      {
+        "id": "c11_ch11_isobaric_isochoric",
+        "label": "Isobaric (P = const) & Isochoric (V = const) Processes",
+        "eq": "Isobaric: W = PΔV = nRΔT ;  Isochoric: W = 0, ΔQ = ΔU = nC_vΔT",
+        "latex": "\\text{Isobaric: } W = P\\Delta V = nR\\Delta T \\quad | \\quad \\text{Isochoric: } W = 0,\\; \\Delta Q = nC_v\\Delta T",
+        "units": "Area under P–V curve = Work done; Clockwise cycle = +W, Anticlockwise = −W",
+        "whenToUse": "For cyclic processes: ΔU_cycle = 0, so ΔQ_net = W_net = Enclosed area on P–V diagram.",
+        "keywords": [
+          "isobaric",
+          "isochoric",
+          "p-v diagram",
+          "cyclic",
+          "area"
+        ]
+      },
+      {
+        "id": "c11_ch11_heat_engine",
+        "label": "Heat Engine Efficiency (η)",
+        "eq": "η = W / Q₁ = 1 − Q₂ / Q₁",
+        "latex": "\\eta = \\dfrac{W}{Q_1} = 1 - \\dfrac{Q_2}{Q_1}",
+        "units": "Q₁ = heat absorbed from hot source; Q₂ = heat rejected to cold sink",
+        "whenToUse": "By Kelvin–Planck statement of 2nd Law, η can NEVER be 100% (Q₂ cannot be zero).",
+        "keywords": [
+          "heat engine",
+          "efficiency",
+          "kelvin planck",
+          "second law"
+        ]
+      },
+      {
+        "id": "c11_ch11_carnot",
+        "label": "Carnot Engine Efficiency (Ideal Reversible Cycle)",
+        "eq": "η_Carnot = 1 − (T₂ / T₁)  (T₁, T₂ MUST be in Kelvin!)",
+        "latex": "\\eta_{\\text{Carnot}} = 1 - \\dfrac{T_2}{T_1}",
+        "units": "Consists of 2 isothermal + 2 adiabatic steps; independent of working substance",
+        "whenToUse": "Always convert °C to K (+273)! Lowering sink T₂ improves η more than raising source T₁ by same ΔT.",
+        "keywords": [
+          "carnot",
+          "reversible",
+          "efficiency",
+          "source",
+          "sink"
+        ]
+      },
+      {
+        "id": "c11_ch11_refrigerator",
+        "label": "Refrigerator / Heat Pump Coefficient of Performance",
+        "eq": "α (COP) = Q₂ / W = T₂ / (T₁ − T₂) ;  α = (1 − η) / η",
+        "latex": "\\alpha = \\dfrac{Q_2}{W} = \\dfrac{Q_2}{Q_1 - Q_2} = \\dfrac{T_2}{T_1 - T_2} = \\dfrac{1 - \\eta}{\\eta}",
+        "units": "COP can be > 1 (typically 3–5); Q₁ = Q₂ + W",
+        "whenToUse": "Relates Carnot efficiency η and refrigerator COP directly without recomputing temperatures.",
+        "keywords": [
+          "refrigerator",
+          "cop",
+          "coefficient of performance",
+          "clausius"
+        ]
+      }
+    ]
+  },
+  "12": {
+    "name": "Kinetic Theory",
+    "unit": "Unit IX · Behaviour of Perfect Gas & Kinetic Theory",
+    "theme": "theme-blue",
+    "accent": "#2563eb",
+    "formulas": [
+      {
+        "id": "c11_ch12_ideal_gas",
+        "label": "Ideal Gas Equation (Molar & Molecular Forms)",
+        "eq": "PV = nRT = N k_B T ;  P = (ρ R T) / M",
+        "latex": "PV = nRT = N k_B T, \\quad P = \\dfrac{\\rho RT}{M}",
+        "units": "R = 8.314 J mol⁻¹K⁻¹; k_B = R/N_A = 1.38 × 10⁻²³ J K⁻¹",
+        "whenToUse": "Real gases behave ideally at LOW pressure and HIGH temperature.",
+        "keywords": [
+          "ideal gas",
+          "boltzmann",
+          "density",
+          "avogadro",
+          "boyle"
+        ]
+      },
+      {
+        "id": "c11_ch12_ktg_pressure",
+        "label": "Kinetic Theory Pressure & Kinetic Energy Relation",
+        "eq": "P = (1/3) ρ v_rms² = (2/3) E_trans ;  E_trans = (3/2) PV",
+        "latex": "P = \\dfrac{1}{3}\\rho\\,v_{\\text{rms}}^2 = \\dfrac{2}{3}E_{\\text{trans}}, \\quad K_{\\text{avg/molecule}} = \\dfrac{3}{2}k_B T",
+        "units": "Average translational KE depends ONLY on absolute temperature T (same for all gases!)",
+        "whenToUse": "Top 5-mark derivation! At same T, O₂ and H₂ molecules have the EXACT same average translational KE.",
+        "keywords": [
+          "kinetic theory",
+          "pressure",
+          "rms",
+          "translational kinetic energy"
+        ]
+      },
+      {
+        "id": "c11_ch12_speeds",
+        "label": "RMS, Average & Most Probable Speeds",
+        "eq": "v_rms = √(3RT/M) ;  v_avg = √(8RT/πM) ;  v_mp = √(2RT/M)",
+        "latex": "v_{\\text{rms}} = \\sqrt{\\dfrac{3RT}{M}}, \\quad v_{\\text{avg}} = \\sqrt{\\dfrac{8RT}{\\pi M}}, \\quad v_{\\text{mp}} = \\sqrt{\\dfrac{2RT}{M}}",
+        "units": "Always: v_rms > v_avg > v_mp (ratio 1.73 : 1.60 : 1.41)",
+        "whenToUse": "Use M in kg/mol (e.g., O₂ = 32×10⁻³ kg/mol)! Lighter gas (H₂) moves 4× faster than O₂ at same T.",
+        "keywords": [
+          "rms speed",
+          "most probable",
+          "average speed",
+          "temperature",
+          "molar mass"
+        ]
+      },
+      {
+        "id": "c11_ch12_equipartition",
+        "label": "Law of Equipartition of Energy",
+        "eq": "E_per_DOF = ½ k_B T ;  U_molar = (f / 2) R T ;  U = (f / 2) n R T",
+        "latex": "E_{\\text{DOF}} = \\dfrac{1}{2}k_B T, \\quad U = \\dfrac{f}{2}nRT",
+        "units": "Degrees of freedom f: Monoatomic = 3, Diatomic (rigid) = 5, Non-linear polyatomic = 6",
+        "whenToUse": "Foundation for deriving C_v, C_p, and γ of any ideal gas.",
+        "keywords": [
+          "equipartition",
+          "degrees of freedom",
+          "monoatomic",
+          "diatomic",
+          "polyatomic"
+        ]
+      },
+      {
+        "id": "c11_ch12_specific_heats",
+        "label": "Specific Heats C_v, C_p & γ from Degrees of Freedom",
+        "eq": "C_v = (f/2)R ;  C_p = (f/2 + 1)R ;  γ = 1 + 2/f",
+        "latex": "C_v = \\dfrac{f}{2}R, \\quad C_p = \\left(\\dfrac{f}{2} + 1\\right)R, \\quad \\gamma = 1 + \\dfrac{2}{f}",
+        "units": "Mono (f=3): C_v=3R/2, γ=1.67 | Diatomic (f=5): C_v=5R/2, γ=1.40 | Solids (f=6): C=3R",
+        "whenToUse": "Dulong–Petit law for solids: 3 translational + 3 vibrational potential DOF ⇒ C = 3R ≈ 25 J mol⁻¹K⁻¹.",
+        "keywords": [
+          "specific heat",
+          "dulong petit",
+          "gamma",
+          "diatomic",
+          "monoatomic"
+        ]
+      },
+      {
+        "id": "c11_ch12_gas_mixture",
+        "label": "Gas Mixture Equivalent C_v and γ",
+        "eq": "C_v,mix = (n₁C_v1 + n₂C_v2)/(n₁+n₂) ;  (n₁+n₂)/(γ_mix−1) = n₁/(γ₁−1) + n₂/(γ₂−1)",
+        "latex": "C_{v,\\text{mix}} = \\dfrac{n_1 C_{v1} + n_2 C_{v2}}{n_1 + n_2}, \\quad \\dfrac{n_1 + n_2}{\\gamma_{\\text{mix}} - 1} = \\dfrac{n_1}{\\gamma_1 - 1} + \\dfrac{n_2}{\\gamma_2 - 1}",
+        "units": "Mix of 1 mol mono + 1 mol diatomic gives γ_mix = 1.5",
+        "whenToUse": "High-yield JEE/NEET and Class XI competency MCQ formula.",
+        "keywords": [
+          "mixture",
+          "two gases",
+          "gamma mix",
+          "moles"
+        ]
+      },
+      {
+        "id": "c11_ch12_mean_free_path",
+        "label": "Mean Free Path (λ)",
+        "eq": "λ = 1 / (√2 π n d²) = k_B T / (√2 π d² P)",
+        "latex": "\\lambda = \\dfrac{1}{\\sqrt{2}\\,\\pi n d^2} = \\dfrac{k_B T}{\\sqrt{2}\\,\\pi d^2 P}",
+        "units": "n = number density (N/V); d = molecular diameter (m)",
+        "whenToUse": "At constant T, λ ∝ 1/P; at constant P, λ ∝ T; at constant V (constant n), λ is independent of T!",
+        "keywords": [
+          "mean free path",
+          "collision",
+          "diameter",
+          "number density"
+        ]
+      },
+      {
+        "id": "c11_ch12_dalton",
+        "label": "Dalton's Law of Partial Pressures & Collision Frequency",
+        "eq": "P_total = P₁ + P₂ + ... ;  f_coll = v_avg / λ = √2 π n d² v_avg",
+        "latex": "P_{\\text{total}} = \\sum P_i, \\quad f_{\\text{coll}} = \\dfrac{v_{\\text{avg}}}{\\lambda}",
+        "units": "Valid for non-reacting ideal gases in the same vessel at temperature T",
+        "whenToUse": "Find total pressure when two bulbs of gases are connected by a stopcock.",
+        "keywords": [
+          "dalton",
+          "partial pressure",
+          "collision frequency",
+          "stopcock"
+        ]
+      }
+    ]
+  },
+  "13": {
+    "name": "Oscillations",
+    "unit": "Unit X · Oscillations & Waves",
+    "theme": "theme-fuchsia",
+    "accent": "#c026d3",
+    "formulas": [
+      {
+        "id": "c11_ch13_shm_eq",
+        "label": "SHM Displacement & Differential Equation",
+        "eq": "x(t) = A cos(ωt + φ) ;  d²x/dt² + ω²x = 0 ;  a = −ω²x",
+        "latex": "x(t) = A\\cos(\\omega t + \\phi), \\quad \\dfrac{d^2 x}{dt^2} + \\omega^2 x = 0, \\quad a = -\\omega^2 x",
+        "units": "ω = 2π/T = 2πν (rad s⁻¹); Restoring force F = −kx with k = mω²",
+        "whenToUse": "Acceleration is ALWAYS opposite to displacement (phase difference π between a and x).",
+        "keywords": [
+          "shm",
+          "simple harmonic",
+          "amplitude",
+          "phase",
+          "restoring force"
+        ]
+      },
+      {
+        "id": "c11_ch13_shm_vel_acc",
+        "label": "SHM Velocity & Acceleration vs Position",
+        "eq": "v = ±ω √(A² − x²) ;  v_max = ωA (at x=0) ;  a_max = ω²A (at x=±A)",
+        "latex": "v = \\pm\\omega\\sqrt{A^2 - x^2}, \\quad v_{\\max} = \\omega A, \\quad a_{\\max} = \\omega^2 A",
+        "units": "Phase lead: v leads x by π/2; a leads v by π/2 and leads x by π",
+        "whenToUse": "Given v_max and a_max: ω = a_max/v_max and A = v_max²/a_max!",
+        "keywords": [
+          "maximum velocity",
+          "maximum acceleration",
+          "mean position",
+          "extreme"
+        ]
+      },
+      {
+        "id": "c11_ch13_shm_energy",
+        "label": "Kinetic, Potential & Total Energy in SHM",
+        "eq": "K = ½k(A² − x²) ;  U = ½kx² ;  E = K + U = ½kA² = ½mω²A²",
+        "latex": "K = \\dfrac{1}{2}k(A^2 - x^2), \\quad U = \\dfrac{1}{2}kx^2, \\quad E = \\dfrac{1}{2}kA^2 = \\dfrac{1}{2}m\\omega^2 A^2",
+        "units": "K = U at x = ±A/√2; Energy oscillates at frequency 2ν (TWICE SHM frequency!)",
+        "whenToUse": "CBSE favourite MCQ: if SHM frequency is f, KE and PE oscillate with frequency 2f.",
+        "keywords": [
+          "energy in shm",
+          "kinetic",
+          "potential",
+          "2f",
+          "A/sqrt(2)"
+        ]
+      },
+      {
+        "id": "c11_ch13_spring_mass",
+        "label": "Time Period of Spring–Mass System",
+        "eq": "T = 2π √(m / k) ;  Series: 1/k_s = 1/k₁ + 1/k₂ ;  Parallel: k_p = k₁ + k₂",
+        "latex": "T = 2\\pi\\sqrt{\\dfrac{m}{k}}, \\quad \\dfrac{1}{k_s} = \\dfrac{1}{k_1} + \\dfrac{1}{k_2}, \\quad k_p = k_1 + k_2",
+        "units": "Independent of g (same on Moon and in space!); cutting spring in n pieces ⇒ k' = nk",
+        "whenToUse": "Vertical spring oscillates with the EXACT same period T = 2π√(m/k) as a horizontal spring.",
+        "keywords": [
+          "spring",
+          "time period",
+          "series",
+          "parallel",
+          "cut into",
+          "moon"
+        ]
+      },
+      {
+        "id": "c11_ch13_pendulum",
+        "label": "Simple Pendulum & Effective Gravity",
+        "eq": "T = 2π √(L / g_eff) ;  Seconds pendulum: T = 2 s, L ≈ 1 m",
+        "latex": "T = 2\\pi\\sqrt{\\dfrac{L}{g_{\\text{eff}}}}, \\quad T_{\\text{seconds}} = 2\\;\\text{s}\\;(L \\approx 0.993\\;\\text{m})",
+        "units": "Valid for small angles (sinθ ≈ θ); independent of bob mass m",
+        "whenToUse": "In lift moving up with a: g_eff = g + a; down: g_eff = g − a; horizontal car: g_eff = √(g² + a²).",
+        "keywords": [
+          "simple pendulum",
+          "seconds pendulum",
+          "effective gravity",
+          "lift",
+          "length"
+        ]
+      },
+      {
+        "id": "c11_ch13_long_pendulum",
+        "label": "Infinite-Length Pendulum & Tunnel Through Earth",
+        "eq": "T = 2π √[1 / (g(1/L + 1/R))] ;  L → ∞: T = 2π√(R/g) ≈ 84.6 min",
+        "latex": "T = 2\\pi\\sqrt{\\dfrac{1}{g\\!\\left(\\frac{1}{L} + \\frac{1}{R}\\right)}}, \\quad T_{\\text{tunnel}} = 2\\pi\\sqrt{\\dfrac{R}{g}} \\approx 84.6\\;\\text{min}",
+        "units": "Same 84.6 min period as a surface-skimming Earth satellite!",
+        "whenToUse": "Classic Class XI & JEE crossover between Gravitation and SHM.",
+        "keywords": [
+          "infinite length",
+          "tunnel",
+          "earth",
+          "84.6"
+        ]
+      },
+      {
+        "id": "c11_ch13_u_tube_float",
+        "label": "Liquid in U-Tube & Floating Cylinder SHM",
+        "eq": "U-tube: T = 2π √(L / 2g) ;  Floating cylinder: T = 2π √(h / g)",
+        "latex": "T_{\\text{U-tube}} = 2\\pi\\sqrt{\\dfrac{L}{2g}}, \\quad T_{\\text{float}} = 2\\pi\\sqrt{\\dfrac{h}{g}}",
+        "units": "L = total length of liquid column; h = submerged depth at equilibrium",
+        "whenToUse": "Instant formula for fluid-oscillation competency questions.",
+        "keywords": [
+          "u-tube",
+          "liquid column",
+          "floating",
+          "cylinder",
+          "oscillation"
+        ]
+      },
+      {
+        "id": "c11_ch13_shm_time_shortcut",
+        "label": "SHM Time-Interval Shortcuts (Phasor Circle)",
+        "eq": "0 → A/2: T/12 ;  A/2 → A: T/6 ;  0 → A/√2: T/8 ;  0 → A: T/4",
+        "latex": "0 \\to \\dfrac{A}{2}: \\dfrac{T}{12}, \\quad \\dfrac{A}{2} \\to A: \\dfrac{T}{6}, \\quad 0 \\to \\dfrac{A}{\\sqrt{2}}: \\dfrac{T}{8}",
+        "units": "Particle moves fastest near mean position and slowest near extremes",
+        "whenToUse": "Solves 'time taken to go from x = 0 to A/2' MCQs in 2 seconds without inverse trig!",
+        "keywords": [
+          "time taken",
+          "A/2",
+          "T/12",
+          "T/6",
+          "phasor"
+        ]
+      }
+    ]
+  },
+  "14": {
+    "name": "Waves",
+    "unit": "Unit X · Oscillations & Waves",
+    "theme": "theme-slate",
+    "accent": "#0f766e",
+    "formulas": [
+      {
+        "id": "c11_ch14_progressive",
+        "label": "Plane Progressive Harmonic Wave Equation",
+        "eq": "y(x,t) = A sin(kx − ωt + φ) ;  v = ω / k = ν λ",
+        "latex": "y(x,t) = A\\sin(kx - \\omega t + \\phi), \\quad v = \\dfrac{\\omega}{k} = \\nu\\lambda",
+        "units": "k = 2π/λ (angular wave number, rad m⁻¹); ω = 2π/T; (−) for +x, (+) for −x",
+        "whenToUse": "Read A, k, ω directly from given wave equation; particle speed v_p = −v (∂y/∂x).",
+        "keywords": [
+          "progressive wave",
+          "wave number",
+          "wavelength",
+          "amplitude",
+          "phase"
+        ]
+      },
+      {
+        "id": "c11_ch14_string_speed",
+        "label": "Speed of Transverse Wave on a Stretched String",
+        "eq": "v = √(T / μ)  where μ = m / L = ρ A",
+        "latex": "v = \\sqrt{\\dfrac{T}{\\mu}}, \\quad \\mu = \\dfrac{m}{L} = \\rho A",
+        "units": "T = tension (N); μ = linear mass density (kg m⁻¹)",
+        "whenToUse": "Depends ONLY on tension & linear mass density (independent of frequency or amplitude).",
+        "keywords": [
+          "transverse wave",
+          "stretched string",
+          "tension",
+          "linear mass density"
+        ]
+      },
+      {
+        "id": "c11_ch14_sound_laplace",
+        "label": "Speed of Sound (Newton–Laplace Formula)",
+        "eq": "v_gas = √(γ P / ρ) = √(γ R T / M) ;  v_solid = √(Y / ρ)",
+        "latex": "v_{\\text{gas}} = \\sqrt{\\dfrac{\\gamma P}{\\rho}} = \\sqrt{\\dfrac{\\gamma RT}{M}}, \\quad v_{\\text{solid}} = \\sqrt{\\dfrac{Y}{\\rho}}",
+        "units": "Laplace adiabatic correction (γ = 1.4 for air) gives ~331 m/s at 0°C; v ∝ √T",
+        "whenToUse": "At constant T, speed of sound in gas is INDEPENDENT of pressure P! Humidity INCREASES speed.",
+        "keywords": [
+          "laplace",
+          "newton",
+          "speed of sound",
+          "adiabatic",
+          "humidity",
+          "temperature"
+        ]
+      },
+      {
+        "id": "c11_ch14_superposition",
+        "label": "Principle of Superposition & Phase–Path Relation",
+        "eq": "y = y₁ + y₂ ;  Δφ = (2π / λ) Δx = (2π / T) Δt",
+        "latex": "y = y_1 + y_2, \\quad \\Delta\\phi = \\dfrac{2\\pi}{\\lambda}\\Delta x = \\dfrac{2\\pi}{T}\\Delta t",
+        "units": "Constructive: Δφ = 2nπ (Δx = nλ); Destructive: Δφ = (2n+1)π",
+        "whenToUse": "Rigid-boundary reflection introduces a phase change of π; free-boundary reflection has 0 phase change.",
+        "keywords": [
+          "superposition",
+          "phase difference",
+          "path difference",
+          "reflection",
+          "rigid"
+        ]
+      },
+      {
+        "id": "c11_ch14_standing_wave",
+        "label": "Stationary (Standing) Wave Equation",
+        "eq": "y(x,t) = 2A sin(kx) cos(ωt) ;  Node–Node = λ/2 ;  Node–Antinode = λ/4",
+        "latex": "y(x,t) = 2A\\sin(kx)\\cos(\\omega t), \\quad d_{NN} = \\dfrac{\\lambda}{2}, \\quad d_{NA} = \\dfrac{\\lambda}{4}",
+        "units": "No net energy transfer across nodes; amplitude varies as |2A sin(kx)|",
+        "whenToUse": "Identify standing wave immediately whenever x and t appear in SEPARATE trig factors!",
+        "keywords": [
+          "standing wave",
+          "stationary wave",
+          "node",
+          "antinode",
+          "lambda/2"
+        ]
+      },
+      {
+        "id": "c11_ch14_string_harmonics",
+        "label": "Normal Modes of a Stretched String (Both Ends Fixed)",
+        "eq": "νₙ = (n / 2L) √(T / μ) = n ν₁  (n = 1, 2, 3, ...)",
+        "latex": "\\nu_n = \\dfrac{n}{2L}\\sqrt{\\dfrac{T}{\\mu}} = n\\nu_1 \\quad (n = 1, 2, 3, \\dots)",
+        "units": "ALL harmonics (odd & even) present: ν₁ : ν₂ : ν₃ = 1 : 2 : 3",
+        "whenToUse": "Sonometer laws: ν ∝ 1/L, ν ∝ √T, ν ∝ 1/√μ.",
+        "keywords": [
+          "harmonics",
+          "overtone",
+          "sonometer",
+          "fundamental",
+          "string"
+        ]
+      },
+      {
+        "id": "c11_ch14_organ_pipes",
+        "label": "Organ Pipes (Closed vs Open Pipe Harmonics)",
+        "eq": "Closed: νₙ = (2n−1)v/(4L) (odd only) ;  Open: νₙ = nv/(2L) (all)",
+        "latex": "\\nu_{\\text{closed}} = \\dfrac{(2n-1)v}{4L}\\;(\\text{odd only}), \\quad \\nu_{\\text{open}} = \\dfrac{nv}{2L}\\;(\\text{all})",
+        "units": "Open pipe sounds richer (all harmonics); end correction e ≈ 0.6r",
+        "whenToUse": "Fundamental of open pipe (v/2L) is TWICE that of a closed pipe (v/4L) of equal length L!",
+        "keywords": [
+          "organ pipe",
+          "closed pipe",
+          "open pipe",
+          "resonance tube",
+          "odd harmonics"
+        ]
+      },
+      {
+        "id": "c11_ch14_beats",
+        "label": "Beats Phenomenon & Tuning Fork Waxing/Filing",
+        "eq": "f_beat = |ν₁ − ν₂| ;  Waxing ⇒ ν ↓ ;  Filing ⇒ ν ↑",
+        "latex": "f_{\\text{beat}} = |\\nu_1 - \\nu_2|, \\quad \\nu_{\\text{waxed}} \\downarrow, \\quad \\nu_{\\text{filed}} \\uparrow",
+        "units": "Human ear can distinguish beats up to ~10 Hz",
+        "whenToUse": "Standard CBSE numerical: test both ν₁ ± f_beat against whether waxing increases or decreases beat frequency!",
+        "keywords": [
+          "beats",
+          "beat frequency",
+          "tuning fork",
+          "wax",
+          "filing"
+        ]
+      }
+    ]
+  }
+};
+
+export const CLASS11_TOP_DERIVATIONS = [
+  {
+    "ch": 1,
+    "title": "Checking Dimensional Consistency & Deducing Physical Relations (e.g., Simple Pendulum T = 2π√(l/g))",
+    "freq": "HIGH (3M)",
+    "steps": "Write T ∝ mᵃ lᵇ gᶜ → substitute [M⁰L⁰T¹] = [M]ᵃ[L]ᵇ[LT⁻²]ᶜ → equate exponents of M, L, T → obtain a=0, b=½, c=−½."
+  },
+  {
+    "ch": 2,
+    "title": "Calculus & Graphical Derivation of the Three Equations of Uniformly Accelerated Motion",
+    "freq": "VERY HIGH (3–5M)",
+    "steps": "Integrate dv = a dt (u→v, 0→t) for v = u+at → substitute v = dx/dt and integrate for s = ut+½at² → use a = v(dv/dx) for v²−u² = 2as."
+  },
+  {
+    "ch": 3,
+    "title": "Projectile Motion: Parabolic Trajectory, Time of Flight, Max Height & Horizontal Range",
+    "freq": "VERY HIGH (5M)",
+    "steps": "Resolve u into u cosθ & u sinθ → eliminate t = x/(u cosθ) from y = u_y t − ½gt² → prove parabola; set y=0 for T & R, v_y=0 for H."
+  },
+  {
+    "ch": 4,
+    "title": "Maximum Safe Speed on a Banked Curved Road with Friction",
+    "freq": "VERY HIGH (5M)",
+    "steps": "Draw FBD with N, mg, f_s down the incline → resolve horizontally (N sinθ + f cosθ = mv²/R) & vertically (N cosθ − f sinθ = mg) → put f = μ_s N and divide."
+  },
+  {
+    "ch": 5,
+    "title": "Work–Energy Theorem for a Variable Force & 1D Elastic Collision Velocities",
+    "freq": "VERY HIGH (3–5M)",
+    "steps": "Write dK/dt = mv(dv/dt) = Fv = F(dx/dt) → integrate ∫F dx = K_f − K_i; for collision solve m₁u₁+m₂u₂ = m₁v₁+m₂v₂ with u₁−u₂ = v₂−v₁."
+  },
+  {
+    "ch": 6,
+    "title": "Relation τ = dL/dt, Conservation of Angular Momentum & Rolling Acceleration on Incline",
+    "freq": "HIGH (3–5M)",
+    "steps": "Differentiate L = r×p → dr/dt×p = 0 leaving r×F = τ; for incline use Mg sinθ − f = Ma and fR = I(a/R) to derive a = g sinθ/(1+K²/R²)."
+  },
+  {
+    "ch": 7,
+    "title": "Variation of g with Altitude & Depth + Escape & Orbital Velocity Derivation",
+    "freq": "VERY HIGH (5M)",
+    "steps": "Use g_h = GM/(R+h)² (binomial expansion for h≪R) and enclosed mass M' = M(1−d/R)³ for g_d; equate ½mv_e² = GMm/R for v_e = √(2gR)."
+  },
+  {
+    "ch": 8,
+    "title": "Elastic Potential Energy per Unit Volume in a Stretched Wire (u = ½ × Stress × Strain)",
+    "freq": "HIGH (3M)",
+    "steps": "Restoring force F = (YA/L)x → work dW = F dx → integrate 0 to ΔL: W = ½(YA/L)(ΔL)² → divide by volume AL to get u = ½σε."
+  },
+  {
+    "ch": 9,
+    "title": "Bernoulli's Theorem, Excess Pressure in Drop/Bubble & Capillary Rise Formula",
+    "freq": "VERY HIGH (5M)",
+    "steps": "Apply Work–Energy theorem to fluid element between A₁, A₂: (P₁−P₂)ΔV = ΔK + ΔU → P + ½ρv² + ρgh = const; equate 2πrS cosθ = πr²hρg for h."
+  },
+  {
+    "ch": 10,
+    "title": "Relation α : β : γ = 1 : 2 : 3 & Newton's Law of Cooling Curve",
+    "freq": "HIGH (3M)",
+    "steps": "Expand V' = (L + ΔL)³ ≈ L³(1 + 3αΔT) ⇒ γ = 3α; equate −mc(dT/dt) = k(T − T₀) and integrate ln(T − T₀) = −Kt + C."
+  },
+  {
+    "ch": 11,
+    "title": "Mayer's Formula (C_p − C_v = R) & Work Done in Isothermal and Adiabatic Processes",
+    "freq": "VERY HIGH (5M)",
+    "steps": "Use ΔQ_v = C_vΔT = ΔU and ΔQ_p = C_pΔT = ΔU + PΔV = C_vΔT + RΔT ⇒ C_p−C_v = R; integrate ∫(nRT/V)dV and ∫(K/V^γ)dV."
+  },
+  {
+    "ch": 12,
+    "title": "Kinetic Theory Expression for Pressure of an Ideal Gas (P = ⅓ ρ v_rms²)",
+    "freq": "VERY HIGH (5M)",
+    "steps": "Consider N molecules in cube of side L → Δp_x = 2mv_x per wall bounce → F_x = Σ(mv_x²/L) → use isotropy v_x² = v_rms²/3 → P = ⅓ρv_rms²."
+  },
+  {
+    "ch": 13,
+    "title": "Velocity, Acceleration & Total Energy in SHM + Time Period of Simple Pendulum",
+    "freq": "VERY HIGH (5M)",
+    "steps": "Differentiate x = A cos(ωt+φ) for v and a = −ω²x; show K + U = ½kA² = const; for pendulum τ = −mgL sinθ ≈ −mgLθ ⇒ T = 2π√(L/g)."
+  },
+  {
+    "ch": 14,
+    "title": "Laplace Correction to Newton's Speed of Sound & Harmonics in Closed/Open Organ Pipes",
+    "freq": "VERY HIGH (5M)",
+    "steps": "Replace isothermal B = P with adiabatic B = γP to get v = √(γP/ρ) ≈ 331 m/s; apply node/antinode boundary conditions for L = (2n−1)λ/4 and nλ/2."
+  }
+];
+
+export const CLASS11_PRACTICAL_VIVA = [
+  {
+    "exp": "1. Vernier Callipers (Diameter & Volume of Sphere / Cylinder)",
+    "apparatus": "Vernier callipers, spherical bob or metal cylinder, beaker",
+    "viva": [
+      "Least Count = 1 MSD − 1 VSD (typically 1 mm − 0.9 mm = 0.1 mm = 0.01 cm).",
+      "Positive zero error (zero of vernier right of main zero) is SUBTRACTED; negative zero error is ADDED.",
+      "Internal jaws measure inner diameter; depth strip measures depth of a beaker."
+    ]
+  },
+  {
+    "exp": "2. Screw Gauge (Micrometer) — Wire Diameter & Sheet Thickness",
+    "apparatus": "Screw gauge, thin copper wire, glass strip",
+    "viva": [
+      "Pitch = distance moved in 1 full rotation (typically 1 mm); LC = Pitch / 100 = 0.01 mm = 0.001 cm.",
+      "Backlash error arises from loose screw threads — always rotate the ratchet in ONE direction only.",
+      "Take two perpendicular readings at each point to average out elliptical wire cross-section."
+    ]
+  },
+  {
+    "exp": "3. Spherometer — Radius of Curvature of a Spherical Surface",
+    "apparatus": "Spherometer, watch glass / convex mirror, plane glass slab",
+    "viva": [
+      "Formula: R = (l² / 6h) + (h / 2), where l = mean distance between legs and h = sagitta (central height).",
+      "Plane glass slab is used first to note the zero/reference reading before measuring h on the curved surface."
+    ]
+  },
+  {
+    "exp": "4. Parallelogram Law of Forces (Gravesand's Apparatus)",
+    "apparatus": "Gravesand's board, 2 frictionless pulleys, slotted weights, thread, mirror strip",
+    "viva": [
+      "At equilibrium, resultant of P and Q equals the third hanging weight W in magnitude and acts vertically upward.",
+      "Mirror strip removes parallax error while marking thread positions on paper."
+    ]
+  },
+  {
+    "exp": "5. Simple Pendulum — L vs T² Graph & Value of g",
+    "apparatus": "Metal bob, cotton thread, split cork, clamp stand, stopwatch",
+    "viva": [
+      "Effective length L = length of thread + hook + radius of bob; g = 4π² (L / T²).",
+      "Keep angular amplitude small (< 10°) so sinθ ≈ θ and motion stays strictly SHM.",
+      "Seconds pendulum has T = 2 s and effective length L ≈ 99.3 cm."
+    ]
+  },
+  {
+    "exp": "6. Helical Spring — Force Constant k from Load–Extension Graph",
+    "apparatus": "Light helical spring, rigid stand, slotted weights, pointer, vertical scale",
+    "viva": [
+      "By Hooke's law F = kx, slope of Load (F) vs Extension (x) graph gives spring constant k (N m⁻¹).",
+      "Wait for oscillations to stop before reading; take both loading and unloading readings to check elastic limit."
+    ]
+  },
+  {
+    "exp": "7. Resonance Tube — Speed of Sound in Air at Room Temperature",
+    "apparatus": "Resonance tube with reservoir, tuning forks of known frequencies, rubber pad",
+    "viva": [
+      "First resonance l₁ + e = λ/4; second resonance l₂ + e = 3λ/4 ⇒ λ = 2(l₂ − l₁) eliminates end correction e!",
+      "Speed of sound v = 2ν(l₂ − l₁); end correction e = (l₂ − 3l₁)/2 ≈ 0.3 d."
+    ]
+  },
+  {
+    "exp": "8. Sonometer — Relation Between Frequency, Length & Tension",
+    "apparatus": "Sonometer box, steel wire, slotted weights, bridges, tuning forks, paper rider",
+    "viva": [
+      "At resonance, the light V-shaped paper rider placed at the antinode midpoint flutters violently and falls off.",
+      "Law of length: νL = constant (at fixed T); Law of tension: L/√T = constant (at fixed ν)."
+    ]
+  }
+];
+
+export function getActiveChapterFormulas(classLevel) {
+  const cls = classLevel || (typeof window !== "undefined" ? window.__ACTIVE_CLASS__ : "12");
+  return String(cls) === "11" ? CLASS11_CHAPTER_FORMULAS : CHAPTER_FORMULAS;
+}
+
+export function getActiveDerivations(classLevel) {
+  const cls = classLevel || (typeof window !== "undefined" ? window.__ACTIVE_CLASS__ : "12");
+  return String(cls) === "11" ? CLASS11_TOP_DERIVATIONS : TOP_DERIVATIONS;
+}
+
+export function getActivePracticalViva(classLevel) {
+  const cls = classLevel || (typeof window !== "undefined" ? window.__ACTIVE_CLASS__ : "12");
+  return String(cls) === "11" ? CLASS11_PRACTICAL_VIVA : PRACTICAL_VIVA;
 }

@@ -1,7 +1,7 @@
 /**
- * CBSE Class XII Physics (Code 042) — Complete 14-Chapter Colourful Visual Theory Bank (v10.5)
+ * CBSE Class XII Physics (Code 042) — Complete 14-Chapter Colourful Visual Theory Bank (v13.3)
  * Authored & Curated by Subhajit Das · Physics Tuition by Subhajit
- * Includes Day 1–4 Expanded Modules, Step-by-Step Derivations, Solved Numericals & Memory Chips
+ * Includes Day 1–8 Complete Daily JSON Theory Packs (47 Modules), Step-by-Step Derivations, Solved Numericals & Memory Chips
  */
 
 export const UNIT_THEMES = {
@@ -985,6 +985,60 @@ export const MASTER_THEORY_TOPICS = [
     ]
   },
   {
+    "id": "day5_ch5_t5_2_magnetic_materials",
+    "chapterNo": 5,
+    "chapterName": "Magnetism and Matter",
+    "unitTheme": "magnetism",
+    "topicCode": "5.2",
+    "title": "Magnetisation, Susceptibility & Dia-, Para-, Ferro-Magnetic Materials",
+    "dayBatch": 5,
+    "priority": "HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 1, Sec 5.5–5.6",
+    "diagramType": "magnetic_dipole",
+    "diagramCaption": "Magnetic field lines passing through diamagnetic (expelled), paramagnetic (weakly concentrated), and ferromagnetic (strongly concentrated) specimens.",
+    "realLifeHook": "MRI superconducting magnets levitate water droplets (diamagnetic), while soft iron cores inside transformers multiply magnetic flux thousands of times (ferromagnetic).",
+    "intuition": "Every atom's orbiting electrons act like tiny current loops; materials differ in whether these loops oppose an applied field, align weakly with it, or lock together into giant aligned domains.",
+    "conceptSummary": "Magnetisation $M$ is the net magnetic dipole moment per unit volume ($\\text{A m}^{-1}$). Inside a material, the magnetic field is $B = \\mu_0(H + M) = \\mu_0(1 + \\chi)H = \\mu_0 \\mu_r H$. Based on magnetic susceptibility $\\chi = M/H$, materials are classified into diamagnetic ($-1 \\le \\chi < 0$, temperature-independent), paramagnetic ($0 < \\chi \\ll 1$, follows Curie's law $\\chi \\propto 1/T$), and ferromagnetic ($\\chi \\gg 1$, forms magnetic domains and loses ferromagnetism above Curie temperature $T_c$).",
+    "keyPoints": [
+      "Magnetising field intensity $H = B_0/\\mu_0$ (SI unit: $\\text{A m}^{-1}$) depends only on free currents (e.g., $H = nI$ for a solenoid).",
+      "Relative permeability $\\mu_r = 1 + \\chi$ and total permeability $\\mu = \\mu_0 \\mu_r$.",
+      "Diamagnetic substances (Bi, Cu, Pb, Si, $\\text{H}_2\\text{O}$, superconductors with $\\chi = -1$) move from stronger to weaker parts of a non-uniform magnetic field.",
+      "Paramagnetic substances (Al, Na, Ca, $\\text{O}_2$, $\\text{CuCl}_2$) move weakly from weaker to stronger field regions and obey Curie's Law: $M = C B_0 / T$.",
+      "Ferromagnetic substances (Fe, Co, Ni, Gd, Alnico) exhibit strong domain alignment; soft iron has low retentivity/coercivity (ideal for transformer cores and electromagnets)."
+    ],
+    "formulas": [
+      "$M = \\frac{m_{\\text{net}}}{V} \\; (\\text{A m}^{-1})$",
+      "$B = \\mu_0(H + M) = \\mu_0(1 + \\chi)H = \\mu_0 \\mu_r H$",
+      "$\\chi = \\frac{M}{H} \\; (\\text{dimensionless}), \\quad \\mu_r = 1 + \\chi$",
+      "$\\text{Curie's Law (Paramagnetic): } \\chi = \\frac{C}{T}$"
+    ],
+    "boardTrap": "Students often write that diamagnetic susceptibility decreases with temperature — WRONG! Diamagnetism is an orbital induction effect and is independent of temperature, whereas paramagnetism varies inversely with absolute temperature ($\\chi \\propto 1/T$).",
+    "quickCheck": {
+      "q": "A specimen has magnetic susceptibility $\\chi = -0.00002$. Identify its magnetic nature and state its $\\mu_r$.",
+      "a": "Diamagnetic (since $\\chi$ is small and negative); $\\mu_r = 1 + \\chi = 0.99998 < 1$."
+    },
+    "pyqKeywords": [
+      "susceptibility",
+      "diamagnetic",
+      "paramagnetic",
+      "ferromagnetic",
+      "Curie law",
+      "field lines",
+      "soft iron"
+    ],
+    "derivationSteps": [
+      "Start with net magnetic field inside a solenoid filled with material: $B = B_0 + B_m$, where $B_0 = \\mu_0 H$ and $B_m = \\mu_0 M$.",
+      "Substitute $M = \\chi H$ to obtain $B = \\mu_0(H + \\chi H) = \\mu_0(1 + \\chi)H$.",
+      "Compare with $B = \\mu H = \\mu_0 \\mu_r H$ to establish $\\mu_r = 1 + \\chi$.",
+      "Contrast field-line behaviour: expelled in diamagnets ($\\mu_r < 1$), slightly crowded in paramagnets ($\\mu_r > 1$), strongly crowded in ferromagnets ($\\mu_r \\gg 1$)."
+    ],
+    "workedExample": {
+      "problem": "A solenoid has a core of a material with relative permeability $400$. The windings carry a current of $2\\text{ A}$ with $1000\\text{ turns/m}$. Find $H$, $M$, and $B$.",
+      "solution": "$H = nI = 1000 \\times 2 = 2000\\text{ A m}^{-1}$. Since $\\chi = \\mu_r - 1 = 399$, $M = \\chi H = 399 \\times 2000 = 7.98 \\times 10^5\\text{ A m}^{-1}$. Finally, $B = \\mu_0 \\mu_r H = (4\\pi \\times 10^{-7})(400)(2000) \\approx 1.0\\text{ T}$."
+    },
+    "examMemoryMap": "Dia: $\\chi < 0$, independent of $T$, repelled | Para: small $\\chi > 0$, $\\chi \\propto 1/T$ | Ferro: $\\chi \\gg 1$, domains, $T > T_c \\to$ Para."
+  },
+  {
     "id": "ch6_t1_faraday_lenz_inductance",
     "chapterNo": 6,
     "chapterName": "Electromagnetic Induction",
@@ -1094,6 +1148,59 @@ export const MASTER_THEORY_TOPICS = [
     ]
   },
   {
+    "id": "day6_ch6_t6_3_ac_generator",
+    "chapterNo": 6,
+    "chapterName": "Electromagnetic Induction",
+    "unitTheme": "emi_ac",
+    "topicCode": "6.3",
+    "title": "AC Generator — Principle, Construction, Working & Instantaneous EMF",
+    "dayBatch": 6,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 1, Sec 6.8 (Fig. 6.13–6.14)",
+    "diagramType": "ac_generator",
+    "diagramCaption": "NCERT Fig. 6.13: Rectangular armature coil rotating in uniform magnetic field between N–S poles with slip rings R1, R2 and carbon brushes.",
+    "realLifeHook": "Every hydroelectric dam, thermal power plant, and wind turbine spins giant AC generator rotors at exact synchronous speed to keep India's 50 Hz national grid alive.",
+    "intuition": "Rotating a coil steadily in a uniform magnetic field makes the magnetic flux oscillate as $\\cos(\\omega t)$; its rate of change is therefore a smooth sine wave $\\sin(\\omega t)$.",
+    "conceptSummary": "An AC generator converts mechanical energy into alternating electrical energy based on Faraday's law of electromagnetic induction. When a coil of $N$ turns and area $A$ rotates with constant angular velocity $\\omega$ in a uniform magnetic field $B$, the flux $\\Phi_B = NBA\\cos(\\omega t)$ changes continuously, inducing a sinusoidal EMF $\\varepsilon = NBA\\omega\\sin(\\omega t) = \\varepsilon_0\\sin(\\omega t)$.",
+    "keyPoints": [
+      "Principle: Electromagnetic induction — changing magnetic flux linked with a rotating armature coil induces an alternating EMF.",
+      "Essential parts: Field magnet (concave poles), Armature coil ($N$ turns, area $A$), Slip rings ($R_1, R_2$ rotating with coil), and stationary Carbon brushes ($B_1, B_2$).",
+      "Flux at time $t$: $\\Phi_B(t) = NBA\\cos\\theta = NBA\\cos(\\omega t)$, where $\\theta = \\omega t$ is the angle between area vector $\\vec{A}$ and $\\vec{B}$.",
+      "Induced EMF: $\\varepsilon = -\\frac{d\\Phi_B}{dt} = NBA\\omega\\sin(\\omega t) = \\varepsilon_0\\sin(2\\pi\\nu t)$, where peak EMF $\\varepsilon_0 = NBA\\omega$.",
+      "Maximum EMF occurs when the plane of the coil is parallel to $\\vec{B}$ ($\\theta = 90^\\circ, 270^\\circ$, zero flux), and zero EMF occurs when the plane is perpendicular to $\\vec{B}$ ($\\theta = 0^\\circ, 180^\\circ$, maximum flux)."
+    ],
+    "formulas": [
+      "$\\Phi_B(t) = NBA\\cos(\\omega t) \\; (\\text{Wb})$",
+      "$\\varepsilon(t) = NBA\\omega\\sin(\\omega t) = \\varepsilon_0\\sin(2\\pi\\nu t) \\; (\\text{V})$",
+      "$\\varepsilon_0 = NBA\\omega = 2\\pi\\nu NBA \\; (\\text{V})$",
+      "$I(t) = \\frac{\\varepsilon(t)}{R} = I_0\\sin(\\omega t) \\; (\\text{A})$"
+    ],
+    "boardTrap": "Students frequently swap slip rings with split-ring commutators (which are for DC generators) or state that EMF is maximum when flux is maximum. Remember: EMF is maximum when flux is ZERO (coil plane parallel to $\\vec{B}$).",
+    "quickCheck": {
+      "q": "At what orientation of the armature coil is the induced EMF in an AC generator maximum, and what is the magnetic flux at that instant?",
+      "a": "EMF is maximum ($\\pm NBA\\omega$) when the plane of the coil is parallel to $\\vec{B}$ ($\\theta = 90^\\circ$ or $270^\\circ$), at which instant magnetic flux $\\Phi_B = 0$."
+    },
+    "pyqKeywords": [
+      "AC generator",
+      "slip rings",
+      "armature",
+      "NBAw sin wt",
+      "flux vs emf graph",
+      "50 Hz"
+    ],
+    "derivationSteps": [
+      "Consider a rectangular coil of $N$ turns and area $A$ rotating with uniform angular speed $\\omega$ about an axis perpendicular to uniform field $\\vec{B}$.",
+      "At time $t$, angle between normal $\\hat{n}$ and $\\vec{B}$ is $\\theta = \\omega t$, so flux $\\Phi_B = NBA\\cos(\\omega t)$.",
+      "Apply Faraday's law: $\\varepsilon = -\\frac{d\\Phi_B}{dt} = -NBA\\frac{d}{dt}(\\cos\\omega t) = NBA\\omega\\sin(\\omega t)$.",
+      "Define peak EMF $\\varepsilon_0 = NBA\\omega = 2\\pi\\nu NBA$ and plot one full cycle showing $\\varepsilon$ at $0, T/4, T/2, 3T/4, T$."
+    ],
+    "workedExample": {
+      "problem": "An AC generator coil of $100$ turns and area $0.1\\text{ m}^2$ rotates at $50\\text{ rps}$ in a uniform field of $0.02\\text{ T}$. Calculate the peak EMF induced.",
+      "solution": "$\\varepsilon_0 = NBA(2\\pi\\nu) = 100 \\times 0.02 \\times 0.1 \\times 2\\pi \\times 50 = 20\\pi \\approx 62.83\\text{ V}$."
+    },
+    "examMemoryMap": "Flux $\\propto \\cos(\\omega t)$ | EMF $\\propto \\sin(\\omega t)$ | Max EMF at $\\Phi = 0$ | Slip rings = AC, Split rings = DC."
+  },
+  {
     "id": "ch7_t1_lcr_resonance",
     "chapterNo": 7,
     "chapterName": "Alternating Current",
@@ -1150,6 +1257,60 @@ export const MASTER_THEORY_TOPICS = [
     ]
   },
   {
+    "id": "day6_ch7_t7_1_ac_rms_pure_rlc",
+    "chapterNo": 7,
+    "chapterName": "Alternating Current",
+    "unitTheme": "emi_ac",
+    "topicCode": "7.1",
+    "title": "RMS & Average Values of AC and Pure R, Pure L & Pure C Circuits with Phasors",
+    "dayBatch": 6,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 1, Sec 7.2–7.5 (Fig. 7.2–7.11)",
+    "diagramType": "lcr_circuit",
+    "diagramCaption": "Phasor diagrams for pure resistive (in phase), pure inductive (current lags voltage by π/2), and pure capacitive (current leads voltage by π/2) AC circuits.",
+    "realLifeHook": "When Indian household sockets say '220 V AC', that is the RMS value — the actual peak voltage swings between +311 V and −311 V fifty times every second!",
+    "intuition": "Inductors oppose sudden changes in current (so current lags behind voltage by $90^\\circ$), while capacitors need current to flow first to build up voltage (so current leads voltage by $90^\\circ$).",
+    "conceptSummary": "The RMS value of AC ($I_{\\text{rms}} = I_0/\\sqrt{2} \\approx 0.707 I_0$) equals the steady DC producing the same heat in a resistor over a full cycle. In a pure resistor, $V$ and $I$ are in phase. In a pure inductor ($X_L = \\omega L$), current lags voltage by $\\pi/2$ and average power is zero. In a pure capacitor ($X_C = 1/(\\omega C)$), current leads voltage by $\\pi/2$ and average power is zero.",
+    "keyPoints": [
+      "Mean/average value of AC over a full cycle is zero; over a positive half-cycle $I_{\\text{av}} = 2I_0/\\pi \\approx 0.637 I_0$.",
+      "RMS value: $I_{\\text{rms}} = I_0/\\sqrt{2}$, $V_{\\text{rms}} = V_0/\\sqrt{2}$ (for $220\\text{ V}$ mains, $V_0 = 220\\sqrt{2} \\approx 311\\text{ V}$).",
+      "Pure Resistor: $I = I_0\\sin(\\omega t)$, phase difference $\\phi = 0$, $P_{\\text{av}} = V_{\\text{rms}}I_{\\text{rms}}$.",
+      "Pure Inductor: $X_L = \\omega L = 2\\pi\\nu L$ (blocks high-frequency AC, passes DC since $X_L = 0$ at $\\nu = 0$); current lags $V$ by $\\pi/2$.",
+      "Pure Capacitor: $X_C = \\frac{1}{\\omega C} = \\frac{1}{2\\pi\\nu C}$ (blocks DC since $X_C = \\infty$ at $\\nu = 0$, passes high-frequency AC); current leads $V$ by $\\pi/2$."
+    ],
+    "formulas": [
+      "$I_{\\text{rms}} = \\frac{I_0}{\\sqrt{2}} \\approx 0.707 I_0, \\quad I_{\\text{av (half)}} = \\frac{2I_0}{\\pi} \\approx 0.637 I_0$",
+      "$X_L = \\omega L = 2\\pi\\nu L \\; (\\Omega)$",
+      "$X_C = \\frac{1}{\\omega C} = \\frac{1}{2\\pi\\nu C} \\; (\\Omega)$",
+      "$P_{\\text{av}} = 0 \\; (\\text{for pure } L \\text{ or pure } C)"
+    ],
+    "boardTrap": "Students often plug $220\\text{ V}$ as peak voltage $V_0$ instead of $V_{\\text{rms}}$, or forget that reactance $X_L$ and $X_C$ are measured in ohms ($\\Omega$) and depend on frequency $\\nu$.",
+    "quickCheck": {
+      "q": "Sketch the variation of $X_L$ and $X_C$ with AC frequency $\\nu$ and state which component blocks DC.",
+      "a": "$X_L$ vs $\\nu$ is a straight line through the origin; $X_C$ vs $\\nu$ is a rectangular hyperbola. A capacitor blocks DC ($\\nu = 0 \\Rightarrow X_C = \\infty$)."
+    },
+    "pyqKeywords": [
+      "RMS value",
+      "phasor diagram",
+      "inductive reactance",
+      "capacitive reactance",
+      "current lags",
+      "current leads",
+      "blocks DC"
+    ],
+    "derivationSteps": [
+      "For pure $L$, apply Kirchhoff's loop rule: $v_0\\sin(\\omega t) - L\\frac{di}{dt} = 0 \\Rightarrow di = \\frac{v_0}{L}\\sin(\\omega t)\\,dt$.",
+      "Integrate: $i = -\\frac{v_0}{\\omega L}\\cos(\\omega t) = \\frac{v_0}{X_L}\\sin(\\omega t - \\pi/2)$, proving current lags $V$ by $\\pi/2$.",
+      "For pure $C$, $q = C v_0\\sin(\\omega t) \\Rightarrow i = \\frac{dq}{dt} = \\omega C v_0\\cos(\\omega t) = \\frac{v_0}{X_C}\\sin(\\omega t + \\pi/2)$, proving current leads $V$ by $\\pi/2$.",
+      "Evaluate $P_{\\text{av}} = \\langle v_0 i_0 \\sin(\\omega t)\\cos(\\omega t) \\rangle = 0$ over a complete cycle for both pure $L$ and pure $C$."
+    ],
+    "workedExample": {
+      "problem": "A $15\\text{ }\\mu\\text{F}$ capacitor is connected to a $220\\text{ V}, 50\\text{ Hz}$ source. Find its capacitive reactance and RMS current.",
+      "solution": "$X_C = \\frac{1}{2\\pi \\times 50 \\times 15 \\times 10^{-6}} \\approx 212.2\\text{ }\\Omega$. $I_{\\text{rms}} = \\frac{220}{212.2} \\approx 1.04\\text{ A}$."
+    },
+    "examMemoryMap": "CIVIL mnemonic: In C, I leads V; in L, V leads I | $X_L \\propto \\nu$ (passes DC) | $X_C \\propto 1/\\nu$ (blocks DC)."
+  },
+  {
     "id": "ch7_t2_ac_generator",
     "chapterNo": 7,
     "chapterName": "Alternating Current",
@@ -1204,6 +1365,60 @@ export const MASTER_THEORY_TOPICS = [
     ]
   },
   {
+    "id": "day6_ch7_t7_2_series_lcr_resonance",
+    "chapterNo": 7,
+    "chapterName": "Alternating Current",
+    "unitTheme": "emi_ac",
+    "topicCode": "7.2",
+    "title": "Series LCR AC Circuit — Phasor Derivation, Impedance, Resonance & Quality Factor",
+    "dayBatch": 6,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 1, Sec 7.6 (Fig. 7.12–7.16)",
+    "diagramType": "lcr_circuit",
+    "diagramCaption": "NCERT Fig. 7.13–7.15: Series LCR phasor diagram showing VL, VC, VR, resultant V, impedance triangle, and sharp resonance curve.",
+    "realLifeHook": "Tuning an FM radio to 98.3 MHz changes the variable capacitor $C$ in an LCR circuit until its resonant frequency $f_r = 1/(2\\pi\\sqrt{LC})$ locks onto 98.3 MHz and rejects all other stations!",
+    "intuition": "Because $V_L$ and $V_C$ point in exact opposite directions ($180^\\circ$ apart) on the phasor diagram, at one magic frequency ($X_L = X_C$) they cancel completely — leaving only $R$ to limit the current.",
+    "conceptSummary": "In a series LCR circuit driven by $v = v_m\\sin(\\omega t)$, the phasors $V_L$ ($+90^\\circ$) and $V_C$ ($-90^\\circ$) oppose each other while $V_R$ is along $I$. Thus impedance $Z = \\sqrt{R^2 + (X_L - X_C)^2}$ and phase angle $\\tan\\phi = (X_L - X_C)/R$. At resonance ($X_L = X_C$), $\\omega_r = 1/\\sqrt{LC}$, impedance is minimum ($Z = R$), current is maximum ($I_m = V_m/R$), and sharpness is measured by Quality Factor $Q = \\frac{1}{R}\\sqrt{\\frac{L}{C}}$.",
+    "keyPoints": [
+      "Phasor voltage relation: $V = \\sqrt{V_R^2 + (V_L - V_C)^2}$ (NOT algebraic sum $V_R + V_L + V_C$).",
+      "Impedance $Z = \\sqrt{R^2 + (X_L - X_C)^2}$ and phase angle $\\tan\\phi = \\frac{X_L - X_C}{R}$ (current lags if $X_L > X_C$, leads if $X_C > X_L$).",
+      "Resonance condition: $X_L = X_C \\Rightarrow \\omega_r = \\frac{1}{\\sqrt{LC}}, \\; \\nu_r = \\frac{1}{2\\pi\\sqrt{LC}}$.",
+      "At resonance: $Z_{\\min} = R$, $\\phi = 0$, $\\cos\\phi = 1$ (unity power factor), $I_{\\max} = V/R$, and $V_L = V_C$ (each can exceed source voltage $V$!).",
+      "Quality Factor $Q = \\frac{\\omega_r}{2\\Delta\\omega} = \\frac{\\omega_r L}{R} = \\frac{1}{\\omega_r C R} = \\frac{1}{R}\\sqrt{\\frac{L}{C}}$; smaller $R$ gives sharper resonance."
+    ],
+    "formulas": [
+      "$Z = \\sqrt{R^2 + (X_L - X_C)^2} \\; (\\Omega)$",
+      "$\\tan\\phi = \\frac{X_L - X_C}{R}, \\quad \\cos\\phi = \\frac{R}{Z}$",
+      "$\\omega_r = \\frac{1}{\\sqrt{LC}}, \\quad \\nu_r = \\frac{1}{2\\pi\\sqrt{LC}} \\; (\\text{Hz})$",
+      "$Q = \\frac{1}{R}\\sqrt{\\frac{L}{C}} = \\frac{\\omega_r L}{R} \\; (\\text{dimensionless})$"
+    ],
+    "boardTrap": "CBSE loves asking why $V_R + V_L + V_C$ exceeds the applied source voltage $V$ — never add them algebraically! Always explain using the $180^\\circ$ phase opposition of $V_L$ and $V_C$ and $90^\\circ$ quadrature with $V_R$.",
+    "quickCheck": {
+      "q": "In a series LCR circuit at resonance, $V_L = 100\\text{ V}$, $V_C = 100\\text{ V}$, and $V_R = 40\\text{ V}$. What is the voltage across the LC combination and across the source?",
+      "a": "Across LC combination: $|V_L - V_C| = 0\\text{ V}$. Across the source: $V = V_R = 40\\text{ V}$."
+    },
+    "pyqKeywords": [
+      "series LCR",
+      "impedance",
+      "phasor derivation",
+      "resonance frequency",
+      "quality factor",
+      "sharpness of resonance",
+      "RLC voltage"
+    ],
+    "derivationSteps": [
+      "Draw current phasor $\\vec{I}$ along $+x$-axis; draw $\\vec{V}_R$ along $\\vec{I}$, $\\vec{V}_L$ at $+90^\\circ$, and $\\vec{V}_C$ at $-90^\\circ$.",
+      "Combine collinear opposite phasors $\\vec{V}_L$ and $\\vec{V}_C$ into $(\\vec{V}_L - \\vec{V}_C)$ perpendicular to $\\vec{V}_R$.",
+      "Apply Pythagoras theorem: $V_m^2 = V_{Rm}^2 + (V_{Lm} - V_{Cm})^2 = I_m^2[R^2 + (X_L - X_C)^2] \\Rightarrow Z = \\sqrt{R^2 + (X_L - X_C)^2}$.",
+      "Set $X_L = X_C \\Rightarrow \\omega_r L = 1/(\\omega_r C) \\Rightarrow \\omega_r = 1/\\sqrt{LC}$ and note $Z_{\\min} = R$."
+    ],
+    "workedExample": {
+      "problem": "A series LCR circuit has $L = 2.0\\text{ H}$, $C = 32\\text{ }\\mu\\text{F}$, and $R = 10\\text{ }\\Omega$. Find the resonant angular frequency $\\omega_r$ and quality factor $Q$.",
+      "solution": "$\\omega_r = \\frac{1}{\\sqrt{2.0 \\times 32 \\times 10^{-6}}} = \\frac{1}{8 \\times 10^{-3}} = 125\\text{ rad/s}$. $Q = \\frac{\\omega_r L}{R} = \\frac{125 \\times 2.0}{10} = 25$."
+    },
+    "examMemoryMap": "Resonance = $X_L = X_C \\Rightarrow Z = R, \\phi = 0, \\cos\\phi = 1, I = \\max$ | Sharp tuning = High $Q$ = Low $R$, High $L/C$."
+  },
+  {
     "id": "ch7_t3_transformer",
     "chapterNo": 7,
     "chapterName": "Alternating Current",
@@ -1256,6 +1471,60 @@ export const MASTER_THEORY_TOPICS = [
       "Laminated core ↓ Eddy loss",
       "Soft iron ↓ Hysteresis loss"
     ]
+  },
+  {
+    "id": "day6_ch7_t7_3_ac_power_transformer",
+    "chapterNo": 7,
+    "chapterName": "Alternating Current",
+    "unitTheme": "emi_ac",
+    "topicCode": "7.3",
+    "title": "Average Power in AC Circuits, Power Factor, Wattless Current & Transformer",
+    "dayBatch": 6,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 1, Sec 7.7 & 7.9 (Fig. 7.18–7.19)",
+    "diagramType": "transformer",
+    "diagramCaption": "NCERT Fig. 7.18: Step-up/Step-down laminated soft-iron core transformer with primary (Np) and secondary (Ns) windings.",
+    "realLifeHook": "Power grids step electricity up to 400 kV using transformers so line current $I = P/V$ drops drastically, slashing $I^2R$ transmission heat loss across hundreds of kilometres!",
+    "intuition": "Only the component of current in phase with voltage ($I\\cos\\phi$) consumes real power; the $90^\\circ$ component ($I\\sin\\phi$) merely shuttles energy back and forth with zero net wattage.",
+    "conceptSummary": "The average power dissipated in an AC circuit is $P = V_{\\text{rms}}I_{\\text{rms}}\\cos\\phi$, where $\\cos\\phi = R/Z$ is the power factor and $I_{\\text{rms}}\\sin\\phi$ is the wattless current. A transformer uses mutual induction between primary ($N_p$) and secondary ($N_s$) coils on a laminated soft-iron core to step AC voltage up or down according to $V_s/V_p = N_s/N_p = I_p/I_s$ (ideal), with efficiency $\\eta = (V_s I_s)/(V_p I_p)$.",
+    "keyPoints": [
+      "Average AC power: $P = V_{\\text{rms}}I_{\\text{rms}}\\cos\\phi$; maximum at resonance ($\\cos\\phi = 1$), zero for pure $L$ or $C$ ($\\phi = \\pm\\pi/2$, wattless current).",
+      "Transformer principle: Mutual induction — works ONLY on AC (DC produces constant flux, so $d\\Phi/dt = 0$ and zero secondary EMF).",
+      "Ideal transformer equation: $\\frac{V_s}{V_p} = \\frac{N_s}{N_p} = \\frac{I_p}{I_s} = k$ (turns ratio). Step-up: $N_s > N_p \\Rightarrow V_s > V_p, I_s < I_p$.",
+      "Four real transformer energy losses & remedies: (1) Flux leakage → wind coils over same core; (2) Copper ($I^2R$) loss → thick copper wire for high-current winding; (3) Eddy current loss → laminated insulated core; (4) Hysteresis loss → soft iron core with narrow hysteresis loop.",
+      "Power transmission advantage: Stepping voltage up by factor $k$ reduces transmission current by $k$ and $I^2R$ line heat loss by $k^2$."
+    ],
+    "formulas": [
+      "$P_{\\text{av}} = V_{\\text{rms}}I_{\\text{rms}}\\cos\\phi = I_{\\text{rms}}^2 R \\; (\\text{W})$",
+      "$\\cos\\phi = \\frac{R}{Z}, \\quad I_{\\text{wattless}} = I_{\\text{rms}}\\sin\\phi$",
+      "$\\frac{V_s}{V_p} = \\frac{N_s}{N_p} = \\frac{I_p}{I_s} \\; (\\text{ideal transformer})$",
+      "$\\eta = \\frac{P_{\\text{out}}}{P_{\\text{in}}} \\times 100\\% = \\frac{V_s I_s}{V_p I_p} \\times 100\\%$"
+    ],
+    "boardTrap": "Students often write that a step-up transformer violates conservation of energy because voltage increases. Always clarify: it steps UP voltage while stepping DOWN current in the same ratio so power $V_p I_p = V_s I_s$ stays conserved!",
+    "quickCheck": {
+      "q": "Why is the core of a transformer made of laminated soft iron instead of a solid steel block?",
+      "a": "Laminations reduce eddy current losses by increasing resistance to circulating currents, and soft iron minimizes hysteresis loss due to its narrow hysteresis loop."
+    },
+    "pyqKeywords": [
+      "power factor",
+      "wattless current",
+      "transformer losses",
+      "eddy current",
+      "hysteresis",
+      "laminated soft iron",
+      "step up"
+    ],
+    "derivationSteps": [
+      "For AC power: $p(t) = v_m\\sin(\\omega t) \\cdot i_m\\sin(\\omega t + \\phi) = \\frac{v_m i_m}{2}[\\cos\\phi - \\cos(2\\omega t + \\phi)]$.",
+      "Average over one full cycle: $\\langle\\cos(2\\omega t + \\phi)\\rangle = 0$, giving $P = \\frac{v_m i_m}{2}\\cos\\phi = V_{\\text{rms}}I_{\\text{rms}}\\cos\\phi$.",
+      "For transformer: same flux $\\phi_B$ links every turn, so $\\varepsilon_p = -N_p\\frac{d\\phi_B}{dt}$ and $\\varepsilon_s = -N_s\\frac{d\\phi_B}{dt}$.",
+      "Divide to get $\\frac{V_s}{V_p} = \\frac{N_s}{N_p}$; for 100% efficiency $V_p I_p = V_s I_s \\Rightarrow \\frac{I_p}{I_s} = \\frac{N_s}{N_p}$."
+    ],
+    "workedExample": {
+      "problem": "A transformer with $90\\%$ efficiency steps down $2200\\text{ V}$ to $220\\text{ V}$ supplying $4.5\\text{ A}$ to a load. Find the primary current.",
+      "solution": "$P_{\\text{out}} = 220 \\times 4.5 = 990\\text{ W}$. $P_{\\text{in}} = \\frac{990}{0.90} = 1100\\text{ W}$. Hence $I_p = \\frac{P_{\\text{in}}}{V_p} = \\frac{1100}{2200} = 0.5\\text{ A}$."
+    },
+    "examMemoryMap": "4 Losses: Flux (concentric winding), Copper (thick wire), Eddy (laminations), Hysteresis (soft iron) | AC only!"
   },
   {
     "id": "ch8_t1_em_waves_spectrum",
@@ -1313,6 +1582,112 @@ export const MASTER_THEORY_TOPICS = [
     ]
   },
   {
+    "id": "ch8_t1_displacement_em_waves",
+    "chapterNo": 8,
+    "chapterName": "Electromagnetic Waves",
+    "unitTheme": "em_waves",
+    "topicCode": "8.1",
+    "title": "Displacement Current, Ampere–Maxwell Law & Plane Electromagnetic Waves",
+    "dayBatch": 7,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 1, Sec 8.2–8.3 (Fig. 8.1–8.4)",
+    "diagramType": "em_wave",
+    "diagramCaption": "NCERT Fig. 8.4: Transverse plane EM wave propagating along +z with orthogonal oscillating E (along x) and B (along y) in phase.",
+    "realLifeHook": "Sunlight crosses 150 million km of empty vacuum to warm Earth — and Wi-Fi/5G signals cross your room — purely because a changing $\\vec{E}$ generates $\\vec{B}$ and a changing $\\vec{B}$ regenerates $\\vec{E}$!",
+    "intuition": "Between the plates of a charging capacitor, no electrons jump the gap, yet the growing electric flux acts just like a real current ($I_d = \\varepsilon_0 d\\Phi_E/dt$) to sustain the magnetic field.",
+    "conceptSummary": "Maxwell resolved the inconsistency in Ampere's circuital law during capacitor charging by introducing displacement current $I_d = \\varepsilon_0 \\frac{d\\Phi_E}{dt}$, yielding the Ampere–Maxwell law $\\oint \\vec{B}\\cdot d\\vec{l} = \\mu_0(I_c + \\varepsilon_0 \\frac{d\\Phi_E}{dt})$. Accelerated charges radiate transverse EM waves where $\\vec{E}$, $\\vec{B}$, and propagation vector $\\hat{k}$ are mutually perpendicular, oscillate in the same phase, travel at $c = 1/\\sqrt{\\mu_0\\varepsilon_0} = E_0/B_0$, and carry equal electric and magnetic energy densities.",
+    "keyPoints": [
+      "Displacement current $I_d = \\varepsilon_0 \\frac{d\\Phi_E}{dt}$ equals conduction current $I_c$ in the connecting wires of a charging capacitor, preserving continuity of current.",
+      "Source of EM waves: Accelerated (or oscillating) electric charges; stationary or uniform-velocity charges do NOT radiate EM waves.",
+      "Transverse nature: $\\vec{E} \\perp \\vec{B} \\perp \\vec{v}$, and the direction of propagation is given by $\\vec{E} \\times \\vec{B}$.",
+      "Speed in vacuum: $c = \\frac{1}{\\sqrt{\\mu_0\\varepsilon_0}} = 3 \\times 10^8\\text{ m/s}$; in a medium: $v = \\frac{1}{\\sqrt{\\mu\\varepsilon}} = \\frac{c}{\\sqrt{\\mu_r\\varepsilon_r}}$.",
+      "Amplitude ratio $E_0/B_0 = c$; average energy density $u_{\\text{av}} = \\frac{1}{2}\\varepsilon_0 E_0^2 = \\frac{B_0^2}{2\\mu_0}$ (equally shared between $\\vec{E}$ and $\\vec{B}$); momentum $p = U/c$ (total absorption)."
+    ],
+    "formulas": [
+      "$I_d = \\varepsilon_0 \\frac{d\\Phi_E}{dt} \\; (\\text{A})$",
+      "$\\oint \\vec{B}\\cdot d\\vec{l} = \\mu_0\\left(I_c + \\varepsilon_0 \\frac{d\\Phi_E}{dt}\\right)$",
+      "$c = \\frac{1}{\\sqrt{\\mu_0\\varepsilon_0}} = \\frac{E_0}{B_0} = \\frac{\\omega}{k} \\; (\\text{m s}^{-1})$",
+      "$u_E = u_B = \\frac{1}{4}\\varepsilon_0 E_0^2 = \\frac{B_0^2}{4\\mu_0}, \\quad p = \\frac{U}{c}$"
+    ],
+    "boardTrap": "Students often think $\\vec{E}$ and $\\vec{B}$ in an EM wave have a $90^\\circ$ phase difference because they are geometrically perpendicular. WRONG! They are perpendicular in SPACE ($90^\\circ$) but in the EXACT SAME PHASE ($0^\\circ$) in time!",
+    "quickCheck": {
+      "q": "In a plane EM wave, $E_y = 60\\sin(0.5\\times 10^3 x + 1.5\\times 10^{11} t)\\text{ V/m}$. Find the direction of propagation and peak magnetic field $B_0$.",
+      "a": "Since the argument has $(kx + \\omega t)$, it propagates along the $-x$ axis. $B_0 = E_0/c = 60 / (3\\times 10^8) = 2 \\times 10^{-7}\\text{ T}$ (along $-z$ so $\\vec{E}\\times\\vec{B}$ is along $-x$)."
+    },
+    "pyqKeywords": [
+      "displacement current",
+      "Ampere Maxwell law",
+      "transverse EM wave",
+      "E0/B0 = c",
+      "energy density",
+      "radiation pressure"
+    ],
+    "derivationSteps": [
+      "For a charging parallel-plate capacitor, $E = q/(\\varepsilon_0 A) \\Rightarrow \\Phi_E = EA = q/\\varepsilon_0$.",
+      "Differentiate with respect to time: $\\frac{d\\Phi_E}{dt} = \\frac{1}{\\varepsilon_0}\\frac{dq}{dt} = \\frac{I_c}{\\varepsilon_0} \\Rightarrow I_d = \\varepsilon_0\\frac{d\\Phi_E}{dt} = I_c$.",
+      "Write plane wave equations $E_x = E_0\\sin(kz - \\omega t)$ and $B_y = B_0\\sin(kz - \\omega t)$ with $\\omega/k = c = E_0/B_0$.",
+      "Verify $\\vec{E}\\times\\vec{B}$ points along $+\\hat{k}$ (propagation direction) and confirm $u_E = \\frac{1}{2}\\varepsilon_0 E_{\\text{rms}}^2 = \\frac{B_{\\text{rms}}^2}{2\\mu_0} = u_B$."
+    ],
+    "workedExample": {
+      "problem": "A parallel-plate capacitor with circular plates of radius $0.1\\text{ m}$ is charged by a steady current of $0.15\\text{ A}$. Find the displacement current between the plates and the rate of change of electric field $dE/dt$.",
+      "solution": "$I_d = I_c = 0.15\\text{ A}$. Since $I_d = \\varepsilon_0 A \\frac{dE}{dt}$, $\\frac{dE}{dt} = \\frac{0.15}{8.854\\times 10^{-12} \\times \\pi (0.1)^2} \\approx 5.39 \\times 10^{11}\\text{ V m}^{-1}\\text{s}^{-1}$."
+    },
+    "examMemoryMap": "$I_d = \\varepsilon_0 d\\Phi_E/dt$ | $\\vec{E} \\perp \\vec{B}$ in space, IN PHASE in time | Direction = $\\vec{E} \\times \\vec{B}$ | $E_0 = c B_0$."
+  },
+  {
+    "id": "ch8_t2_em_spectrum",
+    "chapterNo": 8,
+    "chapterName": "Electromagnetic Waves",
+    "unitTheme": "em_waves",
+    "topicCode": "8.2",
+    "title": "Electromagnetic Spectrum — Wavelength Ranges, Production, Detection & Uses",
+    "dayBatch": 7,
+    "priority": "HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 1, Sec 8.4 (Table 8.1)",
+    "diagramType": "em_wave",
+    "diagramCaption": "Complete EM spectrum ordered from longest wavelength (Radio) to shortest wavelength (Gamma rays) with frequency, source, and medical/tech uses.",
+    "realLifeHook": "Your smartphone uses radio/microwaves, TV remotes use infrared, LASIK eye surgery uses UV lasers, hospitals use X-rays for fractures, and cancer therapy uses gamma rays — all are the exact same wave at different wavelengths!",
+    "intuition": "All 7 bands of the EM spectrum travel at the exact same speed $c$ in vacuum; only their wavelength $\\lambda$ (and therefore frequency $\\nu = c/\\lambda$ and photon energy $h\\nu$) changes.",
+    "conceptSummary": "The electromagnetic spectrum spans Radio ($>0.1\\text{ m}$), Microwaves ($0.1\\text{ m} - 1\\text{ mm}$), Infrared ($1\\text{ mm} - 700\\text{ nm}$), Visible ($700 - 400\\text{ nm}$), Ultraviolet ($400 - 1\\text{ nm}$), X-rays ($1\\text{ nm} - 10^{-3}\\text{ nm}$), and Gamma rays ($<10^{-3}\\text{ nm}$). CBSE frequently tests identification of a band from its wavelength, production mechanism, or real-world application (RADAR, greenhouse effect, LASIK, water purification, cancer radiotherapy).",
+    "keyPoints": [
+      "Order of increasing frequency / decreasing wavelength: Radio < Microwave < Infrared < Visible < UV < X-rays < Gamma rays (Mnemonic: 'Raging Martians Invaded Venus Using X-ray Guns').",
+      "Microwaves ($0.1\\text{ m} - 1\\text{ mm}$): Produced by Klystron/Magnetron/Gunn diodes; used in RADAR aircraft navigation, speed guns, and microwave ovens (resonating with water molecules).",
+      "Infrared ($1\\text{ mm} - 700\\text{ nm}$): 'Heat waves' produced by hot bodies/vibrating molecules; causes Greenhouse effect, used in remote controls, night vision, and physiotherapy.",
+      "Ultraviolet ($400 - 1\\text{ nm}$): Produced by inner-shell electron transitions & special lamps; absorbed by Ozone layer; used in LASIK eye surgery and UV water purifiers (welders wear special glass goggles).",
+      "X-rays (fast electrons hitting heavy metal target) diagnose bone fractures; Gamma rays (radioactive nuclear decay) destroy cancer cells in radiotherapy."
+    ],
+    "formulas": [
+      "$c = \\nu \\lambda = 3 \\times 10^8\\text{ m s}^{-1}$",
+      "$E_{\\text{photon}} = h\\nu = \\frac{hc}{\\lambda} \\; (\\text{J or eV})$",
+      "$\\lambda_{\\text{visible}}: 400\\text{ nm (Violet)} \\text{ to } 700\\text{ nm (Red)}$"
+    ],
+    "boardTrap": "Students often confuse the production of X-rays and Gamma rays! X-rays come from high-energy electrons decelerating at a metal target (atomic/electronic), whereas Gamma rays originate strictly from the atomic NUCLEUS during radioactive decay.",
+    "quickCheck": {
+      "q": "Name the EM waves used in: (a) RADAR systems, (b) LASIK eye surgery, (c) keeping Earth warm (greenhouse effect), (d) radiotherapy of cancer.",
+      "a": "(a) Microwaves, (b) Ultraviolet (UV) rays, (c) Infrared (IR) rays, (d) Gamma rays."
+    },
+    "pyqKeywords": [
+      "EM spectrum",
+      "RADAR",
+      "LASIK",
+      "greenhouse effect",
+      "ozone layer",
+      "klystron",
+      "gamma rays",
+      "wavelength range"
+    ],
+    "derivationSteps": [
+      "Memorize the anchor visible band ($400\\text{ nm} - 700\\text{ nm}$) and step outward in powers of 10 using $c = \\nu\\lambda$.",
+      "Map each band to its NCERT Table 8.1 production source (LC oscillator → Klystron → hot bodies → atomic electrons → inner-shell/target → nuclear decay).",
+      "Map each band to its signature CBSE application (Radio/TV → RADAR/oven → IR remote/greenhouse → vision → LASIK/UV sterilizer → bone scan → cancer therapy)."
+    ],
+    "workedExample": {
+      "problem": "Identify the EM wave of frequency $10^{10}\\text{ Hz}$ and calculate its wavelength in vacuum. Mention one practical use.",
+      "solution": "$\\lambda = \\frac{c}{\\nu} = \\frac{3\\times 10^8}{10^{10}} = 0.03\\text{ m} = 3\\text{ cm}$. This falls in the **Microwave** band ($0.1\\text{ m} - 1\\text{ mm}$). Use: RADAR systems for aircraft navigation."
+    },
+    "examMemoryMap": "R-M-I-V-U-X-G (increasing $\\nu$, decreasing $\\lambda$) | Micro=RADAR, IR=Heat/Greenhouse, UV=LASIK/Ozone, X=Bones, Gamma=Nucleus/Cancer."
+  },
+  {
     "id": "ch9_t1_lens_maker_tir",
     "chapterNo": 9,
     "chapterName": "Ray Optics & Optical Instruments",
@@ -1366,6 +1741,60 @@ export const MASTER_THEORY_TOPICS = [
       "In water, glass lens f ↑ 4×",
       "Power P = 1/f(m) [Dioptre]"
     ]
+  },
+  {
+    "id": "ch9_t1_mirrors_refraction_tir",
+    "chapterNo": 9,
+    "chapterName": "Ray Optics and Optical Instruments",
+    "unitTheme": "optics",
+    "topicCode": "9.1",
+    "title": "Reflection by Spherical Mirrors, Refraction & Total Internal Reflection (TIR)",
+    "dayBatch": 7,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 2, Sec 9.2–9.4 (Fig. 9.4–9.14)",
+    "diagramType": "ray_lens",
+    "diagramCaption": "Spherical mirror sign convention, Snell's law refraction, and Total Internal Reflection (i > ic) in optical fibres and right-angled prisms.",
+    "realLifeHook": "High-speed Jio/Airtel fibre-optic broadband carries terabits of light pulses across oceans with almost zero signal loss using repeated Total Internal Reflection!",
+    "intuition": "When light tries to escape from a denser medium (glass/water) into a rarer medium (air), it bends away from the normal; beyond the critical angle $i_c$, it can no longer escape at all and reflects 100% back inside.",
+    "conceptSummary": "Using Cartesian sign conventions (distances along incident light are positive), spherical mirrors obey $\\frac{1}{v} + \\frac{1}{u} = \\frac{1}{f}$ with $f = R/2$ and linear magnification $m = -v/u$. Refraction obeys Snell's law $n_1\\sin i = n_2\\sin r$. Total Internal Reflection (TIR) occurs when light travels from denser to rarer medium at $i > i_c$, where $\\sin i_c = 1/n_{21}$, powering optical fibres, sparkling diamonds, mirages, and total-reflecting prisms.",
+    "keyPoints": [
+      "Mirror formula: $\\frac{1}{v} + \\frac{1}{u} = \\frac{1}{f}$ ($f < 0$ for concave, $f > 0$ for convex); magnification $m = \\frac{h'}{h} = -\\frac{v}{u}$.",
+      "Snell's Law: $n_1\\sin i = n_2\\sin r$; apparent depth for normal viewing: $d_{\\text{app}} = d_{\\text{real}}/n$.",
+      "Two mandatory conditions for TIR: (1) Light must travel from optically DENSER to RARER medium; (2) Angle of incidence $i > i_c$.",
+      "Critical angle relation: $\\sin i_c = \\frac{n_{\\text{rarer}}}{n_{\\text{denser}}} = \\frac{1}{n}$; violet has higher $n$ so smaller $i_c$ than red.",
+      "Optical fibre structure: High-index core ($n_1$) surrounded by lower-index cladding ($n_2 < n_1$) so light undergoes repeated TIR with negligible loss."
+    ],
+    "formulas": [
+      "$\\frac{1}{v} + \\frac{1}{u} = \\frac{1}{f}, \\quad f = \\frac{R}{2}, \\quad m = -\\frac{v}{u}$",
+      "$n_1\\sin i = n_2\\sin r, \\quad n_{21} = \\frac{v_1}{v_2} = \\frac{\\lambda_1}{\\lambda_2}$",
+      "$\\sin i_c = \\frac{1}{n_{21}} = \\frac{n_1}{n_2} \\; (n_2 > n_1)$",
+      "$\\text{Apparent depth} = \\frac{\\text{Real depth}}{n}$"
+    ],
+    "boardTrap": "Students frequently forget the MINUS sign in mirror magnification ($m = -v/u$ for mirrors vs. $+v/u$ for lenses) or forget to state BOTH conditions of TIR in a 2-mark board question!",
+    "quickCheck": {
+      "q": "The refractive index of diamond is $2.42$. Calculate its critical angle and explain why diamond sparkles brilliantly.",
+      "a": "$\\sin i_c = 1/2.42 \\approx 0.413 \\Rightarrow i_c \\approx 24.4^\\circ$. Because $i_c$ is very small, suitably cut faces trap light via multiple TIRs before emerging."
+    },
+    "pyqKeywords": [
+      "mirror formula",
+      "Total Internal Reflection",
+      "critical angle",
+      "optical fibre",
+      "core cladding",
+      "apparent depth",
+      "totally reflecting prism"
+    ],
+    "derivationSteps": [
+      "For TIR, apply Snell's law at the denser-to-rarer boundary: $n_2\\sin i = n_1\\sin r$ with $n_2 > n_1$.",
+      "Set $r = 90^\\circ$ at the critical incidence $i = i_c$: $n_2\\sin i_c = n_1\\sin 90^\\circ = n_1$.",
+      "Obtain $\\sin i_c = n_1/n_2 = 1/n_{21}$; for any $i > i_c$, $\\sin r > 1$ is impossible, so 100% reflection occurs.",
+      "For mirror formula, use similar triangles $\\Delta A'B'F \\sim \\Delta MPF$ and $\\Delta A'B'P \\sim \\Delta ABP$ with Cartesian signs to derive $\\frac{1}{v} + \\frac{1}{u} = \\frac{1}{f}$."
+    ],
+    "workedExample": {
+      "problem": "A small bulb is placed at the bottom of a tank containing water ($n = 4/3$) to a depth of $80\\text{ cm}$. What is the area of the water surface through which light emerges?",
+      "solution": "$\\sin i_c = 3/4 \\Rightarrow \\tan i_c = \\frac{3}{\\sqrt{16-9}} = \\frac{3}{\\sqrt{7}}$. Radius of circular patch $R = h\\tan i_c = 0.8 \\times \\frac{3}{\\sqrt{7}}\\text{ m}$. Area $A = \\pi R^2 = \\pi \\times \\frac{0.64 \\times 9}{7} \\approx 2.58\\text{ m}^2$."
+    },
+    "examMemoryMap": "Mirror: $1/v + 1/u = 1/f$, $m = -v/u$ | TIR needs: Denser→Rarer AND $i > i_c$ | Fibre: $n_{\\text{core}} > n_{\\text{cladding}}$."
   },
   {
     "id": "ch9_t2_prism_deviation",
@@ -1422,6 +1851,59 @@ export const MASTER_THEORY_TOPICS = [
     ]
   },
   {
+    "id": "ch9_t2_spherical_refraction_lens_maker",
+    "chapterNo": 9,
+    "chapterName": "Ray Optics and Optical Instruments",
+    "unitTheme": "optics",
+    "topicCode": "9.2",
+    "title": "Refraction at Spherical Surfaces, Lens Maker's Formula & Power of Thin Lenses",
+    "dayBatch": 7,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 2, Sec 9.5 (Fig. 9.16–9.19)",
+    "diagramType": "lens_maker",
+    "diagramCaption": "NCERT Fig. 9.18: Refraction through two spherical surfaces of a biconvex lens forming intermediate image I1 and final image I.",
+    "realLifeHook": "Optometrists grind eyeglass lenses to exact curvatures $R_1$ and $R_2$ using the Lens Maker's Formula — and when you swim underwater without goggles, your eye lens loses focusing power because $n_{\\text{lens}}/n_{\\text{water}}$ drops sharply!",
+    "intuition": "A thin lens is simply two spherical refracting surfaces placed back-to-back: the image formed by the first surface acts as a virtual object for the second surface.",
+    "conceptSummary": "Paraxial refraction at a single spherical surface separating media $n_1$ and $n_2$ obeys $\\frac{n_2}{v} - \\frac{n_1}{u} = \\frac{n_2 - n_1}{R}$. Applying this sequentially to both faces of a thin lens yields the Lens Maker's Formula $\\frac{1}{f} = \\left(\\frac{n_2}{n_1} - 1\\right)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right)$ and thin-lens formula $\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f}$. For thin lenses in contact, equivalent power $P = P_1 + P_2$ and $m = m_1 m_2$.",
+    "keyPoints": [
+      "Single spherical surface formula (object in $n_1$, image in $n_2$): $\\frac{n_2}{v} - \\frac{n_1}{u} = \\frac{n_2 - n_1}{R}$.",
+      "Lens Maker's Formula: $\\frac{1}{f} = \\left(\\frac{n_2}{n_1} - 1\\right)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right)$. For an equiconvex lens in air: $R_1 = +R, R_2 = -R \\Rightarrow \\frac{1}{f} = \\frac{2(n-1)}{R}$.",
+      "Immersion in liquid ($n_1$): If $n_1 < n_2$, focal length INCREASES; if $n_1 = n_2$, lens becomes invisible ($f = \\infty$); if $n_1 > n_2$, a convex lens behaves as a DIVERGING lens!",
+      "Power of a lens: $P = \\frac{1}{f(\\text{in m})}$ (SI unit: Dioptre, $\\text{D} = \\text{m}^{-1}$). Converging lens has $P > 0$; diverging lens has $P < 0$.",
+      "Combination of thin lenses in contact: $\\frac{1}{f_{\\text{eq}}} = \\frac{1}{f_1} + \\frac{1}{f_2}$, $P_{\\text{eq}} = P_1 + P_2$, total magnification $m = m_1 \\times m_2$."
+    ],
+    "formulas": [
+      "$\\frac{n_2}{v} - \\frac{n_1}{u} = \\frac{n_2 - n_1}{R}$",
+      "$\\frac{1}{f} = \\left(\\frac{n_2}{n_1} - 1\\right)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right)$",
+      "$\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f}, \\quad m = \\frac{v}{u}$",
+      "$P = \\frac{1}{f(\\text{m})} = P_1 + P_2 \\; (\\text{D})$"
+    ],
+    "boardTrap": "When substituting radii for a biconvex lens, students often put BOTH $R_1$ and $R_2$ positive and get $1/f = 0$! Always apply Cartesian signs: for biconvex, $R_1 > 0$ and $R_2 < 0$; for biconcave, $R_1 < 0$ and $R_2 > 0$.",
+    "quickCheck": {
+      "q": "A glass convex lens ($n_2 = 1.5$) is immersed in carbon disulphide ($n_1 = 1.65$). Does it act as a converging or diverging lens?",
+      "a": "Diverging lens, because $n_2/n_1 - 1 = (1.5/1.65) - 1 < 0$, which flips the sign of $f$ to negative."
+    },
+    "pyqKeywords": [
+      "Lens Maker formula",
+      "spherical refracting surface",
+      "lens immersed in liquid",
+      "power of lens",
+      "lenses in contact",
+      "equiconvex"
+    ],
+    "derivationSteps": [
+      "For first surface ABC (medium $n_1 \\to n_2$, radius $R_1$), object at $u$ forms intermediate image $I_1$ at $v_1$: $\\frac{n_2}{v_1} - \\frac{n_1}{u} = \\frac{n_2 - n_1}{R_1}$.",
+      "For second surface ADC (medium $n_2 \\to n_1$, radius $R_2$), $I_1$ acts as virtual object (thin lens $\\Rightarrow u_2 \\approx v_1$) forming final image $I$ at $v$: $\\frac{n_1}{v} - \\frac{n_2}{v_1} = \\frac{n_1 - n_2}{R_2}$.",
+      "Add both equations so $\\frac{n_2}{v_1}$ cancels: $n_1\\left(\\frac{1}{v} - \\frac{1}{u}\\right) = (n_2 - n_1)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right)$.",
+      "Set $u = \\infty \\Rightarrow v = f$ to obtain $\\frac{1}{f} = \\left(\\frac{n_2}{n_1} - 1\\right)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right)$."
+    ],
+    "workedExample": {
+      "problem": "A biconvex lens of glass ($n = 1.5$) has radii of curvature $20\\text{ cm}$ and $30\\text{ cm}$. Find its focal length and power in air.",
+      "solution": "With $R_1 = +20\\text{ cm}$ and $R_2 = -30\\text{ cm}$: $\\frac{1}{f} = (1.5 - 1)\\left(\\frac{1}{20} - \\frac{1}{-30}\\right) = 0.5 \\times \\frac{5}{60} = \\frac{1}{24}\\text{ cm}^{-1} \\Rightarrow f = +24\\text{ cm} = +0.24\\text{ m}$. Power $P = 1/0.24 = +4.17\\text{ D}$."
+    },
+    "examMemoryMap": "Biconvex: $R_1(+), R_2(-)$ | Liquid $n_1 > n_2$ flips nature | Cut vertically: $f \\to 2f$ | Cut horizontally: $f$ unchanged, intensity halves."
+  },
+  {
     "id": "ch9_t3_microscope",
     "chapterNo": 9,
     "chapterName": "Ray Optics & Optical Instruments",
@@ -1474,6 +1956,59 @@ export const MASTER_THEORY_TOPICS = [
       "Both f_o & f_e are SMALL",
       "Final image: Virtual & Inverted"
     ]
+  },
+  {
+    "id": "ch9_t3_prism_optical_instruments",
+    "chapterNo": 9,
+    "chapterName": "Ray Optics and Optical Instruments",
+    "unitTheme": "optics",
+    "topicCode": "9.3",
+    "title": "Refraction Through a Prism, Minimum Deviation & Optical Instruments",
+    "dayBatch": 8,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 2, Sec 9.6–9.7 (Fig. 9.21–9.30)",
+    "diagramType": "prism",
+    "diagramCaption": "NCERT Fig. 9.21–9.22: Ray path through triangular glass prism at minimum deviation (i = e, r1 = r2) with δ–i curve, plus microscope & telescope optics.",
+    "realLifeHook": "Spectrometers measure refractive indices of new optical glasses using minimum deviation $\\delta_m$, while the James Webb Space Telescope uses a giant reflecting mirror instead of glass lenses to eliminate chromatic aberration!",
+    "intuition": "A prism bends light least when the ray passes symmetrically parallel to its base ($i = e$). Microscopes and telescopes both use an objective to form a real intermediate image and an eyepiece as a simple magnifier to view it.",
+    "conceptSummary": "In a prism of refracting angle $A$, $r_1 + r_2 = A$ and $\\delta = i + e - A$. At minimum deviation ($\\delta = \\delta_m$), $i = e$ and $r_1 = r_2 = A/2$, giving the prism formula $n = \\frac{\\sin[(A+\\delta_m)/2]}{\\sin(A/2)}$ (and $\\delta_m \\approx (n-1)A$ for thin prisms). Compound microscopes achieve high magnification via short $f_o$ and $f_e$ ($M = \\frac{L}{f_o}\\frac{D}{f_e}$ for normal adjustment), whereas astronomical telescopes use large $f_o$ and small $f_e$ ($M = f_o/f_e$, tube length $L = f_o + f_e$); reflecting telescopes eliminate chromatic and spherical aberrations.",
+    "keyPoints": [
+      "Prism relations: $A = r_1 + r_2$ and $\\delta = i + e - A$. At $\\delta = \\delta_m$: $i = e$, $r_1 = r_2 = A/2$, refracted ray is parallel to the base.",
+      "Prism formula: $n = \\frac{\\sin\\left(\\frac{A + \\delta_m}{2}\\right)}{\\sin\\left(\\frac{A}{2}\\right)}$. The $\\delta$ vs $i$ graph is asymmetric (steeper on the low-$i$ side).",
+      "Compound Microscope: $M_D = \\frac{v_o}{u_o}\\left(1 + \\frac{D}{f_e}\\right) \\approx \\frac{L}{f_o}\\left(1 + \\frac{D}{f_e}\\right)$ at near point $D = 25\\text{ cm}$; $M_\\infty = \\frac{L}{f_o}\\frac{D}{f_e}$ at infinity.",
+      "Astronomical Refracting Telescope: Normal adjustment ($\\infty$): $M = \\frac{f_o}{f_e}$, tube length $L = f_o + f_e$; Near point ($D$): $M = \\frac{f_o}{f_e}\\left(1 + \\frac{f_e}{D}\\right)$.",
+      "Reflecting (Cassegrain) Telescope advantages: (1) Zero chromatic aberration; (2) Parabolic mirror removes spherical aberration; (3) Lighter, easier mechanical support & higher brightness."
+    ],
+    "formulas": [
+      "$n = \\frac{\\sin\\left(\\frac{A + \\delta_m}{2}\\right)}{\\sin(A/2)}, \\quad \\delta_{\\text{thin}} = (n - 1)A$",
+      "$\\text{Microscope: } M_\\infty = \\frac{L}{f_o}\\frac{D}{f_e}, \\quad M_D = \\frac{v_o}{u_o}\\left(1 + \\frac{D}{f_e}\\right)$",
+      "$\\text{Telescope (normal): } M = \\frac{f_o}{f_e}, \\quad L = f_o + f_e$",
+      "$\\text{Telescope (near point): } M = \\frac{f_o}{f_e}\\left(1 + \\frac{f_e}{D}\\right)$"
+    ],
+    "boardTrap": "Students frequently swap objective/eyepiece requirements: a MICROSCOPE needs BOTH $f_o$ and $f_e$ small (with $f_o < f_e$), whereas a TELESCOPE needs a LARGE $f_o$ (and large aperture for light-gathering) with a SMALL $f_e$!",
+    "quickCheck": {
+      "q": "For an equilateral glass prism ($A = 60^\\circ$), minimum deviation is $30^\\circ$. Find the refractive index of the glass.",
+      "a": "$n = \\frac{\\sin[(60^\\circ + 30^\\circ)/2]}{\\sin(60^\\circ/2)} = \\frac{\\sin 45^\\circ}{\\sin 30^\\circ} = \\frac{1/\\sqrt{2}}{1/2} = \\sqrt{2} \\approx 1.414$."
+    },
+    "pyqKeywords": [
+      "prism formula",
+      "minimum deviation",
+      "delta vs i graph",
+      "compound microscope",
+      "astronomical telescope",
+      "Cassegrain reflecting telescope"
+    ],
+    "derivationSteps": [
+      "In quadrilateral $AQNR$, $\\angle A + \\angle QNR = 180^\\circ$; in $\\Delta QNR$, $r_1 + r_2 + \\angle QNR = 180^\\circ \\Rightarrow r_1 + r_2 = A$.",
+      "Total deviation $\\delta = (i - r_1) + (e - r_2) = i + e - A$.",
+      "At minimum deviation ($\\delta = \\delta_m$), symmetry requires $i = e$ and $r_1 = r_2 = r$, giving $r = A/2$ and $i = (A + \\delta_m)/2$.",
+      "Substitute into Snell's law $n = \\sin i / \\sin r$ to obtain $n = \\frac{\\sin[(A+\\delta_m)/2]}{\\sin(A/2)}$."
+    ],
+    "workedExample": {
+      "problem": "An astronomical refracting telescope has objective focal length $140\\text{ cm}$ and eyepiece focal length $5\\text{ cm}$. Find magnifying power and tube length in normal adjustment.",
+      "solution": "$M = \\frac{f_o}{f_e} = \\frac{140}{5} = 28$. Tube length $L = f_o + f_e = 140 + 5 = 145\\text{ cm}$."
+    },
+    "examMemoryMap": "Prism min dev: $i=e, r=A/2$ | Microscope: small $f_o$, small $f_e$ | Telescope: large $f_o$, small $f_e$, $L = f_o + f_e$."
   },
   {
     "id": "ch9_t4_telescope",
@@ -1587,6 +2122,58 @@ export const MASTER_THEORY_TOPICS = [
     ]
   },
   {
+    "id": "ch10_t1_huygens_principle",
+    "chapterNo": 10,
+    "chapterName": "Wave Optics",
+    "unitTheme": "optics",
+    "topicCode": "10.1",
+    "title": "Huygens' Principle & Wavefront Proof of Laws of Reflection and Refraction",
+    "dayBatch": 8,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 2, Sec 10.2–10.3 (Fig. 10.3–10.5)",
+    "diagramType": "ydse",
+    "diagramCaption": "NCERT Fig. 10.4–10.5: Plane wavefront AB refracting/reflecting at boundary PP' using secondary spherical wavelets of radii v1τ and v2τ.",
+    "realLifeHook": "Just like a marching band slows down on muddy grass and wheels toward the normal, a light wavefront bends toward the normal on entering glass because light travels slower in denser media!",
+    "intuition": "Every point on a wavefront acts as a fresh point source of tiny spherical wavelets; the forward envelope touching all those wavelets at time $\\tau$ later gives the new wavefront.",
+    "conceptSummary": "A wavefront is the locus of all medium particles vibrating in the same phase (spherical for point source, cylindrical for line source, plane at infinity); rays are always perpendicular to wavefronts. By Huygens' principle, constructing secondary wavelets of radius $v_1\\tau$ and $v_2\\tau$ at a plane interface proves $\\angle i = \\angle r$ (reflection) and Snell's law $\\frac{\\sin i}{\\sin r} = \\frac{v_1}{v_2} = \\frac{n_2}{n_1}$ (refraction), showing frequency $\\nu$ remains unchanged while wavelength decreases ($\\lambda_2 = \\lambda_1/n_{21}$) in a denser medium.",
+    "keyPoints": [
+      "Huygens' two postulates: (1) Every point on a primary wavefront acts as a source of secondary wavelets spreading at wave speed $v$; (2) The common forward tangent surface gives the new wavefront.",
+      "Wavefront shapes: Point source → Spherical; Linear slit → Cylindrical; Distant source (Sun) → Plane. Rays are always normal to wavefronts.",
+      "Refraction proof: From right triangles $\\Delta ABC$ and $\\Delta AEC$, $\\sin i = \\frac{BC}{AC} = \\frac{v_1\\tau}{AC}$ and $\\sin r = \\frac{AE}{AC} = \\frac{v_2\\tau}{AC} \\Rightarrow \\frac{\\sin i}{\\sin r} = \\frac{v_1}{v_2} = \\frac{n_2}{n_1}$.",
+      "Reflection proof: Same medium ($v_1 = v_2 = v$), congruent right triangles $\\Delta ABC \\cong \\Delta AEC$ give $\\angle i = \\angle r$.",
+      "During refraction, frequency $\\nu$ NEVER changes (fixed by source); speed and wavelength drop by factor $n$ ($v_2 = v_1/n_{21}$, $\\lambda_2 = \\lambda_1/n_{21}$)."
+    ],
+    "formulas": [
+      "$\\frac{\\sin i}{\\sin r} = \\frac{v_1}{v_2} = \\frac{\\lambda_1}{\\lambda_2} = \\frac{n_2}{n_1} = n_{21}$",
+      "$\\angle i = \\angle r \\; (\\text{Law of Reflection})$",
+      "$\\nu_{\\text{medium}} = \\nu_{\\text{air}}, \\quad \\lambda_{\\text{medium}} = \\frac{\\lambda_{\\text{air}}}{n}$"
+    ],
+    "boardTrap": "Students often confuse the angle of incidence $i$ on a wavefront diagram! Remember: $i$ is the angle between the incident WAVEFRONT and the reflecting/refracting surface (which equals the angle between the incident RAY and the normal).",
+    "quickCheck": {
+      "q": "Monochromatic light of wavelength $600\\text{ nm}$ enters water ($n = 4/3$) from air. Find its wavelength, speed, and frequency in water.",
+      "a": "$\\lambda_w = 600 / (4/3) = 450\\text{ nm}$; $v_w = (3\\times 10^8)/(4/3) = 2.25\\times 10^8\\text{ m/s}$; frequency stays unchanged at $\\nu = 5\\times 10^{14}\\text{ Hz}$."
+    },
+    "pyqKeywords": [
+      "Huygens principle",
+      "wavefront",
+      "Snell law proof",
+      "reflection proof",
+      "frequency unchanged",
+      "secondary wavelets"
+    ],
+    "derivationSteps": [
+      "Draw plane wavefront $AB$ incident at angle $i$ on interface $PP'$ separating media of speeds $v_1$ and $v_2$ ($v_2 < v_1$).",
+      "Let time taken for wavelet from $B$ to reach $C$ be $\\tau$, so $BC = v_1\\tau$.",
+      "In the same time $\\tau$, draw a secondary wavelet arc of radius $AE = v_2\\tau$ centred at $A$ in medium 2, and draw tangent $CE$ (refracted wavefront).",
+      "From $\\Delta ABC$ and $\\Delta AEC$, $\\sin i = \\frac{v_1\\tau}{AC}$ and $\\sin r = \\frac{v_2\\tau}{AC}$; divide to obtain $\\frac{\\sin i}{\\sin r} = \\frac{v_1}{v_2} = \\frac{n_2}{n_1}$."
+    ],
+    "workedExample": {
+      "problem": "Sketch the refracted wavefront when a plane wavefront passes through: (a) a thin convex lens, (b) a thin prism.",
+      "solution": "(a) The central portion passes through thicker glass and slows down more, emerging as a **converging spherical wavefront** focused at $F$. (b) The lower thicker base slows down more than the apex, tilting the **plane wavefront** downward toward the base."
+    },
+    "examMemoryMap": "Wavefront $\\perp$ Rays | Refraction: $\\nu$ constant, $v$ and $\\lambda$ shrink by $1/n$ | $\\sin i/\\sin r = v_1/v_2 = n_2/n_1$."
+  },
+  {
     "id": "ch10_t2_single_slit_diffraction",
     "chapterNo": 10,
     "chapterName": "Wave Optics",
@@ -1638,6 +2225,112 @@ export const MASTER_THEORY_TOPICS = [
       "Twice as wide as side peaks",
       "Opposite to YDSE formula!"
     ]
+  },
+  {
+    "id": "ch10_t2_ydse_interference",
+    "chapterNo": 10,
+    "chapterName": "Wave Optics",
+    "unitTheme": "optics",
+    "topicCode": "10.2",
+    "title": "Coherent Sources, Superposition & Young's Double-Slit Experiment (YDSE)",
+    "dayBatch": 8,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 2, Sec 10.4–10.5 (Fig. 10.12–10.14)",
+    "diagramType": "ydse",
+    "diagramCaption": "NCERT Fig. 10.12: Young's Double-Slit setup showing slits S1, S2 separated by d, screen at distance D, and equally spaced bright/dark fringes of width β.",
+    "realLifeHook": "Anti-reflective coatings on camera lenses and eyeglasses exploit destructive interference so reflected waves cancel out, letting almost 100% of light pass straight through!",
+    "intuition": "Two coherent light waves arriving in step add up to quadruple the intensity ($4I_0$), while waves arriving half a wavelength out of step cancel to total darkness — energy isn't destroyed, just redistributed from dark to bright fringes.",
+    "conceptSummary": "Sustained interference requires coherent sources (same frequency and constant phase difference). Superposing two coherent waves of intensities $I_1, I_2$ gives $I = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\phi$; for equal intensities ($I_1 = I_2 = I_0$), $I = 4I_0\\cos^2(\\phi/2)$. In YDSE, constructive interference occurs at path difference $\\Delta x = n\\lambda$ and destructive at $(n + 1/2)\\lambda$, producing equally spaced fringes of width $\\beta = \\frac{\\lambda D}{d}$ and angular width $\\theta = \\frac{\\lambda}{d}$.",
+    "keyPoints": [
+      "Two independent light bulbs CANNOT produce sustained interference because their atoms emit wave trains with randomly changing phase every $\\sim 10^{-8}\\text{ s}$.",
+      "Resultant intensity: $I = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\phi$; for $I_1 = I_2 = I_0$: $I = 4I_0\\cos^2(\\phi/2)$, with $I_{\\max} = 4I_0$, $I_{\\min} = 0$, $I_{\\text{av}} = 2I_0$ (energy conserved!).",
+      "Intensity ratio: $\\frac{I_{\\max}}{I_{\\min}} = \\left(\\frac{a_1 + a_2}{a_1 - a_2}\\right)^2 = \\left(\\frac{\\sqrt{I_1} + \\sqrt{I_2}}{\\sqrt{I_1} - \\sqrt{I_2}}\\right)^2$.",
+      "Fringe width $\\beta = \\frac{\\lambda D}{d}$ (same for all bright and dark fringes) and angular fringe width $\\theta = \\frac{\\beta}{D} = \\frac{\\lambda}{d}$ (independent of screen distance $D$).",
+      "If the entire YDSE setup is immersed in a liquid of refractive index $n$, wavelength shrinks to $\\lambda/n$, so fringe width shrinks to $\\beta' = \\beta/n$."
+    ],
+    "formulas": [
+      "$I = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\phi = 4I_0\\cos^2(\\phi/2) \\; (\\text{for } I_1=I_2=I_0)$",
+      "$\\Delta x = n\\lambda \\; (\\text{Bright}), \\quad \\Delta x = \\left(n + \\frac{1}{2}\\right)\\lambda \\; (\\text{Dark})$",
+      "$\\beta = \\frac{\\lambda D}{d} \\; (\\text{m}), \\quad \\theta = \\frac{\\lambda}{d} \\; (\\text{rad})$",
+      "$\\frac{I_{\\max}}{I_{\\min}} = \\left(\\frac{a_1 + a_2}{a_1 - a_2}\\right)^2$"
+    ],
+    "boardTrap": "Students often say energy is lost at dark fringes in YDSE — WRONG! Energy is strictly conserved: the missing energy from dark fringes ($0$) is redistributed to bright fringes ($4I_0$), keeping the average intensity $2I_0 = I_0 + I_0$.",
+    "quickCheck": {
+      "q": "In YDSE, if the slit separation $d$ is halved and screen distance $D$ is doubled, how does the fringe width $\\beta$ change?",
+      "a": "$\\beta' = \\frac{\\lambda(2D)}{d/2} = 4\\beta$ — the fringe width becomes 4 times larger."
+    },
+    "pyqKeywords": [
+      "YDSE",
+      "coherent sources",
+      "fringe width",
+      "4I0 cos2 phi/2",
+      "conservation of energy",
+      "immersed in water",
+      "Imax/Imin"
+    ],
+    "derivationSteps": [
+      "Write displacements from coherent slits: $y_1 = a\\cos(\\omega t)$ and $y_2 = a\\cos(\\omega t + \\phi)$.",
+      "Superpose: $y = y_1 + y_2 = 2a\\cos(\\phi/2)\\cos(\\omega t + \\phi/2)$, so resultant amplitude $A = 2a\\cos(\\phi/2)$ and $I = 4I_0\\cos^2(\\phi/2)$.",
+      "Use path difference $\\Delta x = S_2 P - S_1 P \\approx \\frac{x d}{D}$ (for $D \\gg d$).",
+      "Set $\\Delta x = n\\lambda \\Rightarrow x_n = \\frac{n\\lambda D}{d}$; fringe width $\\beta = x_{n+1} - x_n = \\frac{\\lambda D}{d}$."
+    ],
+    "workedExample": {
+      "problem": "In YDSE, the intensity at a point where path difference is $\\lambda$ is $K$ units. Find the intensity where path difference is $\\lambda/3$.",
+      "solution": "At $\\Delta x = \\lambda$, $\\phi = 2\\pi \\Rightarrow I = 4I_0\\cos^2(\\pi) = 4I_0 = K$. At $\\Delta x = \\lambda/3$, $\\phi = 2\\pi/3 \\Rightarrow I' = 4I_0\\cos^2(\\pi/3) = K(1/2)^2 = K/4$."
+    },
+    "examMemoryMap": "YDSE Bright = $n\\lambda$ | $\\beta = \\lambda D/d$ (all equal) | $I = 4I_0\\cos^2(\\phi/2)$ | In liquid: $\\beta' = \\beta/n$."
+  },
+  {
+    "id": "ch10_t3_single_slit_diffraction",
+    "chapterNo": 10,
+    "chapterName": "Wave Optics",
+    "unitTheme": "optics",
+    "topicCode": "10.3",
+    "title": "Diffraction of Light at a Single Slit & Width of Central Maximum",
+    "dayBatch": 8,
+    "priority": "VERY HIGH",
+    "ncertRef": "NCERT Class XII Physics Part 2, Sec 10.6 (Fig. 10.15–10.16)",
+    "diagramType": "ydse",
+    "diagramCaption": "NCERT Fig. 10.15–10.16: Single-slit diffraction pattern of slit width a showing broad central maximum (width 2λD/a) and rapidly fading secondary maxima.",
+    "realLifeHook": "Diffraction sets the ultimate physical sharpness limit of every microscope, telescope, and smartphone camera lens — even a mathematically perfect lens blurs a star into a tiny Airy diffraction disc!",
+    "intuition": "Secondary wavelets originating from different points across the SAME single slit interfere with each other: when the top half cancels the bottom half pairwise ($a\\sin\\theta = \\lambda$), you get the first dark fringe!",
+    "conceptSummary": "Diffraction is the bending of light around obstacles or apertures comparable in size to $\\lambda$. For a single slit of width $a$, destructive interference (minima) occurs at $a\\sin\\theta = n\\lambda$ ($n = \\pm 1, \\pm 2, \\dots$) and weak secondary maxima occur approximately at $a\\sin\\theta = (n + 1/2)\\lambda$. The central maximum is twice as wide as any secondary maximum: angular width $2\\theta_1 = 2\\lambda/a$ and linear width $W_0 = 2\\lambda D/a$.",
+    "keyPoints": [
+      "Condition for $n^{\\text{th}}$ secondary MINIMUM: $a\\sin\\theta = n\\lambda$ ($n = \\pm 1, \\pm 2, \\dots$) — exact OPPOSITE of YDSE maxima!",
+      "Condition for $n^{\\text{th}}$ secondary MAXIMUM: $a\\sin\\theta = (2n + 1)\\frac{\\lambda}{2}$ ($n = \\pm 1, \\pm 2, \\dots$), with intensities dropping sharply ($I_0 : I_0/22 : I_0/61$).",
+      "Central Maximum (between first minima on both sides): Half-angular width $\\theta_1 = \\frac{\\lambda}{a}$; Full angular width $= \\frac{2\\lambda}{a}$; Linear width $W_0 = \\frac{2\\lambda D}{a}$.",
+      "If slit width $a$ is DOUBLED, the central maximum becomes HALF as wide and 4 times brighter (since amplitude doubles).",
+      "Key YDSE vs. Single-Slit differences: (1) Interference uses 2 separate slits, diffraction uses wavelets from 1 slit; (2) YDSE fringes have equal width & equal bright intensity, whereas diffraction has a double-wide central maximum and rapidly fading secondary maxima."
+    ],
+    "formulas": [
+      "$\\text{Minima: } a\\sin\\theta = n\\lambda \\; (n = \\pm 1, \\pm 2, \\dots)$",
+      "$\\text{Secondary Maxima: } a\\sin\\theta = \\left(n + \\frac{1}{2}\\right)\\lambda$",
+      "$\\text{Central Max Angular Width: } 2\\theta_1 = \\frac{2\\lambda}{a} \\; (\\text{rad})$",
+      "$\\text{Central Max Linear Width: } W_0 = \\frac{2\\lambda D}{a} \\; (\\text{m})$"
+    ],
+    "boardTrap": "THE #1 Wave Optics board trap: swapping $n\\lambda$ between YDSE and Single-Slit Diffraction! In YDSE, $d\\sin\\theta = n\\lambda$ gives BRIGHT fringes; in Single-Slit Diffraction, $a\\sin\\theta = n\\lambda$ gives DARK fringes (minima)!",
+    "quickCheck": {
+      "q": "How does the angular width of the central maximum in single-slit diffraction change if (a) slit width $a$ is decreased, (b) screen distance $D$ is increased?",
+      "a": "(a) Angular width $2\\lambda/a$ INCREASES when $a$ decreases; (b) Angular width is INDEPENDENT of $D$ (only linear width $2\\lambda D/a$ increases with $D$)."
+    },
+    "pyqKeywords": [
+      "single slit diffraction",
+      "central maximum width",
+      "a sin theta = n lambda",
+      "interference vs diffraction",
+      "intensity distribution graph"
+    ],
+    "derivationSteps": [
+      "Consider a plane wavefront incident on single slit $LN$ of width $a$. Path difference between extreme rays $L$ and $N$ at angle $\\theta$ is $NP = a\\sin\\theta$.",
+      "For first minimum, set $a\\sin\\theta_1 = \\lambda$; divide slit into two halves of width $a/2$ so every point in the upper half pairs with a point $a/2$ below having path difference $\\lambda/2$, cancelling completely.",
+      "Generalize by dividing slit into $2n$ equal zones: $n^{\\text{th}}$ minimum occurs at $a\\sin\\theta_n = n\\lambda$.",
+      "For small $\\theta_1 \\approx \\lambda/a$, linear distance of first minimum is $y_1 = D\\theta_1 = \\lambda D/a$, so full central maximum width is $W_0 = 2y_1 = \\frac{2\\lambda D}{a}$."
+    ],
+    "workedExample": {
+      "problem": "Light of wavelength $600\\text{ nm}$ falls on a single slit of width $0.2\\text{ mm}$. Find the angular width and linear width of the central maximum on a screen $1.5\\text{ m}$ away.",
+      "solution": "Angular width $= \\frac{2\\lambda}{a} = \\frac{2 \\times 600 \\times 10^{-9}}{0.2 \\times 10^{-3}} = 6 \\times 10^{-3}\\text{ rad}$. Linear width $W_0 = 2\\theta_1 D = 6 \\times 10^{-3} \\times 1.5 = 9 \\times 10^{-3}\\text{ m} = 9\\text{ mm}$."
+    },
+    "examMemoryMap": "Single-Slit DARK = $a\\sin\\theta = n\\lambda$ | Central Max = $2\\lambda D/a$ (2× wider) | Secondary peaks fade fast."
   },
   {
     "id": "ch11_t1_photoelectric_debroglie",

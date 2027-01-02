@@ -1,9 +1,10 @@
+import { consumePaperQuota } from "./usage-pro.js?v=13.4";
 /**
  * CBSE Class XII Physics (042) — AI Custom Competency Exam Generator,
  * Printable Board Paper Engine, Handwritten Copy AI Checker & Teacher-Verified Script Release (v5.8)
  */
 
-import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=12.8";
+import { AI_PROXY_URL, renderRichAiOutput } from "./ai-tutor.js?v=13.4";
 import {
   saveExamSubmission,
   fetchStudentExamSubmissions,
@@ -11,8 +12,8 @@ import {
   saveGeneratedPaper,
   fetchGeneratedPaperByCode,
   fetchUserGeneratedPapers
-} from "./firebase-service.js?v=12.8";
-import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=12.8";
+} from "./firebase-service.js?v=13.4";
+import { renderTextbookDiagramSvg } from "./textbook-diagrams.js?v=13.4";
 
 export const TEACHER_BRAND = {
   name: "SUBHAJIT DAS",
@@ -1407,7 +1408,9 @@ export function mountCustomExamHub({
       }, 1000);
 
       try {
-        currentPaper = await generateCompetencyPaper({
+        const _pQuota = consumePaperQuota("Custom Model / Sample Question Paper");
+      if (!_pQuota.allowed) { btn.disabled = false; btn.textContent = "Generate Competency Paper"; return; }
+      currentPaper = await generateCompetencyPaper({
           selectedChapters: [...selectedChapters].sort((a, b) => a - b),
           fullMarks,
           focusMode,

@@ -1,5 +1,6 @@
-import * as fbService from "./firebase-service.js?v=12.8";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=12.8";
+import { initQuotaHud, syncUsageUser, openProUpgradeModal } from "./usage-pro.js?v=13.4";
+import * as fbService from "./firebase-service.js?v=13.4";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=13.4";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -9,26 +10,29 @@ import {
   getFormulaById,
   CHAPTER_VISUAL_THEMES,
   FORMULA_CONCEPT_VISUALS,
-  renderFormulaMath
-} from "./physics-vault.js?v=12.8";
-import { createMockTestController } from "./mock-test.js?v=12.8";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=12.8";
+  renderFormulaMath,
+  getActiveChapterFormulas,
+  getActiveDerivations,
+  getActivePracticalViva
+} from "./physics-vault.js?v=13.4";
+import { createMockTestController } from "./mock-test.js?v=13.4";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=13.4";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=12.8";
+} from "./pro-features.js?v=13.4";
 import {
   openDailyRevisionQueueModal,
   openNumericalTrainerModal,
   openStudyPlannerModal,
   openCheatSheetModal,
   openFocusTimerModal
-} from "./board-mastery-suite.js?v=12.8";
-import { mountTheoryHub } from "./theory-hub.js?v=12.8";
-import { mountNcertHub } from "./ncert-hub.js?v=12.8";
-import { mountBoardBoosters } from "./board-boosters.js?v=12.8";
+} from "./board-mastery-suite.js?v=13.4";
+import { mountTheoryHub } from "./theory-hub.js?v=13.4";
+import { mountNcertHub } from "./ncert-hub.js?v=13.4";
+import { mountBoardBoosters } from "./board-boosters.js?v=13.4";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -39,7 +43,7 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=12.8";
+} from "./ai-tutor.js?v=13.4";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
@@ -47,7 +51,7 @@ import {
   mountAudioRevisionView,
   equationToSpeech,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=12.8";
+} from "./student-tools.js?v=13.4";
 
 const {
   USE_FIREBASE,
@@ -281,7 +285,7 @@ function escapeHtml(str) {
 }
 
 function formatRichText(raw) {
-  let safe = escapeHtml(raw);
+  let safe = escapeHtml(raw || "");
   safe = safe
     .replace(/&lt;sup&gt;/gi, "<sup>")
     .replace(/&lt;\/sup&gt;/gi, "</sup>")
@@ -289,8 +293,14 @@ function formatRichText(raw) {
     .replace(/&lt;\/sub&gt;/gi, "</sub>")
     .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
   safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  // Format step-mark annotations like *(½ mark)* or *(1 mark)* cleanly
+  safe = safe.replace(/\*\(([^*)]*?mark[s]?)\)\*/gi, '<span class="step-mark-pill">$1</span>');
   safe = safe.replace(/\*(.+?)\*/g, "<em>$1</em>");
-  safe = safe.replace(/\s+<strong>OR<\/strong>\s+|\nOR\n/g, '<div class="or-nexus"><span>OR</span></div>');
+  safe = safe.replace(/\s+<strong>OR<\/strong>\s+|\n\s*OR\s*\n/g, '<div class="or-nexus"><span>OR</span></div>');
+  // Preserve multi-line problem & step-by-step solution formatting (crucial for Class XI & NCERT)
+  safe = safe.replace(/\r\n/g, "\n");
+  safe = safe.replace(/\n{2,}/g, '<div class="q-para-gap"></div>');
+  safe = safe.replace(/\n/g, "<br>");
   return safe;
 }
 
@@ -945,12 +955,16 @@ function renderVaultView() {
   if (!els.vaultRoot) return;
   const q = state.vaultSearch.trim().toLowerCase();
   const chFilter = state.vaultChapter;
+  const isClass11 = state.activeClass === "11";
+  const activeFormulasBank = getActiveChapterFormulas(state.activeClass);
+  const activeDerivations = getActiveDerivations(state.activeClass);
+  const activeViva = getActivePracticalViva(state.activeClass);
 
-  const totalFormulas = Object.values(CHAPTER_FORMULAS).reduce((s, c) => s + c.formulas.length, 0);
+  const totalFormulas = Object.values(activeFormulasBank).reduce((s, c) => s + c.formulas.length, 0);
 
   let contentHtml = "";
   if (state.vaultTab === "formulas") {
-    const sections = Object.entries(CHAPTER_FORMULAS)
+    const sections = Object.entries(activeFormulasBank)
       .filter(([no]) => !chFilter || String(no) === String(chFilter))
       .map(([no, ch]) => {
         const filteredFormulas = q
@@ -968,7 +982,7 @@ function renderVaultView() {
         };
         return `
           <div class="vault-chapter-section">
-            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=12.8')">
+            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=13.4')">
               <div class="vf-banner-content">
                 <span class="vault-unit-pill">&#10024; ${escapeHtml(ch.unit)}</span>
                 <h3>Ch ${String(no).padStart(2, "0")}: ${escapeHtml(ch.name)}</h3>
@@ -1000,8 +1014,8 @@ function renderVaultView() {
 
                         ${
                           visual
-                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=12.8" title="Click to zoom HD diagram">
-                                <img src="${escapeHtml(visual.src)}?v=12.8" alt="${escapeHtml(visual.cap)}" loading="lazy" />
+                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=13.4" title="Click to zoom HD diagram">
+                                <img src="${escapeHtml(visual.src)}?v=13.4" alt="${escapeHtml(visual.cap)}" loading="lazy" />
                                 <div class="vf-visual-cap"><span>&#128208; ${escapeHtml(visual.cap)}</span><span class="vf-zoom-tag">&#128269; Zoom</span></div>
                               </div>`
                             : ""
@@ -1037,14 +1051,14 @@ function renderVaultView() {
 
     contentHtml = sections || `<div class="empty-state">No formulas matched "${escapeHtml(state.vaultSearch)}".</div>`;
   } else if (state.vaultTab === "derivations") {
-    const list = TOP_DERIVATIONS.filter(
+    const list = activeDerivations.filter(
       (d) => (!chFilter || String(d.ch) === String(chFilter)) && (!q || `${d.title} ${d.steps} ch ${d.ch}`.toLowerCase().includes(q))
     );
     contentHtml = `
       <div class="vault-grid">
         ${list
           .map((d) => {
-            const ch = CHAPTER_FORMULAS[d.ch];
+            const ch = activeFormulasBank[d.ch];
             return `
               <div class="formula-rich-card" style="--f-accent:${ch?.accent || "#2563eb"}">
                 <div class="f-card-top">
@@ -1067,7 +1081,7 @@ function renderVaultView() {
       </div>
     `;
   } else {
-    const list = PRACTICAL_VIVA.filter((p) => !q || `${p.exp} ${p.apparatus} ${p.viva.join(" ")}`.toLowerCase().includes(q));
+    const list = activeViva.filter((p) => !q || `${p.exp} ${p.apparatus} ${p.viva.join(" ")}`.toLowerCase().includes(q));
     contentHtml = `
       <div class="vault-grid">
         ${list
@@ -1091,8 +1105,8 @@ function renderVaultView() {
   }
 
   const chPills =
-    `<button type="button" class="v-ch-pill ${chFilter === "" ? "active" : ""}" data-vault-ch="">All 14 Chapters</button>` +
-    Object.entries(CHAPTER_FORMULAS)
+    `<button type="button" class="v-ch-pill ${chFilter === "" ? "active" : ""}" data-vault-ch="">All 14 ${isClass11 ? "Class XI" : "Class XII"} Chapters</button>` +
+    Object.entries(activeFormulasBank)
       .map(
         ([no, ch]) =>
           `<button type="button" class="v-ch-pill ${String(chFilter) === String(no) ? "active" : ""}" style="--pill-c:${ch.accent}" data-vault-ch="${no}">Ch ${no}</button>`
@@ -1111,8 +1125,8 @@ function renderVaultView() {
         <button type="button" class="tab-btn ${state.vaultTab === "blitz" ? "active" : ""}" data-vault-tab="blitz">&#9889; 60s Blitz</button>
         <button type="button" class="tab-btn ${state.vaultTab === "diagrams" ? "active" : ""}" data-vault-tab="diagrams">&#128208; Diagrams (${diagCount})</button>
         <button type="button" class="tab-btn ${state.vaultTab === "audio" ? "active" : ""}" data-vault-tab="audio">&#127911; Audio Mode</button>
-        <button type="button" class="tab-btn ${state.vaultTab === "derivations" ? "active" : ""}" data-vault-tab="derivations">Derivations (${TOP_DERIVATIONS.length})</button>
-        <button type="button" class="tab-btn ${state.vaultTab === "viva" ? "active" : ""}" data-vault-tab="viva">Viva (${PRACTICAL_VIVA.length})</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "derivations" ? "active" : ""}" data-vault-tab="derivations">Derivations (${activeDerivations.length})</button>
+        <button type="button" class="tab-btn ${state.vaultTab === "viva" ? "active" : ""}" data-vault-tab="viva">Viva (${activeViva.length})</button>
       </div>
       ${!isInteractive ? `<input type="search" id="vaultSearchInput" class="vault-search" placeholder="Search formula, symbol, unit, or topic..." value="${escapeHtml(state.vaultSearch)}" />` : ""}
     </div>
@@ -2323,7 +2337,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=12.8`
+        ? `./${q.diagram_path}?v=13.4`
         : null;
 
       const diagramHtml = imgUrl
@@ -2719,6 +2733,7 @@ async function handleCardClick(e) {
     const localCached = getCachedAiSolution(qid);
     if (localCached?.text) {
       bodyEl.innerHTML = renderRichAiOutput(localCached.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
+      renderKatexSafe(bodyEl);
       if (statusEl) statusEl.textContent = "Saved · Instant";
       btn.classList.add("has-saved");
       return;
@@ -2732,6 +2747,7 @@ async function handleCardClick(e) {
     if (cloudCached?.text) {
       saveCachedAiSolution(qid, cloudCached.text);
       bodyEl.innerHTML = renderRichAiOutput(cloudCached.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
+      renderKatexSafe(bodyEl);
       if (statusEl) statusEl.textContent = "Saved · Instant";
       btn.classList.add("has-saved");
       return;
@@ -2740,12 +2756,19 @@ async function handleCardClick(e) {
     try {
       const res = await generateAndCacheQuestionAiSolution(q);
       bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
+      renderKatexSafe(bodyEl);
       if (statusEl) statusEl.textContent = "Saved for instant access";
       btn.classList.add("has-saved");
       saveCloudAiSolution(qid, res.text);
-    } catch {
-      bodyEl.innerHTML = `<p style="color:#dc2626;margin:0;">Could not load AI solution right now. Click Refresh to try again.</p>`;
-      if (statusEl) statusEl.textContent = "";
+    } catch (err) {
+      if (err && err.message === "DAILY_AI_LIMIT_REACHED") {
+        bodyEl.innerHTML = `<div class="pro-inline-gate"><strong>⚡ Daily Free AI Limit (10/10) Reached</strong><p>Upgrade via UPI (<code>8293435307@upi</code>) for unlimited step-by-step AI solutions today.</p><button type="button" class="btn btn-primary btn-sm" data-open-pro-inline="ai">✦ Unlock Pro Unlimited</button></div>`;
+        bodyEl.querySelector("[data-open-pro-inline]")?.addEventListener("click", () => openProUpgradeModal({ reason: "ai" }));
+        if (statusEl) statusEl.textContent = "Daily limit reached";
+      } else {
+        bodyEl.innerHTML = `<p style="color:#dc2626;margin:0;">Could not load AI solution right now. Click Refresh to try again.</p>`;
+        if (statusEl) statusEl.textContent = "";
+      }
     }
     return;
   }
@@ -2766,6 +2789,7 @@ async function handleCardClick(e) {
       .then((res) => {
         if (document.body.contains(bodyEl)) {
           bodyEl.innerHTML = renderRichAiOutput(res.text, escapeHtml, { autoDiagram: !q.diagram_path, contextText: q.question_text });
+          renderKatexSafe(bodyEl);
           if (statusEl) statusEl.textContent = "Updated just now";
         }
         saveCloudAiSolution(qid, res.text);
@@ -3238,6 +3262,7 @@ async function init() {
 
   try {
     await subscribeAuth(async (user) => {
+    syncUsageUser(user);
       clearTimeout(authFallbackTimer);
       if (user) {
         await onUserAuthenticated(user);

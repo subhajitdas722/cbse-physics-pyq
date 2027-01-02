@@ -3,15 +3,15 @@
  * PYQ-Analyzed Upcoming Important Topics Engine, and Daily Board Theory Hub (v5.9)
  */
 
-import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=12.8";
-import { speakWithHumanAiVoice } from "./ai-tutor.js?v=12.8";
-import { fetchCloudTheoryTopics } from "./firebase-service.js?v=12.8";
-import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=12.8";
+import { renderTextbookDiagramSvg, TEXTBOOK_DIAGRAM_LEGENDS } from "./textbook-diagrams.js?v=13.4";
+import { speakWithHumanAiVoice } from "./ai-tutor.js?v=13.4";
+import { fetchCloudTheoryTopics } from "./firebase-service.js?v=13.4";
+import { MASTER_THEORY_TOPICS, UNIT_THEMES } from "./theory-data.js?v=13.4";
 import {
   MASTER_THEORY_TOPICS_CLASS11,
   UNIT_THEMES_CLASS11,
   CBSE_SYLLABUS_CLASS11_2026_27
-} from "./theory-data-class11.js?v=12.8";
+} from "./theory-data-class11.js?v=13.4";
 
 export const CBSE_SYLLABUS_2026_27 = {
   session: "2026–27",
@@ -326,7 +326,7 @@ function openDiagramLightbox({ srcPath, svgHtml, title, caption, escapeHtml }) {
         <button type="button" class="th-lb-close" id="thLbCloseBtn" aria-label="Close diagram">&times;</button>
       </div>
       <div class="th-lightbox-stage">
-        ${srcPath ? `<img src="./${escapeHtml(srcPath)}?v=12.8" alt="${escapeHtml(caption || title)}" />` : svgHtml || ""}
+        ${srcPath ? `<img src="./${escapeHtml(srcPath)}?v=13.4" alt="${escapeHtml(caption || title)}" />` : svgHtml || ""}
       </div>
       ${caption ? `<div class="th-lightbox-cap">${escapeHtml(caption)}</div>` : ""}
     </div>
@@ -466,7 +466,7 @@ export async function mountTheoryHub({
     const legend = topic.diagramType ? TEXTBOOK_DIAGRAM_LEGENDS[topic.diagramType] || "" : "";
     const diagHtml =
       topic.diagramPath
-        ? `<div class="diag"><img src="./${escapeHtml(topic.diagramPath)}?v=12.8" alt="${escapeHtml(topic.diagramCaption || topic.title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;" /><div class="cap">${escapeHtml(topic.diagramCaption || "")}</div></div>`
+        ? `<div class="diag"><img src="./${escapeHtml(topic.diagramPath)}?v=13.4" alt="${escapeHtml(topic.diagramCaption || topic.title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;" /><div class="cap">${escapeHtml(topic.diagramCaption || "")}</div></div>`
         : topic.diagramType && topic.diagramType !== "none"
         ? `<div class="diag">${renderTextbookDiagramSvg(topic.diagramType)}<div class="cap">${escapeHtml(topic.diagramCaption || "")}</div>${legend ? `<div class="legend">${escapeHtml(legend)}</div>` : ""}</div>`
         : "";
@@ -531,7 +531,154 @@ export async function mountTheoryHub({
     win.document.close();
   }
 
+
+  // ========================================================================
+  // v13.1: HANDS-FREE HOURLY AUTO-UNLOCK DRIP SCHEDULER (Client-Side Zero-Cost)
+  // ========================================================================
+  const DRIP_CFG_PREFIX = "cbse_phy_v131_drip_cfg_";
+  const DEFAULT_DRIP_START = "2026-12-31T05:30:00.000Z"; // 11:00 AM IST
+  const INITIAL_UNLOCKED_COUNT = 6;
+
+  function loadDripCfg() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DRIP_CFG_PREFIX + activeClass) || "null");
+      if (saved && typeof saved === "object") {
+        return {
+          enabled: saved.enabled !== false,
+          startIso: saved.startIso || DEFAULT_DRIP_START,
+          intervalMin: Number(saved.intervalMin) || 60
+        };
+      }
+    } catch (_) {}
+    return { enabled: true, startIso: DEFAULT_DRIP_START, intervalMin: 60 };
+  }
+
+  let dripCfg = loadDripCfg();
+  let dripTimerHandle = null;
+
+  function saveDripCfg() {
+    try {
+      localStorage.setItem(DRIP_CFG_PREFIX + activeClass, JSON.stringify(dripCfg));
+    } catch (_) {}
+  }
+
+  function computeDripState(totalCount) {
+    if (!dripCfg.enabled) {
+      return { unlockedCount: totalCount, nextUnlockMs: 0, nextIndex: -1 };
+    }
+    const startMs = new Date(dripCfg.startIso).getTime() || Date.now();
+    const stepMs = Math.max(1, dripCfg.intervalMin) * 60 * 1000;
+    const elapsed = Math.max(0, Date.now() - startMs);
+    const stepsPassed = Math.floor(elapsed / stepMs);
+    const unlockedCount = Math.min(totalCount, INITIAL_UNLOCKED_COUNT + stepsPassed);
+    if (unlockedCount >= totalCount) {
+      return { unlockedCount: totalCount, nextUnlockMs: 0, nextIndex: -1 };
+    }
+    const nextSlot = unlockedCount - INITIAL_UNLOCKED_COUNT + 1;
+    const nextUnlockAt = startMs + nextSlot * stepMs;
+    return {
+      unlockedCount,
+      nextUnlockMs: Math.max(0, nextUnlockAt - Date.now()),
+      nextIndex: unlockedCount
+    };
+  }
+
+  function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) return `${hrs}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+    return `${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+  }
+
+  function buildInteractiveToolkitHtml(t) {
+    const formulas = Array.isArray(t.formulas) ? t.formulas : [];
+    const steps = Array.isArray(t.derivationSteps) && t.derivationSteps.length
+      ? t.derivationSteps
+      : (Array.isArray(t.keyPoints) ? t.keyPoints.slice(0, 4) : []);
+    const tid = escapeHtml(t.id);
+
+    const recallChips = formulas.slice(0, 4).map((fm, idx) => {
+      const cleanFm = String(fm || "");
+      const parts = cleanFm.split("=");
+      const lhs = parts.length > 1 ? parts[0].trim() : `Formula ${idx + 1}`;
+      return `
+        <button type="button" class="th-recall-chip" data-recall-chip="${tid}_${idx}" data-revealed="0">
+          <span class="th-rc-front">🧠 Recall: <strong>${escapeHtml(lhs)}</strong> = <em>[Tap to Reveal]</em></span>
+          <span class="th-rc-back hidden">✅ <code>${escapeHtml(cleanFm)}</code></span>
+        </button>
+      `;
+    }).join("");
+
+    const trainerSteps = steps.map((st, idx) => `
+      <div class="th-step-item ${idx === 0 ? "" : "hidden"}" data-step-idx="${idx}">
+        <span class="th-step-num">Step ${idx + 1}</span>
+        <div class="th-step-text">${st}</div>
+      </div>
+    `).join("");
+
+    return `
+      <div class="th-interactive-toolkit" data-toolkit-id="${tid}">
+        <div class="th-it-head">
+          <span>⚡ Interactive Subtopic Lab — Active Recall &amp; Step Trainer</span>
+          <span class="th-it-pill">Hands-On Study</span>
+        </div>
+        ${recallChips ? `
+          <div class="th-it-section">
+            <div class="th-it-label">1. Tap-to-Reveal Formula Recall:</div>
+            <div class="th-recall-grid">${recallChips}</div>
+          </div>
+        ` : ""}
+        ${steps.length > 1 ? `
+          <div class="th-it-section" data-step-trainer="${tid}" data-step-cur="1" data-step-total="${steps.length}">
+            <div class="th-it-label">2. Step-by-Step Board Recall Trainer (<span class="th-step-counter">1 / ${steps.length}</span>):</div>
+            <div class="th-step-list">${trainerSteps}</div>
+            <div class="th-step-controls">
+              <button type="button" class="btn btn-primary btn-sm" data-step-next="${tid}">Reveal Next Step →</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-step-all="${tid}">Show All</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-step-reset="${tid}">Reset</button>
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
   function render() {
+    if (dripTimerHandle) {
+      clearInterval(dripTimerHandle);
+      dripTimerHandle = null;
+    }
+    const dripState = computeDripState(allTopics.length);
+    const topicIndexMap = new Map(allTopics.map((t, idx) => [t.id, idx]));
+    const nextTopicObj = dripState.nextIndex >= 0 ? allTopics[dripState.nextIndex] : null;
+    const dripBannerHtml = `
+      <div class="th-drip-banner">
+        <div class="th-drip-left">
+          <span class="th-drip-badge">${dripCfg.enabled ? "⏱️ HOURLY AUTO-UNLOCK LIVE" : "🔓 FULL LIBRARY UNLOCKED"}</span>
+          <div class="th-drip-info">
+            <strong>${dripState.unlockedCount} / ${allTopics.length} ${classLabel} Subtopics Unlocked</strong>
+            ${
+              dripCfg.enabled && nextTopicObj
+                ? `<span>Next auto-unlock in <strong id="thDripCountdown">${formatCountdown(dripState.nextUnlockMs)}</strong> &rarr; <em>Ch ${nextTopicObj.chapterNo}: ${escapeHtml(nextTopicObj.title)}</em></span>`
+                : `<span>All ${allTopics.length} visual subtopics with diagrams &amp; interactive labs are live!</span>`
+            }
+          </div>
+        </div>
+        <div class="th-drip-controls">
+          <select id="thDripIntervalSel" class="th-drip-select" title="Auto-unlock interval">
+            <option value="60" ${dripCfg.intervalMin === 60 ? "selected" : ""}>Every 1 Hour</option>
+            <option value="120" ${dripCfg.intervalMin === 120 ? "selected" : ""}>Every 2 Hours</option>
+            <option value="360" ${dripCfg.intervalMin === 360 ? "selected" : ""}>Every 6 Hours</option>
+            <option value="1440" ${dripCfg.intervalMin === 1440 ? "selected" : ""}>Every 24 Hours</option>
+          </select>
+          <button type="button" class="btn btn-sm ${dripCfg.enabled ? "btn-primary" : "btn-secondary"}" id="thDripToggleBtn">
+            ${dripCfg.enabled ? "🔓 Unlock All Now" : "⏱️ Enable Hourly Drip"}
+          </button>
+        </div>
+      </div>
+    `;
     const countsByCh = {};
     for (const t of allTopics) countsByCh[t.chapterNo] = (countsByCh[t.chapterNo] || 0) + 1;
 
@@ -588,6 +735,8 @@ export async function mountTheoryHub({
           </div>
         </div>
 
+        ${dripBannerHtml}
+
         <div class="theory-toolbar theory-toolbar-v104">
           <div class="theory-search-wrap">
             <span class="theory-search-icon">&#128269;</span>
@@ -618,6 +767,23 @@ export async function mountTheoryHub({
                 ${visible
                   .map((t) => {
                     const theme = getThemeForTopic(t);
+                    const tIdx = topicIndexMap.get(t.id) ?? 0;
+                    if (dripCfg.enabled && tIdx >= dripState.unlockedCount) {
+                      const slotsAhead = tIdx - dripState.unlockedCount;
+                      const unlockInMs = dripState.nextUnlockMs + slotsAhead * dripCfg.intervalMin * 60 * 1000;
+                      return `
+                        <article class="theory-card th-locked-card" style="--th-accent:${theme.accent};--th-accent2:${theme.accent2};">
+                          <div class="th-locked-overlay">
+                            <span class="th-locked-badge">🔒 AUTO-UNLOCKS IN ${formatCountdown(unlockInMs)}</span>
+                            <h3>Ch ${t.chapterNo} · ${escapeHtml(t.title)}</h3>
+                            <p>${escapeHtml((t.conceptSummary || "").slice(0, 115))}…</p>
+                            <div class="th-locked-meta">
+                              <span>📐 Includes Visual Diagram</span>
+                              <span>⚡ Interactive Formula &amp; Step Lab</span>
+                            </div>
+                          </div>
+                        </article>`;
+                    }
                     const isMastered = masteredSet.has(t.id);
                     const matchedPyqs = (questions || []).filter((q) => {
                       if (Number(q.chapter_no) !== t.chapterNo) return false;
@@ -632,7 +798,7 @@ export async function mountTheoryHub({
                               <span class="theory-diag-ribbon">&#128208; Realistic Studio Physics Diagram</span>
                               <button type="button" class="th-zoom-btn" data-zoom-id="${escapeHtml(t.id)}">&#128269; Zoom HD</button>
                             </div>
-                            <img src="./${escapeHtml(t.diagramPath)}?v=12.8" alt="${escapeHtml(t.diagramCaption || t.title)}" loading="lazy" class="th-clickable-diag" data-zoom-id="${escapeHtml(t.id)}" />
+                            <img src="./${escapeHtml(t.diagramPath)}?v=13.4" alt="${escapeHtml(t.diagramCaption || t.title)}" loading="lazy" class="th-clickable-diag" data-zoom-id="${escapeHtml(t.id)}" />
                             <div class="theory-diag-cap">${escapeHtml(t.diagramCaption || "")}</div>
                           </div>`
                         : t.diagramType && t.diagramType !== "none"
@@ -749,6 +915,8 @@ export async function mountTheoryHub({
                               : ""
                           }
 
+                          ${buildInteractiveToolkitHtml(t)}
+
                           <div class="theory-author-strip">
                             <span>&#9997;&#65039; Notes by <strong>Subhajit Das</strong> · Physics Tuition by Subhajit</span>
                             <span>&#128222; 8293425307</span>
@@ -778,6 +946,97 @@ export async function mountTheoryHub({
     `;
 
     renderKatexIn(containerEl);
+
+    // v13.1: Live Hourly Drip Countdown + Auto-Unlock at 00:00
+    containerEl.querySelector("#thDripToggleBtn")?.addEventListener("click", () => {
+      dripCfg.enabled = !dripCfg.enabled;
+      saveDripCfg();
+      showToast(dripCfg.enabled ? "Hourly Auto-Unlock Drip enabled!" : "All Theory Subtopics unlocked!");
+      render();
+    });
+    containerEl.querySelector("#thDripIntervalSel")?.addEventListener("change", (e) => {
+      dripCfg.intervalMin = Number(e.target.value) || 60;
+      saveDripCfg();
+      showToast(`Auto-unlock interval set to every ${dripCfg.intervalMin >= 60 ? (dripCfg.intervalMin / 60) + " hour(s)" : dripCfg.intervalMin + " min"}.`);
+      render();
+    });
+    if (dripCfg.enabled && dripState.nextUnlockMs > 0) {
+      dripTimerHandle = setInterval(() => {
+        const cdEl = containerEl.querySelector("#thDripCountdown");
+        if (!cdEl || !document.body.contains(cdEl)) {
+          clearInterval(dripTimerHandle);
+          dripTimerHandle = null;
+          return;
+        }
+        const live = computeDripState(allTopics.length);
+        if (live.unlockedCount > dripState.unlockedCount) {
+          clearInterval(dripTimerHandle);
+          dripTimerHandle = null;
+          showToast("🎉 New Theory Subtopic automatically unlocked!");
+          render();
+          return;
+        }
+        cdEl.textContent = formatCountdown(live.nextUnlockMs);
+      }, 1000);
+    }
+
+    // v13.1: Interactive Formula Recall Flip-Chips
+    containerEl.querySelectorAll("[data-recall-chip]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const isRev = chip.getAttribute("data-revealed") === "1";
+        chip.setAttribute("data-revealed", isRev ? "0" : "1");
+        chip.classList.toggle("is-revealed", !isRev);
+        chip.querySelector(".th-rc-front")?.classList.toggle("hidden", !isRev);
+        chip.querySelector(".th-rc-back")?.classList.toggle("hidden", isRev);
+        if (!isRev) renderKatexIn(chip);
+      });
+    });
+
+    // v13.1: Interactive Step-by-Step Derivation Trainer
+    containerEl.querySelectorAll("[data-step-next]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tid = btn.getAttribute("data-step-next");
+        const box = containerEl.querySelector(`[data-step-trainer="${tid}"]`);
+        if (!box) return;
+        const total = Number(box.getAttribute("data-step-total") || 1);
+        let cur = Number(box.getAttribute("data-step-cur") || 1);
+        if (cur < total) cur += 1;
+        box.setAttribute("data-step-cur", String(cur));
+        box.querySelectorAll("[data-step-idx]").forEach((el) => {
+          el.classList.toggle("hidden", Number(el.getAttribute("data-step-idx")) >= cur);
+        });
+        const cnt = box.querySelector(".th-step-counter");
+        if (cnt) cnt.textContent = `${cur} / ${total}`;
+        renderKatexIn(box);
+      });
+    });
+    containerEl.querySelectorAll("[data-step-all]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tid = btn.getAttribute("data-step-all");
+        const box = containerEl.querySelector(`[data-step-trainer="${tid}"]`);
+        if (!box) return;
+        const total = Number(box.getAttribute("data-step-total") || 1);
+        box.setAttribute("data-step-cur", String(total));
+        box.querySelectorAll("[data-step-idx]").forEach((el) => el.classList.remove("hidden"));
+        const cnt = box.querySelector(".th-step-counter");
+        if (cnt) cnt.textContent = `${total} / ${total}`;
+        renderKatexIn(box);
+      });
+    });
+    containerEl.querySelectorAll("[data-step-reset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tid = btn.getAttribute("data-step-reset");
+        const box = containerEl.querySelector(`[data-step-trainer="${tid}"]`);
+        if (!box) return;
+        const total = Number(box.getAttribute("data-step-total") || 1);
+        box.setAttribute("data-step-cur", "1");
+        box.querySelectorAll("[data-step-idx]").forEach((el) => {
+          el.classList.toggle("hidden", Number(el.getAttribute("data-step-idx")) >= 1);
+        });
+        const cnt = box.querySelector(".th-step-counter");
+        if (cnt) cnt.textContent = `1 / ${total}`;
+      });
+    });
 
     containerEl.querySelector("#thOpenSyllabusBtn")?.addEventListener("click", () => openOfficialSyllabusModal(escapeHtml));
 

@@ -1,10 +1,10 @@
-import { openProUpgradeModal } from "./usage-pro.js?v=13.4";
+import { openProUpgradeModal } from "./usage-pro.js?v=13.5";
 // ============================================================================
 // DEDICATED NCERT EXERCISES & NCERT EXEMPLAR HUB (Class XI & Class XII)
 // Curated by SUBHAJIT DAS · Physics Tuition by Subhajit · SERIES: PHY-042
 // ============================================================================
 
-import { fetchCloudAiSolution, saveCloudAiSolution } from "./firebase-service.js?v=13.4";
+import { fetchCloudAiSolution, saveCloudAiSolution } from "./firebase-service.js?v=13.5";
 import {
   renderRichAiOutput,
   getCachedAiSolution,
@@ -12,7 +12,7 @@ import {
   generateAndCacheQuestionAiSolution,
   speakWithHumanAiVoice,
   stopHumanAiVoice
-} from "./ai-tutor.js?v=13.4";
+} from "./ai-tutor.js?v=13.5";
 
 const NCERT_EXAM_TYPES = new Set(["NCERT Exercise", "NCERT Exemplar"]);
 const PAGE_SIZE = 20;
@@ -239,7 +239,7 @@ export function mountNcertHub({
             const qHtml = formatRichText ? formatRichText(q.question_text || "") : escapeHtml(q.question_text || "");
             const msHtml = formatRichText ? formatRichText(q.marking_scheme || "") : escapeHtml(q.marking_scheme || "");
             const diagHtml = q.diagram_path
-              ? `<div class="ncert-diag-wrap"><img src="./${escapeHtml(q.diagram_path)}?v=13.4" alt="${escapeHtml(q.diagram_caption || q.topic || "NCERT diagram")}" loading="lazy" />${q.diagram_caption ? `<div class="ncert-diag-cap">${escapeHtml(q.diagram_caption)}</div>` : ""}</div>`
+              ? `<div class="ncert-diag-wrap"><img src="./${escapeHtml(q.diagram_path)}?v=13.5" alt="${escapeHtml(q.diagram_caption || q.topic || "NCERT diagram")}" loading="lazy" />${q.diagram_caption ? `<div class="ncert-diag-cap">${escapeHtml(q.diagram_caption)}</div>` : ""}</div>`
               : "";
 
             return `

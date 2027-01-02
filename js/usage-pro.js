@@ -10,7 +10,7 @@ import {
   isAdminUser,
   fetchUserProStatus,
   submitProPaymentRequest
-} from "./firebase-service.js?v=13.4";
+} from "./firebase-service.js?v=13.5";
 
 export const MAX_DAILY_AI = 10;
 export const MAX_DAILY_PAPERS = 1;

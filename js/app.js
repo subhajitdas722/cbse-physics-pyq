@@ -1,6 +1,6 @@
-import { initQuotaHud, syncUsageUser, openProUpgradeModal } from "./usage-pro.js?v=13.4";
-import * as fbService from "./firebase-service.js?v=13.4";
-import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=13.4";
+import { initQuotaHud, syncUsageUser, openProUpgradeModal } from "./usage-pro.js?v=13.5";
+import * as fbService from "./firebase-service.js?v=13.5";
+import { getDriveDirectImageUrl, getDrivePreviewUrl } from "./drive-utils.js?v=13.5";
 import {
   CHAPTER_FORMULAS,
   TOP_DERIVATIONS,
@@ -14,25 +14,25 @@ import {
   getActiveChapterFormulas,
   getActiveDerivations,
   getActivePracticalViva
-} from "./physics-vault.js?v=13.4";
-import { createMockTestController } from "./mock-test.js?v=13.4";
-import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=13.4";
+} from "./physics-vault.js?v=13.5";
+import { createMockTestController } from "./mock-test.js?v=13.5";
+import { renderDashboardCommandCenter } from "./dashboard-pro.js?v=13.5";
 import {
   openDerivationBuilderModal,
   openPrintablePdfModal,
   openLiveBattleModal,
   openProgressCardModal
-} from "./pro-features.js?v=13.4";
+} from "./pro-features.js?v=13.5";
 import {
   openDailyRevisionQueueModal,
   openNumericalTrainerModal,
   openStudyPlannerModal,
   openCheatSheetModal,
   openFocusTimerModal
-} from "./board-mastery-suite.js?v=13.4";
-import { mountTheoryHub } from "./theory-hub.js?v=13.4";
-import { mountNcertHub } from "./ncert-hub.js?v=13.4";
-import { mountBoardBoosters } from "./board-boosters.js?v=13.4";
+} from "./board-mastery-suite.js?v=13.5";
+import { mountTheoryHub } from "./theory-hub.js?v=13.5";
+import { mountNcertHub } from "./ncert-hub.js?v=13.5";
+import { mountBoardBoosters } from "./board-boosters.js?v=13.5";
 import {
   mountAiTutorPanel,
   analyzeStudentWeakSpots,
@@ -43,7 +43,7 @@ import {
   speakWithHumanAiVoice,
   stopHumanAiVoice,
   getSelectedTtsVoice
-} from "./ai-tutor.js?v=13.4";
+} from "./ai-tutor.js?v=13.5";
 import {
   mountFlashcardsView,
   mountFormulaBlitzView,
@@ -51,7 +51,7 @@ import {
   mountAudioRevisionView,
   equationToSpeech,
   initCalcScratchpadDrawer
-} from "./student-tools.js?v=13.4";
+} from "./student-tools.js?v=13.5";
 
 const {
   USE_FIREBASE,
@@ -982,7 +982,7 @@ function renderVaultView() {
         };
         return `
           <div class="vault-chapter-section">
-            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=13.4')">
+            <div class="vault-chapter-banner vf-banner-studio" style="--ch-accent:${ch.accent};--ch-grad:${vTheme.grad};--ch-bg-img:url('${vTheme.img}?v=13.5')">
               <div class="vf-banner-content">
                 <span class="vault-unit-pill">&#10024; ${escapeHtml(ch.unit)}</span>
                 <h3>Ch ${String(no).padStart(2, "0")}: ${escapeHtml(ch.name)}</h3>
@@ -1014,8 +1014,8 @@ function renderVaultView() {
 
                         ${
                           visual
-                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=13.4" title="Click to zoom HD diagram">
-                                <img src="${escapeHtml(visual.src)}?v=13.4" alt="${escapeHtml(visual.cap)}" loading="lazy" />
+                            ? `<div class="vf-visual-strip" data-zoom="${escapeHtml(visual.src)}?v=13.5" title="Click to zoom HD diagram">
+                                <img src="${escapeHtml(visual.src)}?v=13.5" alt="${escapeHtml(visual.cap)}" loading="lazy" />
                                 <div class="vf-visual-cap"><span>&#128208; ${escapeHtml(visual.cap)}</span><span class="vf-zoom-tag">&#128269; Zoom</span></div>
                               </div>`
                             : ""
@@ -2223,6 +2223,39 @@ function renderKatexSafe(el, attempt = 0) {
   }
   if (attempt < 15) setTimeout(() => renderKatexSafe(el, attempt + 1), 200);
 }
+if (typeof window !== "undefined") {
+  window.renderKatexSafe = renderKatexSafe;
+  if (!window.__katexGlobalObserverInit) {
+    window.__katexGlobalObserverInit = true;
+    let __katexPending = new Set();
+    let __katexTimer = null;
+    const __katexObs = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === "childList" && m.addedNodes.length) {
+          const target = m.target instanceof Element ? m.target : null;
+          if (!target || target.closest(".katex, .katex-display, script, style, textarea, input")) continue;
+          const txt = target.textContent || "";
+          if (txt.includes("$") || txt.includes("\\(") || txt.includes("\\[")) {
+            __katexPending.add(target);
+          }
+        }
+      }
+      if (__katexPending.size && !__katexTimer) {
+        __katexTimer = setTimeout(() => {
+          const batch = [...__katexPending];
+          __katexPending.clear();
+          __katexTimer = null;
+          for (const node of batch) {
+            if (node.isConnected) renderKatexSafe(node);
+          }
+        }, 60);
+      }
+    });
+    if (document.body) {
+      __katexObs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+}
 
 function renderQuestions() {
   const total = state.filtered.length;
@@ -2337,7 +2370,7 @@ function renderQuestions() {
       const imgUrl = q.drive_diagram_url
         ? getDriveDirectImageUrl(q.drive_diagram_url)
         : q.diagram_path
-        ? `./${q.diagram_path}?v=13.4`
+        ? `./${q.diagram_path}?v=13.5`
         : null;
 
       const diagramHtml = imgUrl

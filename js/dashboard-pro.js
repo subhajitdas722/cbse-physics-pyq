@@ -10,8 +10,50 @@
  *  6. 2027 Upcoming Board Exam High-Yield Topic Intelligence & Official Syllabus
  */
 
-import { CHAPTER_FORMULAS } from "./physics-vault.js?v=13.4";
-import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=13.4";
+import { getActiveChapterFormulas, renderFormulaMath } from "./physics-vault.js?v=13.5";
+
+function safeTruncateLatex(str, maxLen) {
+  const s = String(str || "").trim();
+  if (s.length <= maxLen) return s;
+  let cut = maxLen;
+  // Never slice in the middle of an inline $...$ expression
+  let inMath = false;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "$" && s[i - 1] !== "\\") inMath = !inMath;
+    if (i >= maxLen && !inMath) {
+      cut = i + 1;
+      break;
+    }
+  }
+  return cut >= s.length ? s : s.slice(0, cut).trimEnd() + "…";
+}
+
+function renderDashboardKatex(el, attempt = 0) {
+  if (!el) return;
+  if (typeof window.renderKatexSafe === "function") {
+    window.renderKatexSafe(el);
+    return;
+  }
+  if (typeof window.renderMathInElement === "function") {
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "option"],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    } catch (_) {}
+    return;
+  }
+  if (attempt < 15) setTimeout(() => renderDashboardKatex(el, attempt + 1), 200);
+}
+
+import { computeUpcomingImportantTopics, openOfficialSyllabusModal } from "./theory-hub.js?v=13.5";
 
 const CBSE_CHAPTER_WEIGHT_70 = {
   1: { short: "Charges & Fields", wt: 5.5, unit: "Electrostatics" },
@@ -360,7 +402,7 @@ export function renderDashboardCommandCenter(args) {
   const dailyMcq = dailyMcqQ ? parseSimpleMcq(dailyMcqQ) : null;
 
   const allFormulas = [];
-  for (const [chNo, ch] of Object.entries(CHAPTER_FORMULAS)) {
+  for (const [chNo, ch] of Object.entries(getActiveChapterFormulas())) {
     for (const f of ch.formulas) {
       allFormulas.push({ ...f, chNo: Number(chNo), chName: ch.name });
     }
@@ -528,7 +570,7 @@ export function renderDashboardCommandCenter(args) {
             ${
               dailyMcq
                 ? `
-              <p class="cc-w-stem">${escapeHtml(dailyMcq.stem.slice(0, 175))}${dailyMcq.stem.length > 175 ? "…" : ""}</p>
+              <p class="cc-w-stem">${escapeHtml(safeTruncateLatex(dailyMcq.stem, 260))}</p>
               <div class="cc-w-mcq-opts">
                 ${dailyMcq.opts
                   .map((o) => {
@@ -537,7 +579,7 @@ export function renderDashboardCommandCenter(args) {
                       if (o.key === dailyMcq.correctKey) cls = "correct";
                       else if (o.key === warmup.mcqPick) cls = "wrong";
                     }
-                    return `<button type="button" class="cc-w-opt ${cls}" data-cc-wmcq="${o.key}" ${warmup.mcqPick ? "disabled" : ""}><strong>(${o.key})</strong> ${escapeHtml(o.text.slice(0, 56))}</button>`;
+                    return `<button type="button" class="cc-w-opt ${cls}" data-cc-wmcq="${o.key}" ${warmup.mcqPick ? "disabled" : ""}><strong>(${o.key})</strong> ${escapeHtml(safeTruncateLatex(o.text, 120))}</button>`;
                   })
                   .join("")}
               </div>
@@ -555,7 +597,7 @@ export function renderDashboardCommandCenter(args) {
               dailyFormula
                 ? `
               <div class="cc-w-formula-reveal ${warmup.formulaDone ? "" : "hidden"}" id="ccWarmupFormulaBox">
-                <div class="vf-eq-box" style="margin:6px 0;padding:8px 10px;font-size:0.86rem;">${dailyFormula.eq}</div>
+                <div class="vf-eq-box" style="margin:6px 0;padding:8px 10px;font-size:0.92rem;">${renderFormulaMath(dailyFormula)}</div>
                 <div style="font-size:0.79rem;color:var(--muted);"><strong>Tip:</strong> ${escapeHtml(dailyFormula.whenToUse)}</div>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" id="ccRevealFormulaBtn" style="margin-top:6px;">
@@ -855,4 +897,6 @@ export function renderDashboardCommandCenter(args) {
       onOpenTheoryHub?.();
     });
   });
+
+  renderDashboardKatex(containerEl);
 }

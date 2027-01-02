@@ -5,8 +5,8 @@
  *  - AI Auto-Structuring via Cloudflare Worker AI Proxy into portal KaTeX JSON
  *  - Automatic duplicate detection + 1-Click Publish Live to Cloud Firestore
  */
-import { AI_PROXY_URL, getSavedGeminiKey } from "./ai-tutor.js?v=13.4";
-import { saveQuestion } from "./firebase-service.js?v=13.4";
+import { AI_PROXY_URL, getSavedGeminiKey } from "./ai-tutor.js?v=13.5";
+import { saveQuestion } from "./firebase-service.js?v=13.5";
 
 const PDFJS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
 const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
